@@ -32,7 +32,7 @@ function App() {
 
                         <header className="hidden sm:flex flex-col items-end flex-grow-0 sm:w-20 xl:w-72 sticky top-0 h-screen overflow-y-auto z-20">
                             <div className="w-full h-full flex flex-col xl:items-start items-center p-2 xl:pr-8">
-                                <Navbar />
+                                <Navbar token={token} setToken={saveToken}/>
                             </div>
                         </header>
 

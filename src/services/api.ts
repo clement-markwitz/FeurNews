@@ -2,17 +2,16 @@ import type {AuthResponse, PostsData, RegisterData, UserDTO} from "../types/api.
 import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
-
-// Token en dur pour le moment
-const MON_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0cyIsImlhdCI6MTc2NzY5MjE3NSwiZXhwIjoxNzY3Njk1Nzc1fQ.pD5XHGHnDKHZMI-MlABAjxnZKu55YPZwUsu7B4-lXGRk2K4zg-dc8MYnkNzInmjP";
-
 export const getPosts = async (): Promise<PostsData> => {
+    const token = localStorage.getItem('authToken');
+
+    if(!token) throw new Error('No auth token found');
 
     const res = await fetch(`${API_URL}/posts`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${MON_TOKEN}`
+            'Authorization': `Bearer ${token}`
         }
     });
 
@@ -69,6 +68,7 @@ export const login = async (credentials: LoginData): Promise<string> => {
         }
         throw new Error(data.message || "Nom d'utilisateur ou mot de passe incorrect");
     }
+
     return data.response;
 };
 export const getAbonnement = async (id: string): Promise<UserDTO[] | null> => {
