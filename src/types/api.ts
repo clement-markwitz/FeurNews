@@ -16,6 +16,14 @@ export interface RegisterData {
     birth_date: string;
 }
 
+export interface PostData {
+    text: string;
+    theme: string;
+    images?: string[];
+    likedBy?: string[];
+
+}
+
 export interface LoginData {
     username: string;
     password: string;
@@ -40,3 +48,5 @@ export const register = async (userData: RegisterData | null) : Promise<string |
     const data : AuthResponse = await res.json();
     return data.response;
 }
+
+export type PostsData = PostData[];

@@ -1,0 +1,72 @@
+import { Button } from 'primereact/button';
+import { Avatar } from 'primereact/avatar';
+import logo from '../assets/Logo.png';
+import { useNavigate } from "react-router";
+
+export default function Navbar() {
+    const navigate = useNavigate();
+    const isConnected = false;
+
+    const navItems = [
+        { label: 'Accueil', icon: 'pi pi-home' },
+        { label: 'Explorer', icon: 'pi pi-hashtag' },
+        { label: 'Notifications', icon: 'pi pi-bell' },
+        { label: 'Messages', icon: 'pi pi-envelope' },
+        { label: 'Profil', icon: 'pi pi-user' },
+    ];
+
+    // Style commun pour les boutons inspiré de Register.tsx
+    const primaryBtnClass = "w-full py-3 font-bold text-white border-none rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-md";
+    const outlineBtnClass = "w-full py-3 font-bold rounded-full border-2 border-[#e63946] text-[#e63946] bg-transparent hover:bg-red-50 transition-all";
+
+    return (
+        <div className="flex flex-col h-screen sticky top-0 p-4 bg-white">
+            <div className="mb-6 flex justify-center xl:justify-start">
+                <img
+                    src={logo}
+                    alt="Logo"
+                    className="w-12 h-12 xl:w-40 xl:h-16 object-cover rounded-full cursor-pointer hover:opacity-80 transition-all"
+                    onClick={() => navigate("/")}
+                />
+            </div>
+
+            <div className="flex flex-col gap-2 flex-grow">
+                {navItems.map((item) => (
+                    <button
+                        key={item.label}
+                        className="flex items-center gap-4 p-3 rounded-full text-[#1d3557] hover:bg-gray-50 hover:text-[#e63946] transition-all group"
+                    >
+                        <i className={`${item.icon} text-2xl group-hover:scale-110 transition-transform`}></i>
+                        <span className="hidden xl:inline text-xl font-bold">{item.label}</span>
+                    </button>
+                ))}
+
+                <button className={`mt-4 hidden xl:block ${primaryBtnClass}`}>
+                    Feurnews
+                </button>
+            </div>
+
+            <div className="mt-auto">
+                {!isConnected ? (
+                    <div className="flex flex-col gap-3 w-full">
+                        <button className={outlineBtnClass} onClick={() => navigate("/auth")}>
+                            Connexion
+                        </button>
+                        <button className={primaryBtnClass} onClick={() => navigate("/register")}>
+                            S'inscrire
+                        </button>
+                    </div>
+                ) : (
+                    <div className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-100">
+                        <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
+                        <div className="hidden xl:flex flex-col">
+                            <span className="font-bold text-[#1d3557]">Pseudo</span>
+                            <span className="text-gray-500 text-sm">@pseudo</span>
+                        </div>
+                        <i className="pi pi-ellipsis-h ml-auto hidden xl:block text-gray-400"></i>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
