@@ -6,6 +6,7 @@ import { Button } from "primereact/button";
 import Register from "./components/Register.tsx";
 import Home from "./pages/Home.tsx"; // Ton Feed est dedans
 import Navbar from "./components/NavBar.tsx";
+import Login from "./components/Login.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -22,7 +23,7 @@ function App() {
     return (
         <Routes>
             <Route path="/register" element={<Register setToken={saveToken} />} />
-            <Route path="/auth" element={<div>Page Login</div>} />
+            <Route path="/login" element={<Login token={token} setToken={saveToken}/> }/>
 
             <Route path="/*" element={
                 <div className="min-h-screen bg-white">
