@@ -4,9 +4,12 @@ import { Route, Routes } from "react-router";
 import { Button } from "primereact/button";
 
 import Register from "./components/Register.tsx";
-import Home from "./pages/Home.tsx"; // Ton Feed est dedans
+import Home from "./pages/Home.tsx";
 import Navbar from "./components/NavBar.tsx";
 import Login from "./components/Login.tsx";
+import SearchBar from "./components/SearchBar.tsx";
+import AdminRoute from "./components/AdminRoute.tsx";
+import AdminDashboard from "./pages/AdminDashboard.tsx";
 import UserProfil from "./pages/UserProfil.tsx";
 
 function App() {
@@ -39,12 +42,19 @@ function App() {
                         <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 sm:pb-0">
                             <Routes>
                                 <Route path="/" element={<Home />} />
+                                <Route path="/dashboard" element={
+                                        <AdminRoute token={token}>
+                                            <AdminDashboard token={token} />
+                                        </AdminRoute>
+                                    }
+                                />
                                 <Route path="/:id" element={<UserProfil/>}/>
                             </Routes>
                         </main>
 
                         <aside className="hidden lg:block w-[350px] pl-8 py-4 sticky top-0 h-screen flex-grow-0">
                             {/* Placeholder */}
+                            <SearchBar/>
                         </aside>
 
                     </div>

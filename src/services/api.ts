@@ -72,17 +72,59 @@ export const login = async (credentials: LoginData): Promise<string> => {
 
     return data.response;
 };
-export const getAbonnement = async (id: string): Promise<UserData[] | null> => {
+export const searchUsers = async (query: string): Promise<UserData[]> => {
     const token = localStorage.getItem('authToken');
+    const encodedQuery = encodeURIComponent(query);
+    const res = await fetch(`${API_URL}/users/search/by-name?name=${encodedQuery}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const getAbonnement = async (id: string): Promise<UserDTO[] | null> => {
     const res = await fetch(`${API_URL}/users/${id}/followers`,  {
         headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqZHVwb25zZmRkZHZ0IiwiaWF0IjoxNzY3NzA1NzgxLCJleHAiOjE3Njc3MDkzODF9.4zaogf1QwOwgJOcZfs7NwMTI4Voe68EPompE9oUfBQqJSCfQDFUB7azqoUPslxAd`,
         },
     });
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
 }
+
+
+const fetchStat = async (endpoint: string, token: string): Promise<number> => {
+    const res = await fetch(`${API_URL}/stats/users/${endpoint}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la récupération de ${endpoint}`);
+    }
+
+    const text = await res.text();
+    return parseInt(text, 10);
+};
+
+export const getUserAgeStats = async (token: string) => {
+    const [plus18, plus25, plus40] = await Promise.all([
+        fetchStat("18_plus", token),
+        fetchStat("25_plus", token),
+        fetchStat("40_plus", token)
+    ]);
+
+    return { plus18, plus25, plus40 };
+};
 
 export const getMe = async (): Promise<UserData> => {
     const token = localStorage.getItem('authToken'); // On récupère le vrai token stocké
