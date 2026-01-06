@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Chart } from 'primereact/chart';
-import { getUserAgeStats } from '../services/api.ts'
+import {getTotalUsers, getUserAgeStats} from '../services/api.ts'
 
 interface AdminDashboardProps {
     token: string | null;
@@ -10,13 +10,20 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
     const [chartData, setChartData] = useState({});
     const [chartOptions, setChartOptions] = useState({});
     const [loading, setLoading] = useState(true);
+    const [totalUsers, setTotalUsers] = useState(0);
 
     useEffect(() => {
         const fetchData = async () => {
             if (!token) return;
 
             try {
-                const stats = await getUserAgeStats(token);
+                const [stats, count] = await Promise.all([
+                    getUserAgeStats(token),
+                    getTotalUsers(token)
+                ]);
+
+                setTotalUsers(count)
+                console.log("Total users count: ", count)
 
                 const range40plus = stats.plus40;
 
@@ -78,24 +85,28 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
 
     return (
         <div className="p-4 md:p-10 w-full min-h-screen bg-gray-50">
-            <h1 className="text-3xl font-black text-[#1d3557] mb-2">
-                Dashboard Admin
-            </h1>
-            <p className="text-gray-500 mb-8">Statistiques globales de FeurNews</p>
+            <h1 className="text-3xl font-black text-[#1d3557] mb-2">Dashboard</h1>
+            <p className="text-gray-500 mb-8">Vue d'ensemble</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center h-fit">
+                    <div className="mb-3 p-3 bg-blue-50 rounded-full">
+                        <i className="pi pi-users text-2xl text-blue-600"></i>
+                    </div>
+                    <h2 className="text-gray-500 font-bold mb-1 text-sm">Utilisateurs Inscrits</h2>
+                    <p className="text-3xl font-black text-[#1d3557]">
+                        {loading ? '...' : totalUsers}
+                    </p>
+                </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-                <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 flex flex-col items-center justify-center">
+                <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 flex flex-col items-center">
+                    <h3 className="text-[#1d3557] font-bold mb-4 self-start">Répartition par âge</h3>
                     {loading ? (
-                        <div className="flex flex-col items-center">
-                            <i className="pi pi-spin pi-spinner text-4xl text-[#e63946] mb-4"></i>
-                            <p>Chargement des données...</p>
-                        </div>
+                        <i className="pi pi-spin pi-spinner text-4xl text-[#e63946]"></i>
                     ) : (
-                        <div className="w-full max-w-[350px] relative">
+                        <div className="w-full max-w-[300px] relative">
                             <Chart type="doughnut" data={chartData} options={chartOptions} />
                             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none mt-4">
-                                <span className="text-sm text-gray-400 font-bold">AGES</span>
+                                <span className="text-xs text-gray-400 font-bold">AGES</span>
                             </div>
                         </div>
                     )}

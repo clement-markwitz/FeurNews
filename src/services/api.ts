@@ -125,3 +125,28 @@ export const getUserAgeStats = async (token: string) => {
 
     return { plus18, plus25, plus40 };
 };
+
+export const getTotalUsers = async (token: string | null): Promise<number> => {
+    if (!token) return 0;
+
+    try {
+        const response = await fetch(`${API_URL}/stats/total/users`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (response.ok) {
+            const count = await response.json();
+            return Number(count);
+        } else {
+            console.error("Erreur API stats user");
+            return 0;
+        }
+    } catch (error) {
+        console.error("Erreur réseau stats user", error);
+        return 0;
+    }
+};
