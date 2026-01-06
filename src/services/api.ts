@@ -1,4 +1,4 @@
-import type {AuthResponse, PostsData, RegisterData, UserDTO} from "../types/api.ts";
+import type {AuthResponse, PostsData, RegisterData, UserData, UserDTO} from "../types/api.ts";
 import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
@@ -71,6 +71,22 @@ export const login = async (credentials: LoginData): Promise<string> => {
 
     return data.response;
 };
+
+export const searchUsers = async (query: string): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+    const encodedQuery = encodeURIComponent(query);
+    const res = await fetch(`${API_URL}/users/search/by-name?name=${encodedQuery}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
 export const getAbonnement = async (id: string): Promise<UserDTO[] | null> => {
     const res = await fetch(`${API_URL}/users/${id}/followers`,  {
         headers: {
@@ -81,3 +97,4 @@ export const getAbonnement = async (id: string): Promise<UserDTO[] | null> => {
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
 }
+
