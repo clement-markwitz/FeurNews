@@ -7,11 +7,12 @@ export default function Navbar() {
     const isConnected = false;
 
     const navItems = [
-        { label: 'Accueil', icon: 'pi pi-home' },
-        { label: 'Explorer', icon: 'pi pi-hashtag' },
-        { label: 'Notifications', icon: 'pi pi-bell' },
-        { label: 'Messages', icon: 'pi pi-envelope' },
-        { label: 'Profil', icon: 'pi pi-user' },
+        { label: 'Accueil', icon: 'pi pi-home', path: '/' },
+        { label: 'Communautés', icon: 'pi pi-users', path: '/pages' },
+        { label: 'Explorer', icon: 'pi pi-hashtag', path: '/explore' },
+        { label: 'Notifications', icon: 'pi pi-bell', path: '/notifications' },
+        { label: 'Messages', icon: 'pi pi-envelope', path: '/messages' },
+        { label: 'Profil', icon: 'pi pi-user', path: '/profile' },
     ];
 
     const primaryBtnClass = "w-full py-3 font-bold text-white border-none rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-md";
@@ -32,6 +33,7 @@ export default function Navbar() {
                 {navItems.map((item) => (
                     <button
                         key={item.label}
+                        onClick={() => item.path && navigate(item.path)}
                         className="flex items-center gap-4 p-3 rounded-full text-[#1d3557] hover:bg-gray-50 hover:text-[#e63946] transition-all group"
                     >
                         <i className={`${item.icon} text-2xl group-hover:scale-110 transition-transform`}></i>

@@ -1,18 +1,57 @@
-import type {AuthResponse, PostsData, RegisterData} from "../types/api.ts";
-import type {LoginData} from "../types/api.ts";
+import type { AuthResponse, PostsData, RegisterData, PageData, CreatePageData } from "../types/api.ts";
+import type { LoginData } from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
+// Helper to get the token
+const getToken = () => localStorage.getItem('authToken');
 
-// Token en dur pour le moment
-const MON_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0cyIsImlhdCI6MTc2NzcwMDE3NCwiZXhwIjoxNzY3NzAzNzc0fQ.ZCq1oWJQTWISdXJo4dfg9A3D9CpqQ0pRA-IrNb6V8iN3vwToqbefMRp4eY13VstJ";
+export const getPages = async (): Promise<PageData[]> => {
+    const token = getToken();
+    const res = await fetch(`${API_URL}/pages`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    console.log('[DEBUG] getPages API response:', data);
+    return data;
+}
+
+export const joinPage = async (pageId: number): Promise<void> => {
+    const token = getToken();
+    const res = await fetch(`${API_URL}/pages/${pageId}/join`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
+export const leavePage = async (pageId: number): Promise<void> => {
+    const token = getToken();
+    const res = await fetch(`${API_URL}/pages/${pageId}/leave`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
 
 export const getPosts = async (): Promise<PostsData> => {
-
+    const token = getToken();
     const res = await fetch(`${API_URL}/posts`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${MON_TOKEN}`
+            'Authorization': `Bearer ${token}`
         }
     });
 
@@ -20,13 +59,13 @@ export const getPosts = async (): Promise<PostsData> => {
     return res.json();
 }
 
-export const register = async (userData: RegisterData | null) : Promise<string | undefined> => {
-    const res = await fetch(`${API_URL}/auth/register`, {
+export const register = async (userData: RegisterData | null): Promise<string | undefined> => {
+    const res = await fetch(`${"http://localhost:8080"}/auth/register`, {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(userData)
     });
-    if(!res.ok){
+    if (!res.ok) {
         let message = `Erreur HTTP : ${res.status}`;
         try {
             const json = await res.json();
@@ -38,12 +77,12 @@ export const register = async (userData: RegisterData | null) : Promise<string |
 
         throw new Error(message);
     }
-    const data : AuthResponse = await res.json();
+    const data: AuthResponse = await res.json();
     return data.response;
 }
 
 export const login = async (credentials: LoginData): Promise<string> => {
-    const res = await fetch(`${API_URL}/auth/login`, {
+    const res = await fetch(`${"http://localhost:8080"}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials)
@@ -60,3 +99,46 @@ export const login = async (credentials: LoginData): Promise<string> => {
 
     return data.response;
 };
+
+export const createPage = async (pageData: CreatePageData): Promise<PageData> => {
+    const token = getToken();
+    const res = await fetch(`${API_URL}/pages`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(pageData)
+    });
+
+    if (!res.ok) {
+        let message = `Erreur HTTP : ${res.status}`;
+        try {
+            const json = await res.json();
+            if (json.message) message = json.message;
+            else if (json.details) {
+                message = Object.entries(json.details)
+                    .map(([key, value]) => `${key}: ${value}`)
+                    .join(', ');
+            }
+        } catch { }
+
+        throw new Error(message);
+    }
+
+    return res.json();
+}
+
+export const getPage = async (pageId: number): Promise<PageData> => {
+    const token = getToken();
+    const res = await fetch(`${API_URL}/pages/${pageId}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
