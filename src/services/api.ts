@@ -88,10 +88,11 @@ export const searchUsers = async (query: string): Promise<UserData[]> => {
 }
 
 export const getAbonnement = async (id: string): Promise<UserData[] | null> => {
+    const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/users/${id}/followers`,  {
         headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqZHVwb25zZmRkZHZ0IiwiaWF0IjoxNzY3NzA1NzgxLCJleHAiOjE3Njc3MDkzODF9.4zaogf1QwOwgJOcZfs7NwMTI4Voe68EPompE9oUfBQqJSCfQDFUB7azqoUPslxAd`,
+            Authorization: `Bearer ${token}`,
         },
     });
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
