@@ -45,7 +45,7 @@ const SearchBar: React.FC = () => {
     // Personnalisation de l'affichage des suggestions (avec redirection vers profil)
     const itemTemplate = (user: UserData) => {
         return (
-            <Link to={`/profile/${user.username}`} className="flex items-center gap-2 w-full p-2 text-inherit no-underline">
+            <Link to={`/${user.userId}`} className="flex items-center gap-2 w-full p-2 text-inherit no-underline">
                 <i className="pi pi-user p-2 bg-gray-100 rounded-full text-gray-600"></i>
                 <div className="flex flex-col">
                     <span className="font-bold text-sm text-gray-800">{user.name}</span>

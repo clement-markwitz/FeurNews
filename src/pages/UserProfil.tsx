@@ -1,42 +1,59 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from "react-router";
+import {useNavigate, useParams} from "react-router";
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
 
-import type { UserDTO } from "../types/api.ts";
-import {getAbonnement, getUser} from "../services/api.ts";
+import type { UserData } from "../types/api.ts";
+import {getAbonnement, getMe, getUser} from "../services/api.ts";
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
-    const [user, setUser] = useState<UserDTO | null>(null);
-    const [followers, setFollowers] = useState<UserDTO[] | null>(null);
+    const [user, setUser] = useState<UserData | null>(null);
+    const [followers, setFollowers] = useState<UserData[] | null>(null);
+    const [loading, setLoading] = useState<boolean>(false);
+    const navigate = useNavigate();
+
 
     useEffect(() => {
-        if (!id) return; // Sécurité si pas d'ID
-        (async () => {
+        if (!id) return;
+
+        const fetchProfileData = async () => {
+            setLoading(true);
             try {
-                const data = await getUser(id);
-                const followers = await getAbonnement(id)
-                setFollowers(followers)
-                setUser(data);
+                let userData: UserData;
+
+                if (id === 'me') {
+                    userData = await getMe();
+                } else {
+                    userData = await getUser(id);
+                }
+                setUser(userData);
+                if (userData.userId) {
+                    const followersData = await getAbonnement(userData.userId);
+                    setFollowers(followersData);
+                }
+
             } catch (e) {
-                console.error(e);
+                console.error("Erreur chargement profil:", e);
+            } finally {
+                setLoading(false);
             }
-        })();
+        };
+
+        fetchProfileData();
+
     }, [id]);
 
-    if (!user) {
+    if (loading || !user) {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
 
     return (
-        // Conteneur principal style "Feed mobile" centré
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
 
-            {/* Header Sticky (reste en haut au scroll) */}
             <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
                 <Button
                     icon="pi pi-arrow-left"
@@ -44,6 +61,7 @@ const UserProfil: React.FC = () => {
                     rounded
                     aria-label="Retour"
                     className="!text-black hover:!bg-gray-100 !w-9 !h-9"
+                    onClick={() => {navigate(-1);}}
                 />
                 <div className="flex flex-col">
                     <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
@@ -51,15 +69,11 @@ const UserProfil: React.FC = () => {
                 </div>
             </div>
 
-            {/* Bannière (Gris par défaut) */}
             <div className="h-48 bg-gray-200 w-full relative">
-                {/* <img src="..." className="w-full h-full object-cover" /> */}
             </div>
 
-            {/* Zone Informations (Avatar + Textes) */}
             <div className="px-4 pb-4">
                 <div className="flex justify-between items-start">
-                    {/* Avatar avec marge négative pour chevaucher la bannière */}
                     <div className="-mt-[15%] relative">
                         <div className="p-1 bg-white rounded-full inline-block">
                             <Avatar
@@ -75,7 +89,6 @@ const UserProfil: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Textes : Nom, Bio, Infos */}
                 <div className="mt-3">
                     <h1 className="text-xl font-extrabold m-0 leading-none text-black">{user.name}</h1>
                     <p className="text-gray-500 m-0">@{user.username}</p>
@@ -84,7 +97,6 @@ const UserProfil: React.FC = () => {
                         {user.bio || "Aucune biographie."}
                     </p>
 
-                    {/* Localisation et Date de naissance */}
                     <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-gray-500 text-[14px]">
                         {user.address?.country && (
                             <span className="flex items-center gap-1">
@@ -100,7 +112,6 @@ const UserProfil: React.FC = () => {
                         )}
                     </div>
 
-                    {/* Stats Abonnements */}
                     <div className="flex gap-4 mt-3 text-[14px]">
                         <span className="hover:underline cursor-pointer">
                             <strong className="text-black">{ followers==null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
@@ -109,7 +120,6 @@ const UserProfil: React.FC = () => {
                 </div>
             </div>
 
-            {/* Onglets stylisés */}
             <div className="mt-2 border-t border-gray-100">
                 <TabView
                     pt={{

@@ -8,11 +8,14 @@ import "primereact/resources/primereact.min.css";
 import "primeicons/primeicons.css";
 import "primeflex/primeflex.css";
 import {BrowserRouter} from "react-router";
+import {PrimeReactProvider} from "primereact/api";
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
         <React.StrictMode>
-            <App />
+            <PrimeReactProvider>
+                <App />
+            </PrimeReactProvider>
         </React.StrictMode>,
     </BrowserRouter>
 )
