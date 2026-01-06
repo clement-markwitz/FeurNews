@@ -49,7 +49,7 @@ export const register = async (userData: RegisterData | null) : Promise<string |
     return data.response;
 }
 interface AddressDTO {
-    street?: string;
+    zip?: string;
     city?: string;
     country?: string;
 }
