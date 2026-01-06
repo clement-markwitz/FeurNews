@@ -26,7 +26,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     const [visible, setVisible] = useState(false);
     const [text, setText] = useState('');
     const [theme, setTheme] = useState('');
-    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
 
     // --- Convert The image in base64
@@ -40,21 +40,24 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     };
 
     const onImageSelect = async (e: any) => {
-        const file = e.files[0];
-        if (file) {
+        const files = e.files;
+
+        if (files && files.length > 0) {
             try {
-                const base64 = await fileToBase64(file);
-                setSelectedImage(base64);
-                toast.current?.show({ severity: 'info', summary: 'Image chargée', detail: 'Prête à l\'envoi' });
+                const promises = files.map((file: File) => fileToBase64(file));
+                const base64Array = await Promise.all(promises);
+
+                setSelectedImages(base64Array);
+                toast.current?.show({ severity: 'info', summary: 'Images chargées', detail: `${base64Array.length} images prêtes` });
             } catch (error) {
                 console.error("Erreur conversion", error);
-                toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Problème avec l\'image' });
+                toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Problème avec les images' });
             }
         }
     };
 
     const handlePostSubmit = async () => {
-        if (!text.trim() && !selectedImage) {
+        if (!text.trim() && selectedImages.length === 0) {
             toast.current?.show({ severity: 'warn', summary: 'Vide', detail: 'Écrivez un message ou mettez une image.' });
             return;
         }
@@ -64,18 +67,17 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         const payload = {
             text: text,
             theme: theme || "Général",
-            images: selectedImage ? [selectedImage] : [],
+            images: selectedImages,
             likedBy: []
         };
 
         try {
             await createPost(payload, token);
-
             toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Post publié ! 🔥' });
 
             setText('');
             setTheme('');
-            setSelectedImage(null);
+            setSelectedImages([]);
             setVisible(false);
 
             window.location.reload();
@@ -206,28 +208,16 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                         <label className="font-bold text-gray-600">Image</label>
                         <div className="flex items-center gap-4">
                             <FileUpload
-                                mode="basic"
-                                name="demo[]"
+                                mode="advanced"
+                                name="images[]"
                                 accept="image/*"
                                 maxFileSize={1000000}
-                                onSelect={onImageSelect} // Capture le fichier ici
-                                auto={false} // Empêche l'upload automatique XHR, on veut juste le fichier
-                                chooseLabel="Choisir une image"
-                                className="p-button-outlined p-button-secondary"
+                                multiple={true}
+                                onSelect={onImageSelect}
+                                auto={false}
+                                chooseLabel="Choisir des images"
+                                className=""
                             />
-
-                            {/* Prévisualisation */}
-                            {selectedImage && (
-                                <div className="relative">
-                                    <img src={selectedImage} alt="Preview" className="w-16 h-16 object-cover rounded border" />
-                                    <button
-                                        onClick={() => setSelectedImage(null)}
-                                        className="absolute -top-2 -right-2 bg-red-500 text-black rounded-full w-5 h-5 flex items-center justify-center text-xs"
-                                    >
-                                        X
-                                    </button>
-                                </div>
-                            )}
                         </div>
                     </div>
                 </div>

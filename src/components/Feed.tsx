@@ -17,6 +17,70 @@ const Feed = () => {
         }) ();
     }, []);
 
+    // Renders image grid based on number of images
+    const renderImageGrid = (images: string[]) => {
+        const count = images.length;
+
+        if (count === 1) {
+            return (
+                <div className="mb-3 rounded-xl overflow-hidden border border-gray-100 cursor-zoom-in">
+                    <img src={images[0]} alt="Post" className="w-full h-auto object-cover max-h-[600px]" />
+                </div>
+            );
+        }
+
+        if (count === 2) {
+            return (
+                <div className="mb-3 rounded-xl overflow-hidden border border-gray-100 cursor-zoom-in grid grid-cols-2 gap-1 h-[300px]">
+                    {images.map((src, i) => (
+                        <div key={i} className="h-full overflow-hidden">
+                            <img src={src} alt={`Post ${i + 1}`} className="w-full h-full object-cover" />
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        if (count === 3) {
+            return (
+                <div className="mb-3 rounded-xl overflow-hidden border border-gray-100 cursor-zoom-in grid grid-cols-2 gap-1 h-[300px]">
+                    <div className="row-span-2 h-full overflow-hidden">
+                        <img src={images[0]} alt="Post 1" className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex flex-col gap-1 h-full">
+                        <div className="h-1/2 overflow-hidden">
+                            <img src={images[1]} alt="Post 2" className="w-full h-full object-cover" />
+                        </div>
+                        <div className="h-1/2 overflow-hidden">
+                            <img src={images[2]} alt="Post 3" className="w-full h-full object-cover" />
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <div className="mb-3 rounded-xl overflow-hidden border border-gray-100 cursor-zoom-in grid grid-cols-3 gap-1">
+
+                <div className="col-span-3 h-[300px] overflow-hidden">
+                    <img src={images[0]} alt="Post 1" className="w-full h-full object-cover" />
+                </div>
+
+                {images.slice(1, 4).map((src, i) => (
+                    <div key={i} className="h-[120px] overflow-hidden relative">
+                        <img src={src} alt={`Post ${i + 2}`} className="w-full h-full object-cover" />
+
+                        {i === 2 && count > 4 && (
+                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl backdrop-blur-sm">
+                                +{count - 4}
+                            </div>
+                        )}
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
     return (
         <div>
             <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 border-b border-gray-100">
@@ -30,8 +94,7 @@ const Feed = () => {
 
             <div>
                 {posts.map((post, index) => (
-                    <div key={index}
-                         className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
+                    <div key={index} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
                         <div className="flex gap-4">
 
                             <div className="flex-shrink-0">
@@ -53,13 +116,7 @@ const Feed = () => {
                                     {post.text}
                                 </p>
 
-                                {post.images && post.images.length > 0 && (
-                                    <div className="mb-3 rounded-xl overflow-hidden border border-gray-100 cursor-pointer">
-                                        {post.images.map((img, i) => (
-                                            <img key={i} src={img} alt="Post" className="w-full object-cover"/>
-                                        ))}
-                                    </div>
-                                )}
+                                {post.images && post.images.length > 0 && renderImageGrid(post.images)}
                             </div>
                         </div>
                     </div>
