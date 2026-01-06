@@ -1,6 +1,6 @@
 import { Avatar } from 'primereact/avatar';
 import logo from '../assets/Logo.png';
-import { useNavigate } from "react-router"
+import { useNavigate } from "react-router";
 import { useRef, useState, useEffect } from "react";
 import { Toast } from 'primereact/toast';
 import { Menu } from "primereact/menu";
@@ -83,7 +83,12 @@ export default function Navbar({ token, setToken }: NavbarProps) {
             <Menu model={menuItems} popup ref={menu} id="popup_menu" />
 
             <div className="mb-6 flex justify-center xl:justify-start">
-                <img src={logo} alt="Logo" className="w-12 h-12 xl:w-40 xl:h-16 object-cover rounded-full cursor-pointer hover:opacity-80 transition-all" onClick={() => navigate("/")} />
+                <img
+                    src={logo}
+                    alt="Logo"
+                    className="w-12 h-12 xl:w-40 xl:h-16 object-cover rounded-full cursor-pointer hover:opacity-80 transition-all"
+                    onClick={() => navigate("/")}
+                />
             </div>
 
             <div className="flex flex-col gap-2 flex-grow">
@@ -91,13 +96,18 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                     <button
                         key={item.label}
                         onClick={() => navigate(item.path)}
-                        className={`flex items-center gap-4 p-3 rounded-full hover:bg-gray-50 transition-all group ${item.label === 'Dashboard' ? 'text-[#e63946] font-bold' : 'text-[#1d3557] hover:text-[#e63946]'}`}
+                        // J'ai gardé la version avec le style dynamique (rouge pour Dashboard)
+                        className={`flex items-center gap-4 p-3 rounded-full hover:bg-gray-50 transition-all group 
+                            ${item.label === 'Dashboard' ? 'text-[#e63946] font-bold' : 'text-[#1d3557] hover:text-[#e63946]'}`}
                     >
                         <i className={`${item.icon} text-2xl group-hover:scale-110 transition-transform`}></i>
                         <span className="hidden xl:inline text-xl font-bold">{item.label}</span>
                     </button>
                 ))}
-                <button className={`mt-4 hidden xl:block ${primaryBtnClass}`}>Feurnews</button>
+
+                <button className={`mt-4 hidden xl:block ${primaryBtnClass}`}>
+                    Feurnews
+                </button>
             </div>
 
             <div className="mt-auto">
@@ -108,7 +118,12 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                     </div>
                 ) : (
                     <div className="flex flex-col gap-3 w-full">
-                        <div onClick={(event) => menu.current?.toggle(event)} aria-controls="popup_menu" aria-haspopup className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 select-none">
+                        <div
+                            onClick={(event) => menu.current?.toggle(event)}
+                            aria-controls="popup_menu"
+                            aria-haspopup
+                            className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 select-none"
+                        >
                             <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
                             <div className="hidden xl:flex flex-col">
                                 <span className="font-bold text-[#1d3557]">Pseudo</span>
