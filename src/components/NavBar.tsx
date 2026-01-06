@@ -3,6 +3,8 @@ import logo from '../assets/Logo.png';
 import { useNavigate } from "react-router";
 import {useRef} from "react";
 import { Toast } from 'primereact/toast';
+import {Menu} from "primereact/menu";
+import type {MenuItem} from "primereact/menuitem";
 
 interface NavbarProps {
     token: string | null;
@@ -12,6 +14,7 @@ interface NavbarProps {
 export default function Navbar({ token, setToken }: NavbarProps) {
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
+    const menu = useRef<Menu>(null);
     const isConnected = !!token;
 
     const navItems = [
@@ -37,12 +40,21 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         }, 1000);
     };
 
+    const menuItems: MenuItem[] = [
+        {
+            label: 'Déconnexion',
+            icon: 'pi pi-sign-out',
+            command: handleLogout
+        }
+    ];
+
     const primaryBtnClass = "w-full py-3 font-bold text-white border-none rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-md";
     const outlineBtnClass = "w-full py-3 font-bold rounded-full border-2 border-[#e63946] text-[#e63946] bg-transparent hover:bg-red-50 transition-all";
 
     return (
         <div className="flex flex-col h-screen sticky top-0 p-4 bg-white">
             <Toast ref={toast} />
+            <Menu model={menuItems} popup ref={menu} id="popup_menu" />
             <div className="mb-6 flex justify-center xl:justify-start">
                 <img
                     src={logo}
@@ -80,7 +92,12 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                     </div>
                 ) : (
                     <div className="flex flex-col gap-3 w-full">
-                        <div className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-100">
+                        <div
+                            onClick={(event) => menu.current?.toggle(event)}
+                            aria-controls="popup_menu"
+                            aria-haspopup
+                            className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 select-none"
+                        >
                             <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
                             <div className="hidden xl:flex flex-col">
                                 <span className="font-bold text-[#1d3557]">Pseudo</span>
@@ -88,14 +105,6 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                             </div>
                             <i className="pi pi-ellipsis-h ml-auto hidden xl:block text-gray-400"></i>
                         </div>
-
-                        <button
-                            onClick={handleLogout}
-                            className="w-full py-2 font-bold rounded-full border border-gray-300 text-gray-500 bg-transparent hover:bg-gray-100 hover:text-red-500 hover:border-red-200 transition-all flex items-center justify-center gap-2"
-                        >
-                            <i className="pi pi-sign-out"></i>
-                            <span className="hidden xl:inline">Déconnexion</span>
-                        </button>
                     </div>
                 )}
             </div>
