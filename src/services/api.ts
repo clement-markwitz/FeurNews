@@ -1,4 +1,4 @@
-import type {AuthResponse, PostData, PostsData, RegisterData} from "../types/api.ts";
+import type {AuthResponse, PostData, PostsData, RegisterData, UserData, UserDTO} from "../types/api.ts";
 import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
@@ -60,6 +60,18 @@ export const register = async (userData: RegisterData | null) : Promise<string |
     return data.response;
 }
 
+//user
+export const getUser = async (id: string | undefined) : Promise<UserDTO> => {
+    const res = await fetch(`${API_URL}/users/${id}`, {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqZHVwb25zZmRkZHZ0IiwiaWF0IjoxNzY3NzA1NzgxLCJleHAiOjE3Njc3MDkzODF9.4zaogf1QwOwgJOcZfs7NwMTI4Voe68EPompE9oUfBQqJSCfQDFUB7azqoUPslxAd`,
+},
+});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+};
+
 export const login = async (credentials: LoginData): Promise<string> => {
     const res = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
@@ -77,4 +89,58 @@ export const login = async (credentials: LoginData): Promise<string> => {
     }
 
     return data.response;
+};
+
+export const searchUsers = async (query: string): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+    const encodedQuery = encodeURIComponent(query);
+    const res = await fetch(`${API_URL}/users/search/by-name?name=${encodedQuery}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const getAbonnement = async (id: string): Promise<UserDTO[] | null> => {
+    const res = await fetch(`${API_URL}/users/${id}/followers`,  {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqZHVwb25zZmRkZHZ0IiwiaWF0IjoxNzY3NzA1NzgxLCJleHAiOjE3Njc3MDkzODF9.4zaogf1QwOwgJOcZfs7NwMTI4Voe68EPompE9oUfBQqJSCfQDFUB7azqoUPslxAd`,
+        },
+    });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+
+const fetchStat = async (endpoint: string, token: string): Promise<number> => {
+    const res = await fetch(`${API_URL}/stats/users/${endpoint}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la récupération de ${endpoint}`);
+    }
+
+    const text = await res.text();
+    return parseInt(text, 10);
+};
+
+export const getUserAgeStats = async (token: string) => {
+    const [plus18, plus25, plus40] = await Promise.all([
+        fetchStat("18_plus", token),
+        fetchStat("25_plus", token),
+        fetchStat("40_plus", token)
+    ]);
+
+    return { plus18, plus25, plus40 };
 };
