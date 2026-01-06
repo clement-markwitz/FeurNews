@@ -2,6 +2,7 @@ import './App.css'
 import {useState} from "react";
 import {BrowserRouter, Route, Routes} from "react-router";
 import Register from "./components/Register.tsx";
+import Login from "./components/Login.tsx";
 
 function App() {
 
@@ -21,6 +22,7 @@ function App() {
         <BrowserRouter>
             <Routes>
                 <Route path="/register" element={<Register setToken={saveToken} />} />
+                <Route path="/login" element={<Login token={token} setToken={saveToken}/> }/>
             </Routes>
         </BrowserRouter>
     </div>

@@ -16,6 +16,11 @@ export interface RegisterData {
     birth_date: string;
 }
 
+export interface LoginData {
+    username: string;
+    password: string;
+}
+
 export const register = async (userData: RegisterData | null) : Promise<string | undefined> => {
     const res = await fetch(`${API_URL}/auth/register`, {
         method: "POST",
