@@ -145,7 +145,22 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         }, 1000);
     };
 
-    const menuItems: MenuItem[] = [{ label: 'Déconnexion', icon: 'pi pi-sign-out', command: handleLogout }];
+    const handleProfil = () => {
+        navigate("/me");
+    };
+
+    const menuItems: MenuItem[] = [
+        {
+            label: 'Déconnexion',
+            icon: 'pi pi-sign-out',
+            command: handleLogout
+        },
+        {
+            label: 'profil',
+            icon: 'pi pi-user',
+            command: handleProfil
+        }
+    ];
 
     const primaryBtnClass = "w-full py-3 font-bold text-white border-none rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-md cursor-pointer";
     const outlineBtnClass = "w-full py-3 font-bold rounded-full border-2 border-[#e63946] text-[#e63946] bg-transparent hover:bg-red-50 transition-all cursor-pointer";
