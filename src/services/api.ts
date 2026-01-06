@@ -1,4 +1,4 @@
-import type {AuthResponse, PostsData, RegisterData, UserData} from "../types/api.ts";
+import type {AuthResponse, PostData, PostsData, RegisterData, UserData, UserDTO} from "../types/api.ts";
 import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
@@ -18,6 +18,25 @@ export const getPosts = async (): Promise<PostsData> => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
 }
+
+export const createPost = async (postData: PostData, token: string | null) => {
+    if (!token) throw new Error("Non authentifié");
+
+    const res = await fetch(`${API_URL}/posts`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(postData)
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la création du post (${res.status})`);
+    }
+
+    return res.json();
+};
 
 export const register = async (userData: RegisterData | null) : Promise<string | undefined> => {
     const res = await fetch(`${API_URL}/auth/register`, {
@@ -125,6 +144,31 @@ export const getUserAgeStats = async (token: string) => {
     ]);
 
     return { plus18, plus25, plus40 };
+};
+
+export const getTotalUsers = async (token: string | null): Promise<number> => {
+    if (!token) return 0;
+
+    try {
+        const response = await fetch(`${API_URL}/stats/total/users`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (response.ok) {
+            const count = await response.json();
+            return Number(count);
+        } else {
+            console.error("Erreur API stats user");
+            return 0;
+        }
+    } catch (error) {
+        console.error("Erreur réseau stats user", error);
+        return 0;
+    }
 };
 
 export const getMe = async (): Promise<UserData> => {
