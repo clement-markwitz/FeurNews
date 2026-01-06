@@ -1,14 +1,29 @@
-
-import { Button } from 'primereact/button'
 import './App.css'
+import {useState} from "react";
+import {BrowserRouter, Route, Routes} from "react-router";
+import Register from "./components/Register.tsx";
 
 function App() {
 
+    const [token , setToken] = useState<string | null>(localStorage.getItem('authToken'));
+
+    const saveToken = (newToken: string | null) => {
+        if (newToken) {
+            localStorage.setItem('authToken', newToken);
+        } else {
+            localStorage.removeItem('authToken');
+        }
+        setToken(newToken);
+    };
 
   return (
-    <>
-        <Button label="submit" />
-    </>
+    <div>
+        <BrowserRouter>
+            <Routes>
+                <Route path="/register" element={<Register setToken={saveToken} />} />
+            </Routes>
+        </BrowserRouter>
+    </div>
   )
 }
 
