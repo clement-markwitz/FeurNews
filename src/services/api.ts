@@ -59,3 +59,30 @@ export const login = async (credentials: LoginData): Promise<string> => {
 
     return data.response;
 };
+
+const fetchStat = async (endpoint: string, token: string): Promise<number> => {
+    const res = await fetch(`${API_URL}/stats/users/${endpoint}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la récupération de ${endpoint}`);
+    }
+
+    const text = await res.text();
+    return parseInt(text, 10);
+};
+
+export const getUserAgeStats = async (token: string) => {
+    const [plus18, plus25, plus40] = await Promise.all([
+        fetchStat("18_plus", token),
+        fetchStat("25_plus", token),
+        fetchStat("40_plus", token)
+    ]);
+
+    return { plus18, plus25, plus40 };
+};
