@@ -1,6 +1,5 @@
-import type {AuthResponse, PostsData, RegisterData} from "../types/api.ts";
+import type {AuthResponse, PostsData, RegisterData, UserDTO} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
-
 // Token en dur pour le moment
 const MON_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0cyIsImlhdCI6MTc2NzY5MjE3NSwiZXhwIjoxNzY3Njk1Nzc1fQ.pD5XHGHnDKHZMI-MlABAjxnZKu55YPZwUsu7B4-lXGRk2K4zg-dc8MYnkNzInmjP";
 
@@ -39,3 +38,15 @@ export const register = async (userData: RegisterData | null) : Promise<string |
     const data : AuthResponse = await res.json();
     return data.response;
 }
+
+//user
+export const getUser = async (id: string | undefined) : Promise<UserDTO> => {
+    const res = await fetch(`${API_URL}/users/${id}`, {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqZHVwb25zZmRkZHZ0IiwiaWF0IjoxNzY3NzAwOTgzLCJleHAiOjE3Njc3MDQ1ODN9.4uYme5lhGpJaTQt_6izbdg5owhvT8366DHCu_V5i_zrbusMvEUm1mAQTEiapQnd0`,
+},
+});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+};
