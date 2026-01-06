@@ -2,17 +2,16 @@ import type {AuthResponse, PostsData, RegisterData} from "../types/api.ts";
 import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
-
-// Token en dur pour le moment
-const MON_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0cyIsImlhdCI6MTc2NzcwMDE3NCwiZXhwIjoxNzY3NzAzNzc0fQ.ZCq1oWJQTWISdXJo4dfg9A3D9CpqQ0pRA-IrNb6V8iN3vwToqbefMRp4eY13VstJ";
-
 export const getPosts = async (): Promise<PostsData> => {
+    const token = localStorage.getItem('authToken');
+
+    if(!token) throw new Error('No auth token found');
 
     const res = await fetch(`${API_URL}/posts`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${MON_TOKEN}`
+            'Authorization': `Bearer ${token}`
         }
     });
 
