@@ -169,3 +169,27 @@ export const getTotalUsers = async (token: string | null): Promise<number> => {
         return 0;
     }
 };
+
+export const getTotalPosts = async (token: string | null): Promise<number> => {
+    if (!token) return 0;
+
+    try {
+        const response = await fetch(`${API_URL}/stats/total/posts`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            }
+        })
+        if (response.ok) {
+            const count = await response.json();
+            return Number(count);
+        } else {
+            console.error("Erreur API stats user");
+            return 0;
+        }
+    } catch (error) {
+        console.error("Erreur API stats user");
+        return 0;
+    }
+}
