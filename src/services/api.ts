@@ -1,4 +1,4 @@
-import type {AuthResponse, PostData, PostsData, RegisterData, UserData, UserDTO} from "../types/api.ts";
+import type {AuthResponse, PostData, PostsData, RegisterData, UserData} from "../types/api.ts";
 import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
