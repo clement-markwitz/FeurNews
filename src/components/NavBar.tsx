@@ -1,11 +1,10 @@
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import logo from '../assets/Logo.png';
+import { useNavigate } from "react-router";
 
 export default function Navbar() {
-
-    // Variable pour simuler l'état de connexion.
-    // Passe-la à 'true' pour voir l'affichage du profil.
+    const navigate = useNavigate();
     const isConnected = false;
 
     const navItems = [
@@ -16,65 +15,55 @@ export default function Navbar() {
         { label: 'Profil', icon: 'pi pi-user' },
     ];
 
-    return (
-        <div className="flex flex-column h-screen sticky top-0 p-3 border-right-1 surface-border"
-             style={{ width: '275px', minWidth: '80px' }}>
+    // Style commun pour les boutons inspiré de Register.tsx
+    const primaryBtnClass = "w-full py-3 font-bold text-white border-none rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-md";
+    const outlineBtnClass = "w-full py-3 font-bold rounded-full border-2 border-[#e63946] text-[#e63946] bg-transparent hover:bg-red-50 transition-all";
 
-            {/* LOGO */}
-            <div className="mb-4 pl-2">
+    return (
+        <div className="flex flex-col h-screen sticky top-0 p-4 bg-white">
+            <div className="mb-6 flex justify-center xl:justify-start">
                 <img
                     src={logo}
                     alt="Logo"
-                    style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover' }}
-                    className="cursor-pointer hover:opacity-80 transition-duration-200"
+                    className="w-12 h-12 xl:w-40 xl:h-16 object-cover rounded-full cursor-pointer hover:opacity-80 transition-all"
+                    onClick={() => navigate("/")}
                 />
             </div>
 
-            {/* NAVIGATION */}
-            <div className="flex flex-column gap-2 flex-grow-1">
+            <div className="flex flex-col gap-2 flex-grow">
                 {navItems.map((item) => (
-                    <Button
+                    <button
                         key={item.label}
-                        className="p-button-text p-button-plain text-xl justify-content-start border-round-3xl pl-3 pr-5 py-3 w-min hover:surface-200 transition-duration-200"
-                        style={{ color: 'var(--text-color)' }}
+                        className="flex items-center gap-4 p-3 rounded-full text-[#1d3557] hover:bg-gray-50 hover:text-[#e63946] transition-all group"
                     >
-                        <i className={`${item.icon} text-2xl mr-3`}></i>
-                        <span className="hidden md:inline font-bold">{item.label}</span>
-                    </Button>
+                        <i className={`${item.icon} text-2xl group-hover:scale-110 transition-transform`}></i>
+                        <span className="hidden xl:inline text-xl font-bold">{item.label}</span>
+                    </button>
                 ))}
 
-                <Button
-                    label="Feurnews"
-                    className="mt-4 border-round-3xl font-bold text-lg py-3 w-10 shadow-none text-white transition-colors transition-duration-300"
-                    style={{ backgroundColor: 'var(--brand-color)', border: 'none' }}
-                />
+                <button className={`mt-4 hidden xl:block ${primaryBtnClass}`}>
+                    Feurnews
+                </button>
             </div>
 
-            {/* ZONE AUTHENTIFICATION OU PROFIL */}
             <div className="mt-auto">
                 {!isConnected ? (
-                    // Affichage si NON connecté
-                    <div className="flex flex-column gap-3 w-full pb-2">
-                        <Button
-                            label="Se connecter"
-                            className="p-button-outlined font-bold border-round-3xl w-full"
-                            style={{ color: 'var(--brand-color)', borderColor: 'var(--brand-color)' }}
-                        />
-                        <Button
-                            label="S'inscrire"
-                            className="font-bold border-round-3xl w-full border-none text-white"
-                            style={{ backgroundColor: 'var(--brand-color)' }}
-                        />
+                    <div className="flex flex-col gap-3 w-full">
+                        <button className={outlineBtnClass} onClick={() => navigate("/auth")}>
+                            Connexion
+                        </button>
+                        <button className={primaryBtnClass} onClick={() => navigate("/register")}>
+                            S'inscrire
+                        </button>
                     </div>
                 ) : (
-                    // Affichage si connecté
-                    <div className="flex align-items-center gap-3 p-3 hover:surface-200 border-round-3xl cursor-pointer transition-duration-200">
-                        <Avatar icon="pi pi-user" size="large" shape="circle" className="surface-300" />
-                        <div className="hidden md:flex flex-column">
-                            <span className="font-bold">Pseudo</span>
-                            <span className="text-500 text-sm">@pseudo</span>
+                    <div className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-100">
+                        <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
+                        <div className="hidden xl:flex flex-col">
+                            <span className="font-bold text-[#1d3557]">Pseudo</span>
+                            <span className="text-gray-500 text-sm">@pseudo</span>
                         </div>
-                        <i className="pi pi-ellipsis-h ml-auto hidden md:block"></i>
+                        <i className="pi pi-ellipsis-h ml-auto hidden xl:block text-gray-400"></i>
                     </div>
                 )}
             </div>
