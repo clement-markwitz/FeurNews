@@ -87,7 +87,7 @@ export const searchUsers = async (query: string): Promise<UserData[]> => {
     return res.json();
 }
 
-export const getAbonnement = async (id: string): Promise<UserDTO[] | null> => {
+export const getAbonnement = async (id: string): Promise<UserData[] | null> => {
     const res = await fetch(`${API_URL}/users/${id}/followers`,  {
         headers: {
             "Content-Type": "application/json",
