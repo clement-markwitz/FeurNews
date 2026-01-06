@@ -48,17 +48,18 @@ export const register = async (userData: RegisterData | null) : Promise<string |
     const data : AuthResponse = await res.json();
     return data.response;
 }
-interface AddressDTO {
+interface AddressData {
     zip?: string;
     city?: string;
     country?: string;
 }
-export interface UserDTO {
+export interface UserData {
+    userId: string;
     username: string;
     name: string;
     avatarUrl?: string;
     mail: string;
-    address?: AddressDTO;
+    address?: AddressData;
     bio?: string;
     birthDate?: string;
     role?: 'USER' | 'ADMIN' | 'MODERATOR';
