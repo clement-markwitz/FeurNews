@@ -1,7 +1,8 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Avatar} from "primereact/avatar";
 import type {PostsData} from "../types/api.ts";
 import {getPosts} from "../services/api.ts";
+import { Toast } from 'primereact/toast';
 
 const Feed = () => {
     const [posts, setPosts] = useState<PostsData>([]);

@@ -1,17 +1,51 @@
 import { Avatar } from 'primereact/avatar';
 import logo from '../assets/Logo.png';
 import { useNavigate } from "react-router";
+import {useRef} from "react";
+import { Toast } from 'primereact/toast';
+import {Menu} from "primereact/menu";
+import type {MenuItem} from "primereact/menuitem";
 
-export default function Navbar() {
+interface NavbarProps {
+    token: string | null;
+    setToken: (token: string | null) => void;
+}
+
+export default function Navbar({ token, setToken }: NavbarProps) {
     const navigate = useNavigate();
-    const isConnected = false;
+    const toast = useRef<Toast>(null);
+    const menu = useRef<Menu>(null);
+    const isConnected = !!token;
 
     const navItems = [
-        { label: 'Accueil', icon: 'pi pi-home' },
-        { label: 'Explorer', icon: 'pi pi-hashtag' },
-        { label: 'Notifications', icon: 'pi pi-bell' },
-        { label: 'Messages', icon: 'pi pi-envelope' },
-        { label: 'Profil', icon: 'pi pi-user' },
+        { label: 'Accueil', icon: 'pi pi-home', path: '/' },
+        { label: 'Explorer', icon: 'pi pi-hashtag', path: '/' },
+        { label: 'Notifications', icon: 'pi pi-bell', path: '/' },
+        { label: 'Messages', icon: 'pi pi-envelope', path: '/' },
+        { label: 'Profil', icon: 'pi pi-user', path: '/' },
+    ];
+
+    const handleLogout = () => {
+        toast.current?.show({
+            severity: 'info',
+            summary: 'À bientôt !',
+            detail: 'Vous avez été déconnecté.',
+            life: 2000
+        });
+
+        setTimeout(() => {
+            localStorage.removeItem("authToken");
+            setToken(null);
+            navigate("/login");
+        }, 1000);
+    };
+
+    const menuItems: MenuItem[] = [
+        {
+            label: 'Déconnexion',
+            icon: 'pi pi-sign-out',
+            command: handleLogout
+        }
     ];
 
     const primaryBtnClass = "w-full py-3 font-bold text-white border-none rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-md";
@@ -19,6 +53,8 @@ export default function Navbar() {
 
     return (
         <div className="flex flex-col h-screen sticky top-0 p-4 bg-white">
+            <Toast ref={toast} />
+            <Menu model={menuItems} popup ref={menu} id="popup_menu" />
             <div className="mb-6 flex justify-center xl:justify-start">
                 <img
                     src={logo}
@@ -55,13 +91,20 @@ export default function Navbar() {
                         </button>
                     </div>
                 ) : (
-                    <div className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-100">
-                        <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
-                        <div className="hidden xl:flex flex-col">
-                            <span className="font-bold text-[#1d3557]">Pseudo</span>
-                            <span className="text-gray-500 text-sm">@pseudo</span>
+                    <div className="flex flex-col gap-3 w-full">
+                        <div
+                            onClick={(event) => menu.current?.toggle(event)}
+                            aria-controls="popup_menu"
+                            aria-haspopup
+                            className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 select-none"
+                        >
+                            <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
+                            <div className="hidden xl:flex flex-col">
+                                <span className="font-bold text-[#1d3557]">Pseudo</span>
+                                <span className="text-gray-500 text-sm">@pseudo</span>
+                            </div>
+                            <i className="pi pi-ellipsis-h ml-auto hidden xl:block text-gray-400"></i>
                         </div>
-                        <i className="pi pi-ellipsis-h ml-auto hidden xl:block text-gray-400"></i>
                     </div>
                 )}
             </div>
