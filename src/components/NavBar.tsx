@@ -1,6 +1,6 @@
 import { Avatar } from 'primereact/avatar';
 import logo from '../assets/Logo.png';
-import { useNavigate } from "react-router";
+import {useNavigate} from "react-router";
 import {useRef} from "react";
 import { Toast } from 'primereact/toast';
 import {Menu} from "primereact/menu";
@@ -40,11 +40,20 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         }, 1000);
     };
 
+    const handleProfil = () => {
+        navigate("/me");
+    };
+
     const menuItems: MenuItem[] = [
         {
             label: 'Déconnexion',
             icon: 'pi pi-sign-out',
             command: handleLogout
+        },
+        {
+            label: 'profil',
+            icon: 'pi pi-user',
+            command: handleProfil
         }
     ];
 
