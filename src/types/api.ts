@@ -48,5 +48,19 @@ export const register = async (userData: RegisterData | null) : Promise<string |
     const data : AuthResponse = await res.json();
     return data.response;
 }
-
+interface AddressDTO {
+    zip?: string;
+    city?: string;
+    country?: string;
+}
+export interface UserDTO {
+    username: string;
+    name: string;
+    avatarUrl?: string;
+    mail: string;
+    address?: AddressDTO;
+    bio?: string;
+    birthDate?: string;
+    role?: 'USER' | 'ADMIN' | 'MODERATOR';
+}
 export type PostsData = PostData[];

@@ -1,4 +1,4 @@
-import type {AuthResponse, PostsData, RegisterData} from "../types/api.ts";
+import type {AuthResponse, PostsData, RegisterData, UserDTO} from "../types/api.ts";
 import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
@@ -41,6 +41,18 @@ export const register = async (userData: RegisterData | null) : Promise<string |
     return data.response;
 }
 
+//user
+export const getUser = async (id: string | undefined) : Promise<UserDTO> => {
+    const res = await fetch(`${API_URL}/users/${id}`, {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqZHVwb25zZmRkZHZ0IiwiaWF0IjoxNzY3NzA1NzgxLCJleHAiOjE3Njc3MDkzODF9.4zaogf1QwOwgJOcZfs7NwMTI4Voe68EPompE9oUfBQqJSCfQDFUB7azqoUPslxAd`,
+},
+});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+};
+
 export const login = async (credentials: LoginData): Promise<string> => {
     const res = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
@@ -59,6 +71,16 @@ export const login = async (credentials: LoginData): Promise<string> => {
 
     return data.response;
 };
+export const getAbonnement = async (id: string): Promise<UserDTO[] | null> => {
+    const res = await fetch(`${API_URL}/users/${id}/followers`,  {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqZHVwb25zZmRkZHZ0IiwiaWF0IjoxNzY3NzA1NzgxLCJleHAiOjE3Njc3MDkzODF9.4zaogf1QwOwgJOcZfs7NwMTI4Voe68EPompE9oUfBQqJSCfQDFUB7azqoUPslxAd`,
+        },
+    });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
 
 const fetchStat = async (endpoint: string, token: string): Promise<number> => {
     const res = await fetch(`${API_URL}/stats/users/${endpoint}`, {

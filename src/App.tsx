@@ -9,6 +9,7 @@ import Navbar from "./components/NavBar.tsx";
 import Login from "./components/Login.tsx";
 import AdminRoute from "./components/AdminRoute.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
+import UserProfil from "./pages/UserProfil.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -46,6 +47,7 @@ function App() {
                                         </AdminRoute>
                                     }
                                 />
+                                <Route path="/:id" element={<UserProfil/>}/>
                             </Routes>
                         </main>
 
