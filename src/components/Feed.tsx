@@ -1,8 +1,7 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Avatar} from "primereact/avatar";
 import type {PostsData} from "../types/api.ts";
 import {getPosts} from "../services/api.ts";
-import { Toast } from 'primereact/toast';
 
 const Feed = () => {
     const [posts, setPosts] = useState<PostsData>([]);
@@ -11,7 +10,7 @@ const Feed = () => {
         (async () => {
             try {
                 const data = await getPosts();
-                setPosts(data);
+                setPosts(Array.isArray(data) ? [...data].reverse() : data);
             } catch (error) {
                 console.error("Erreur lors de la récupération des posts :", error);
             }
@@ -32,7 +31,7 @@ const Feed = () => {
             <div>
                 {posts.map((post, index) => (
                     <div key={index}
-                         className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
+                         className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
                         <div className="flex gap-4">
 
                             <div className="flex-shrink-0">
@@ -40,14 +39,13 @@ const Feed = () => {
                                     icon="pi pi-user"
                                     size="large"
                                     shape="circle"
-                                    className="bg-gray-200 text-gray-500"
+                                    className="bg-gray-200 text-gray-500 cursor-pointer"
                                 />
                             </div>
 
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1">
                                     <span className="font-bold text-black">Utilisateur</span>
-                                    <span className="text-gray-500 text-sm">@{index}</span>
                                     <span className="text-gray-500 text-sm">· {post.theme || "Général"}</span>
                                 </div>
 
@@ -56,7 +54,7 @@ const Feed = () => {
                                 </p>
 
                                 {post.images && post.images.length > 0 && (
-                                    <div className="mb-3 rounded-xl overflow-hidden border border-gray-100">
+                                    <div className="mb-3 rounded-xl overflow-hidden border border-gray-100 cursor-pointer">
                                         {post.images.map((img, i) => (
                                             <img key={i} src={img} alt="Post" className="w-full object-cover"/>
                                         ))}
