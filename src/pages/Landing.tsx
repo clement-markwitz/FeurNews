@@ -4,17 +4,14 @@ import logo from "../assets/Logo.png";
 const Landing = () => {
     const navigate = useNavigate();
 
-    const primaryBtn = "w-full max-w-sm py-3 font-bold text-white rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-lg text-center";
-    const outlineBtn = "w-full max-w-sm py-3 font-bold rounded-full border border-gray-200 text-[#e63946] bg-white hover:bg-gray-50 transition-all text-center";
+    const primaryBtn = "w-full max-w-sm py-3 font-bold text-white rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-lg text-center cursor-pointer";
+    const outlineBtn = "w-full max-w-sm py-3 font-bold rounded-full border border-gray-200 text-[#e63946] bg-white hover:bg-gray-50 transition-all text-center cursor-pointer";
 
     return (
         <div className="flex flex-col lg:flex-row min-h-screen bg-white">
-            {/* Section Gauche : Logo (caché sur mobile) */}
             <div className="hidden lg:flex flex-1 items-center justify-center bg-gray-50 border-r border-gray-100">
                 <img src={logo} alt="FeurNews Large Logo" className="w-2/3 max-w-md object-contain" />
             </div>
-
-            {/* Section Droite : Contenu */}
             <div className="flex-1 flex flex-col justify-center p-8 lg:p-16">
                 <div className="max-w-xl">
                     <img src={logo} alt="Logo" className="w-16 h-16 lg:hidden mb-12" />
