@@ -1,0 +1,41 @@
+import type {AuthResponse, PostsData, RegisterData} from "../types/api.ts";
+import { API_URL } from "../utils/constant.ts";
+
+// Token en dur pour le moment
+const MON_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0cyIsImlhdCI6MTc2NzY5MjE3NSwiZXhwIjoxNzY3Njk1Nzc1fQ.pD5XHGHnDKHZMI-MlABAjxnZKu55YPZwUsu7B4-lXGRk2K4zg-dc8MYnkNzInmjP";
+
+export const getPosts = async (): Promise<PostsData> => {
+
+    const res = await fetch(`${API_URL}/posts`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${MON_TOKEN}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const register = async (userData: RegisterData | null) : Promise<string | undefined> => {
+    const res = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(userData)
+    });
+    if(!res.ok){
+        let message = `Erreur HTTP : ${res.status}`;
+        try {
+            const json = await res.json();
+            if (json.message) message = json.message;
+            else if (json.details) message = Object.values(json.details)[0] as string;
+        } catch {
+            // Nothing here
+        }
+
+        throw new Error(message);
+    }
+    const data : AuthResponse = await res.json();
+    return data.response;
+}

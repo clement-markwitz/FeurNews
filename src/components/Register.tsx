@@ -1,6 +1,6 @@
 import {useNavigate} from "react-router";
 import {useRef, useState} from "react";
-import {register} from "../types/api.ts";
+import {register} from "./../services/api.ts";
 import { Toast } from 'primereact/toast';
 
 interface RegisterProps {
