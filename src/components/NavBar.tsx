@@ -117,8 +117,8 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     const renderDialogFooter = () => {
         return (
             <div className="flex justify-end gap-2">
-                <Button label="Annuler" icon="pi pi-times" onClick={() => setVisible(false)} className="p-button-text text-gray-500" />
-                <Button label="Publier" icon="pi pi-send" onClick={handlePostSubmit} loading={loading} className="bg-[#e63946] border-[#e63946]" />
+                <Button label="Annuler" icon="pi pi-times" onClick={() => setVisible(false)} className=" text-white rounded-full border-none" style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }} />
+                <Button label="Publier" icon="pi pi-send" onClick={handlePostSubmit} loading={loading} className="bg-[#e63946] rounded-full border-none" style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }} />
             </div>
         );
     };
