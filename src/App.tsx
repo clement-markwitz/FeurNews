@@ -2,6 +2,7 @@ import './App.css'
 import {useState} from "react";
 import {BrowserRouter, Route, Routes} from "react-router";
 import Register from "./components/Register.tsx";
+import Home from "./pages/Home.tsx";
 
 function App() {
 
@@ -18,6 +19,7 @@ function App() {
 
   return (
     <div>
+        <Home />
         <BrowserRouter>
             <Routes>
                 <Route path="/register" element={<Register setToken={saveToken} />} />
