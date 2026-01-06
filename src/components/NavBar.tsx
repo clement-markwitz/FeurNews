@@ -1,4 +1,3 @@
-import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import logo from '../assets/Logo.png';
 import { useNavigate } from "react-router";
@@ -15,7 +14,6 @@ export default function Navbar() {
         { label: 'Profil', icon: 'pi pi-user' },
     ];
 
-    // Style commun pour les boutons inspiré de Register.tsx
     const primaryBtnClass = "w-full py-3 font-bold text-white border-none rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-md";
     const outlineBtnClass = "w-full py-3 font-bold rounded-full border-2 border-[#e63946] text-[#e63946] bg-transparent hover:bg-red-50 transition-all";
 
@@ -49,7 +47,7 @@ export default function Navbar() {
             <div className="mt-auto">
                 {!isConnected ? (
                     <div className="flex flex-col gap-3 w-full">
-                        <button className={outlineBtnClass} onClick={() => navigate("/auth")}>
+                        <button className={outlineBtnClass} onClick={() => navigate("/login")}>
                             Connexion
                         </button>
                         <button className={primaryBtnClass} onClick={() => navigate("/register")}>
