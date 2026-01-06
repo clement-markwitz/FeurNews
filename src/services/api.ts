@@ -1,5 +1,8 @@
 import type {AuthResponse, PostsData, RegisterData, UserDTO} from "../types/api.ts";
+import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
+
+
 // Token en dur pour le moment
 const MON_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0cyIsImlhdCI6MTc2NzY5MjE3NSwiZXhwIjoxNzY3Njk1Nzc1fQ.pD5XHGHnDKHZMI-MlABAjxnZKu55YPZwUsu7B4-lXGRk2K4zg-dc8MYnkNzInmjP";
 
@@ -49,4 +52,23 @@ export const getUser = async (id: string | undefined) : Promise<UserDTO> => {
 });
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
+};
+
+export const login = async (credentials: LoginData): Promise<string> => {
+    const res = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credentials)
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        if (res.status === 403 && data.banned) {
+            throw new Error(`Compte banni : ${data.response}`);
+        }
+        throw new Error(data.message || "Nom d'utilisateur ou mot de passe incorrect");
+    }
+
+    return data.response;
 };
