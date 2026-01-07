@@ -183,9 +183,9 @@ const Feed: React.FC = () => {
                         <div className="flex gap-4">
                             <Avatar icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" />
                             <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-1">
+                                <div className="gap-2 mb-1">
                                     <span className="font-bold text-black hover:underline">Utilisateur</span>
-                                    <span className="text-gray-500 text-sm ml-auto px-2 py-0.5 bg-gray-100 rounded-full text-xs">{post.theme || "Général"}</span>
+                                    <span className="text-gray-500 text-sm ml-auto py-0.5 bg-gray-100 rounded-full text-xs"> - {post.theme || "Général"}</span>
                                 </div>
                                 <p className="text-gray-900 leading-normal mb-3 whitespace-pre-wrap break-words">{post.text}</p>
 

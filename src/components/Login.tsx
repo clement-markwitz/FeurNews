@@ -1,7 +1,9 @@
-import {useEffect, useRef, useState} from 'react';
-import {useNavigate} from "react-router";
-import {login} from "../services/api.ts";
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from "react-router";
+import { login } from "../services/api.ts";
 import { Toast } from 'primereact/toast';
+import { InputText } from 'primereact/inputtext';
+import { classNames } from 'primereact/utils';
 
 interface LoginProps {
     token: string | null;
@@ -12,23 +14,52 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
 
+    const [credentials, setCredentials] = useState({
+        username: "",
+        password: ""
+    });
+
+    const [errors, setErrors] = useState<any>({});
+    const [showPassword, setShowPassword] = useState(false);
+
     useEffect(() => {
         if (token) {
             navigate("/");
         }
     }, [token, navigate]);
 
-    const [credentials, setCredentials] = useState({
-        username: "",
-        password: ""
-    });
+    const validate = () => {
+        let err: any = {};
+        if (!credentials.username.trim()) err.username = "Le pseudo est requis.";
+        if (!credentials.password.trim()) err.password = "Le mot de passe est requis.";
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setCredentials({ ...credentials, [e.target.name]: e.target.value });
+        setErrors(err);
+        return Object.keys(err).length === 0;
+    };
+
+    const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setCredentials({ ...credentials, [name]: value });
+        if (errors[name]) {
+            const newErrors = { ...errors };
+            delete newErrors[name];
+            setErrors(newErrors);
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        if (!validate()) {
+            toast.current?.show({
+                severity: 'error',
+                summary: 'Erreur',
+                detail: 'Veuillez remplir les champs correctement.',
+                life: 3000
+            });
+            return;
+        }
+
         try {
             const newToken = await login(credentials);
 
@@ -49,7 +80,7 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
             toast.current?.show({
                 severity: 'error',
                 summary: 'Erreur',
-                detail: error.message || "Impossible de se connecter",
+                detail: error.message || "Pseudo ou mot de passe incorrect",
                 life: 4000
             });
         }
@@ -67,32 +98,44 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
                     Connexion <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e63946] to-[#fca311]">FeurNews</span>
                 </h2>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <input
-                        className={inputStyle}
-                        name="username"
-                        placeholder="Pseudo"
-                        onChange={handleChange}
-                        required
-                    />
+                <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                    <div className="flex flex-col gap-1">
+                        <InputText
+                            className={classNames(inputStyle, { 'p-invalid border-red-500': errors.username })}
+                            name="username"
+                            value={credentials.username}
+                            placeholder="Nom d'utilisateur"
+                            onChange={onInputChange}
+                        />
+                        {errors.username && <small className="ml-1 font-bold !text-red-600">{errors.username}</small>}
+                    </div>
 
-                    <input
-                        className={inputStyle}
-                        name="password"
-                        type="password"
-                        placeholder="Mot de passe"
-                        onChange={handleChange}
-                        required
-                    />
+                    <div className="flex flex-col gap-1">
+                        <div className="relative w-full">
+                            <InputText
+                                type={showPassword ? "text" : "password"}
+                                className={classNames(inputStyle, { 'p-invalid border-red-500': errors.password }, "pr-12")}
+                                name="password"
+                                value={credentials.password}
+                                placeholder="Mot de passe"
+                                onChange={onInputChange}
+                            />
+                            <i
+                                className={classNames("pi absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-[#e63946] transition-colors", showPassword ? "pi-eye-slash" : "pi-eye")}
+                                onClick={() => setShowPassword(!showPassword)}
+                            />
+                        </div>
+                        {errors.password && <small className="ml-1 font-bold !text-red-600">{errors.password}</small>}
+                    </div>
 
                     <button
                         type="submit"
-                        className="w-full py-3.5 text-lg font-bold text-white transition-all transform rounded-lg bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 hover:-translate-y-0.5 shadow-md"
+                        className="w-full py-3.5 mt-2 text-lg font-bold text-white transition-all transform rounded-lg bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 cursor-pointer hover:-translate-y-0.5 shadow-md active:scale-95"
                     >
                         Se connecter
                     </button>
 
-                    <p className="mt-6 text-sm text-center text-gray-500">
+                    <p className="mt-2 text-sm text-center text-gray-500">
                         Pas encore de compte ? <span onClick={() => navigate("/register")} className="font-bold text-[#e63946] cursor-pointer hover:underline">S'inscrire</span>
                     </p>
                 </form>
