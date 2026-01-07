@@ -357,6 +357,23 @@ export const banUser = async (userId: string, reason: string, durationHours: num
         throw new Error(message);
     }
 };
+
+export const followUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/users/${userId}/followers`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de s'abonner");
+    }
+};
 export const updateUser = async (userId: string, data: Partial<UserData>): Promise<UserData> => {
     const token = localStorage.getItem('authToken');
     if (!token) throw new Error("Non connecté");
