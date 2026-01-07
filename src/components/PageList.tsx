@@ -28,15 +28,6 @@ export default function PageList() {
         fetchPages();
     }, []);
 
-    // DEBUG: Monitor data structure
-    useEffect(() => {
-        if (pages.length > 0) {
-            console.log("🔍 DEBUG - Structure des pages reçues:", pages);
-            console.log("🔍 DEBUG - Premier élément:", pages[0]);
-            console.log("🔍 DEBUG - Type images:", typeof pages[0].images, Array.isArray(pages[0].images));
-        }
-    }, [pages]);
-
     const handleJoinLeave = async (pageId: number | undefined, joined: boolean | undefined) => {
         if (!pageId) return;
         try {
@@ -45,7 +36,7 @@ export default function PageList() {
             } else {
                 await joinPage(pageId);
             }
-            fetchPages();
+            await fetchPages();
         } catch (err: any) {
             console.error('Failed to update page status', err);
         }
@@ -108,7 +99,6 @@ export default function PageList() {
                                                 alt={page.theme || 'Communauté'}
                                                 className="w-12 h-12 rounded-full object-cover"
                                                 onError={(e) => {
-                                                    // Fallback if image fails to load
                                                     e.currentTarget.style.display = 'none';
                                                     e.currentTarget.nextElementSibling?.classList.remove('hidden');
                                                 }}
@@ -137,7 +127,7 @@ export default function PageList() {
                                                 rounded
                                                 size="small"
                                                 onClick={(e) => {
-                                                    e.stopPropagation(); // Prevent navigation when clicking button
+                                                    e.stopPropagation();
                                                     handleJoinLeave(page.id, page.joined)
                                                 }}
                                                 className={!page.joined ? "bg-black border-none hover:bg-zinc-800" : ""}
