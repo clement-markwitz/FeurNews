@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from "react-router";
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Button } from 'primereact/button';
@@ -7,7 +7,12 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
 
 import type { PostData, UserData } from "../types/api.ts";
-import { getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
+import { banUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
+import { ConfirmDialog } from "primereact/confirmdialog";
+import { Toast } from "primereact/toast";
+import { InputNumber } from "primereact/inputnumber";
+import { InputText } from "primereact/inputtext";
+import { Dialog } from "primereact/dialog";
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
@@ -17,7 +22,13 @@ const UserProfil: React.FC = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [loadingPost, setLoadingPost] = useState<boolean>(false);
     const navigate = useNavigate();
+    const [currentUser, setCurrentUser] = useState<UserData | null>(null);
+    const toast = useRef<Toast>(null);
 
+    const [showBanDialog, setShowBanDialog] = useState(false);
+    const [banReason, setBanReason] = useState("");
+    const [banDuration, setBanDuration] = useState<number>(24);
+    const [banLoading, setBanLoading] = useState(false);
     const PostImages = ({ images }: { images?: string[] }) => {
         const count = images?.length || 0;
         if (count === 0) return null;
@@ -101,12 +112,50 @@ const UserProfil: React.FC = () => {
 
     }, [id]);
 
+    useEffect(() => {
+        getMe().then(data => setCurrentUser(data)).catch(() => console.log("Visiteur non connecté"));
+    }, []);
+
+    const confirmBan = async () => {
+        if (!id) return;
+        if (!banReason.trim()) {
+            toast.current?.show({ severity: 'warn', summary: 'Attention', detail: 'La raison est obligatoire.' });
+            return;
+        }
+
+        setBanLoading(true);
+        try {
+            await banUser(id, banReason, banDuration);
+
+            toast.current?.show({ severity: 'success', summary: 'Banni', detail: 'L\'utilisateur a été sanctionné.' });
+            setShowBanDialog(false);
+
+            setTimeout(() => navigate('/'), 1500);
+        } catch (error: any) {
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de bannir." });
+        } finally {
+            setBanLoading(false);
+        }
+    };
+
+    const openBanDialog = () => {
+        setBanReason("");
+        setBanDuration(24);
+        setShowBanDialog(true);
+    };
+
     if (loading || !user) {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
 
+    const isAdmin = currentUser?.role === 'ROLE_ADMIN';
+
+    const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
+
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
+            <Toast ref={toast} />
+            <ConfirmDialog />
 
             <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
                 <Button
@@ -121,6 +170,18 @@ const UserProfil: React.FC = () => {
                     <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
                     <span className="text-xs text-gray-500">0 posts</span>
                 </div>
+
+                {!isSelf && isAdmin && (
+                    <Button
+                        label="Sanctionner"
+                        icon="pi pi-exclamation-circle"
+                        severity="danger"
+                        size="small"
+                        outlined
+                        onClick={openBanDialog}
+                        className="!border-red-600 !text-red-600 hover:!bg-red-50 rounded-full font-bold"
+                    />
+                )}
             </div>
 
             <div className="h-48 bg-gray-200 w-full relative">
@@ -135,7 +196,7 @@ const UserProfil: React.FC = () => {
                                 size="xlarge"
                                 shape="circle"
                                 className="!w-32 !h-32 object-cover border-2 border-transparent"
-                                // Utilisation de ta couleur primary si pas d'image
+
                                 style={{ backgroundColor: '#fc5522', color: '#ffffff' }}
                                 label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined}
                             />
@@ -178,7 +239,6 @@ const UserProfil: React.FC = () => {
                 <TabView
                     pt={{
                         nav: { className: 'flex border-b border-gray-200' },
-                        // La barre de soulignement utilise ta couleur 'primary' définie dans tailwind.config.js
                         inkbar: { className: 'bg-primary h-1' }
                     }}
                 >
@@ -244,6 +304,47 @@ const UserProfil: React.FC = () => {
                     </TabPanel>
                 </TabView>
             </div>
+
+            <Dialog
+                header="Bannir l'utilisateur"
+                visible={showBanDialog}
+                style={{ width: '90%', maxWidth: '400px' }}
+                onHide={() => setShowBanDialog(false)}
+                footer={
+                    <div className="flex justify-end gap-2">
+                        <Button label="Annuler" icon="pi pi-times" onClick={() => setShowBanDialog(false)} className="p-button-text text-gray-600" />
+                        <Button label="Confirmer" onClick={confirmBan} loading={banLoading} autoFocus />
+                    </div>
+                }
+            >
+                <div className="flex flex-col gap-4 pt-2">
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="reason" className="font-bold text-gray-700">Raison du bannissement</label>
+                        <InputText
+                            id="reason"
+                            value={banReason}
+                            onChange={(e) => setBanReason(e.target.value)}
+                            placeholder="Ex: Spam, Comportement toxique..."
+                            className="w-full"
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="duration" className="font-bold text-gray-700">Durée (en heures)</label>
+                        <InputNumber
+                            id="duration"
+                            value={banDuration}
+                            onValueChange={(e) => setBanDuration(e.value || 0)}
+                            showButtons
+                            min={1}
+                            max={8760}
+                            suffix=" h"
+                            className="w-full"
+                        />
+                        <small className="text-gray-500">Mettez 8760 pour 1 an.</small>
+                    </div>
+                </div>
+            </Dialog>
         </div>
     );
 }

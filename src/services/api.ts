@@ -335,5 +335,27 @@ export const getPages = async (): Promise<PageData[]> => {
     return data;
 }
 
+export const banUser = async (userId: string, reason: string, durationHours: number): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non authentifié");
+
+    const res = await fetch(`${API_URL}/users/${userId}/ban`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ reason, durationHours })
+    });
+
+    if (!res.ok) {
+        let message = `Erreur lors du bannissement (${res.status})`;
+        try {
+            const json = await res.json();
+            if (json.message) message = json.message;
+        } catch (e) {}
+        throw new Error(message);
+    }
+};
 
 
