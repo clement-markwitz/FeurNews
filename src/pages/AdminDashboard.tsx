@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Chart } from 'primereact/chart';
-import {getTotalPosts, getTotalUsers, getUserAgeStats} from '../services/api.ts'
+import { getAllStats, getTotalPosts, getTotalUsers, getUserAgeStats } from '../services/api.ts'
+import type {StatsData} from "../types/api.ts";
 
 interface AdminDashboardProps {
     token: string | null;
@@ -13,41 +14,36 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
     const [totalUsers, setTotalUsers] = useState(0);
     const [totalPosts, setTotalPosts] = useState(0);
 
+    const [allStats, setAllStats] = useState<StatsData | null>(null);
+
     useEffect(() => {
         const fetchData = async () => {
             if (!token) return;
 
             try {
-                const [stats, userCount , postCount] = await Promise.all([
+                const [stats, userCount , postCount , globalStats] = await Promise.all([
                     getUserAgeStats(token),
                     getTotalUsers(token),
                     getTotalPosts(token),
+                    getAllStats(token)
                 ]);
+                console.log("🔥 RÉPONSE DU BACKEND (STATS) :", globalStats);
 
-                setTotalUsers(userCount)
-                setTotalPosts(postCount)
+                setTotalUsers(userCount);
+                setTotalPosts(postCount);
+                setAllStats(globalStats);
 
-                const range40plus = stats.plus40;
-
-                const range25_39 = stats.plus25 - stats.plus40;
-
-                const range18_24 = stats.plus18 - stats.plus25;
+                const range40plus = stats.plus40 || 0;
+                const range25_39 = Math.max(0, (stats.plus25 || 0) - (stats.plus40 || 0));
+                const range18_24 = Math.max(0, (stats.plus18 || 0) - (stats.plus25 || 0));
 
                 const data = {
                     labels: ['18-24 ans', '25-39 ans', '40 ans et +'],
                     datasets: [
                         {
                             data: [range18_24, range25_39, range40plus],
-                            backgroundColor: [
-                                '#fca311',
-                                '#e63946',
-                                '#1d3557'
-                            ],
-                            hoverBackgroundColor: [
-                                '#fcbf49',
-                                '#ef476f',
-                                '#457b9d'
-                            ],
+                            backgroundColor: ['#fca311', '#e63946', '#1d3557'],
+                            hoverBackgroundColor: ['#fcbf49', '#ef476f', '#457b9d'],
                             borderColor: '#ffffff',
                             borderWidth: 2
                         }
@@ -85,34 +81,65 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
         fetchData();
     }, [token]);
 
+    const StatRow = ({ label, value, icon, color }: any) => (
+        <div className="flex items-center justify-between p-3 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors rounded-lg">
+            <div className="flex items-center gap-3">
+                <i className={`pi ${icon} text-${color}-500 text-lg`}></i>
+                <span className="text-gray-600 font-medium text-sm">{label}</span>
+            </div>
+            <span className="text-[#1d3557] font-black text-lg">{loading ? '-' : value}</span>
+        </div>
+    );
+
     return (
         <div className="p-4 md:p-10 w-full min-h-screen bg-gray-50">
             <h1 className="text-3xl font-black text-[#1d3557] mb-2">Dashboard</h1>
             <p className="text-gray-500 mb-8">Vue d'ensemble</p>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-                <div className="flex flex-row gap-6 w-full">
-                    <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center w-full h-fit">
-                        <div className="mb-3 p-3 bg-blue-50 rounded-full">
-                            <i className="pi pi-users text-2xl text-blue-600"></i>
+
+                <div className="flex flex-col gap-6 w-full">
+
+                    <div className="flex flex-row gap-6 w-full">
+                        <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center w-full">
+                            <div className="mb-3 p-3 bg-blue-50 rounded-full">
+                                <i className="pi pi-users text-2xl text-blue-600"></i>
+                            </div>
+                            <h2 className="text-gray-500 font-bold mb-1 text-sm text-center">Utilisateurs</h2>
+                            <p className="text-3xl font-black text-[#1d3557]">
+                                {loading ? '...' : totalUsers}
+                            </p>
                         </div>
-                        <h2 className="text-gray-500 font-bold mb-1 text-sm text-center">Utilisateurs</h2>
-                        <p className="text-3xl font-black text-[#1d3557]">
-                            {loading ? '...' : totalUsers}
-                        </p>
+
+                        <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center w-full">
+                            <div className="mb-3 p-3 bg-orange-50 rounded-full">
+                                <i className="pi pi-file text-2xl text-orange-600"></i>
+                            </div>
+                            <h2 className="text-gray-500 font-bold mb-1 text-sm text-center">Posts Publiés</h2>
+                            <p className="text-3xl font-black text-[#1d3557]">
+                                {loading ? '...' : totalPosts}
+                            </p>
+                        </div>
                     </div>
 
-                    <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center w-full h-fit">
-                        <div className="mb-3 p-3 bg-orange-50 rounded-full">
-                            <i className="pi pi-file text-2xl text-orange-600"></i>
+                    <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 w-full">
+                        <h2 className="text-gray-500 font-bold mb-4 text-sm uppercase tracking-wide">
+                            Détails de l'activité
+                        </h2>
+
+                        <div className="flex flex-col gap-1">
+                            <StatRow label="Pages créées" value={allStats?.nbPages || 0} icon="pi-book" color="purple" />
+                            <StatRow label="Abonnements (Follows)" value={allStats?.nbFollows || 0} icon="pi-user-plus" color="pink" />
+                            <StatRow label="Notes / J'aime" value={allStats?.nbNotes || 0} icon="pi-star" color="yellow" />
+                            <StatRow label="Messages privés (DM)" value={allStats?.nbDms || 0} icon="pi-envelope" color="blue" />
+                            <StatRow label="Commentaires" value={allStats?.nbComments || 0} icon="pi-comments" color="green" />
                         </div>
-                        <h2 className="text-gray-500 font-bold mb-1 text-sm text-center">Posts Publiés</h2>
-                        <p className="text-3xl font-black text-[#1d3557]">
-                            {loading ? '...' : totalPosts}
-                        </p>
                     </div>
+
                 </div>
 
-                <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 flex flex-col items-center w-full">
+                {/* --- COLONNE DROITE : GRAPHIQUE --- */}
+                <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 flex flex-col items-center w-full h-fit">
                     <h3 className="text-[#1d3557] font-bold mb-4 self-start">Répartition par âge</h3>
                     {loading ? (
                         <i className="pi pi-spin pi-spinner text-4xl text-[#e63946]"></i>
@@ -125,6 +152,7 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                         </div>
                     )}
                 </div>
+
             </div>
         </div>
     );

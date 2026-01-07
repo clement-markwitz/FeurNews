@@ -4,7 +4,7 @@ import type {
     PageData,
     PostData,
     PostsData,
-    RegisterData,
+    RegisterData, StatsData,
     UserData
 } from "../types/api.ts";
 import type { LoginData } from "../types/api.ts";
@@ -206,6 +206,30 @@ export const getTotalPosts = async (token: string | null): Promise<number> => {
     } catch (error) {
         console.error("Erreur API stats user");
         return 0;
+    }
+}
+
+export const getAllStats = async (token: string | null): Promise<StatsData | null> => {
+    if (!token) return null;
+
+    try {
+        const response = await fetch(`${API_URL}/stats/total/`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (response.ok) {
+            return await response.json();
+        } else {
+            console.error("Erreur API stats global");
+            return null;
+        }
+    } catch (error) {
+        console.error("Erreur réseau stats", error);
+        return null;
     }
 }
 
