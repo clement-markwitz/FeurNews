@@ -7,7 +7,7 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
 
 import type { PostData, UserData } from "../types/api.ts";
-import { banUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
+import {banUser, followUser, getAbonnement, getMe, getPostByUser, getUser} from "../services/api.ts";
 import { ConfirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { InputNumber } from "primereact/inputnumber";
@@ -25,6 +25,11 @@ const UserProfil: React.FC = () => {
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const toast = useRef<Toast>(null);
 
+    // Follow
+    const [isFollowing, setFollowing] = useState<boolean>(false);
+    const [followLoading, setFollowLoading] = useState<boolean>(false);
+
+    // Ban
     const [showBanDialog, setShowBanDialog] = useState(false);
     const [banReason, setBanReason] = useState("");
     const [banDuration, setBanDuration] = useState<number>(24);
@@ -116,6 +121,37 @@ const UserProfil: React.FC = () => {
         getMe().then(data => setCurrentUser(data)).catch(() => console.log("Visiteur non connecté"));
     }, []);
 
+    useEffect(() => {
+        if (currentUser && followers && followers.length > 0) {
+            const found = followers.some(f => f.username === currentUser.username);
+            setFollowing(found);
+        } else {
+            setFollowing(false);
+        }
+    }, [currentUser, followers]);
+
+    const handleFollow = async () => {
+        if (!user || !user.userId) return;
+
+        setFollowLoading(true);
+        try {
+            await followUser(user.userId);
+
+            setFollowing(true);
+
+            if (currentUser) {
+                setFollowers(prev => prev ? [...prev, currentUser] : [currentUser]);
+            }
+
+            toast.current?.show({ severity: 'success', summary: 'Succès', detail: `Vous suivez maintenant ${user.name}` });
+        } catch (error) {
+            console.error(error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de s'abonner" });
+        } finally {
+            setFollowLoading(false);
+        }
+    }
+
     const confirmBan = async () => {
         if (!id) return;
         if (!banReason.trim()) {
@@ -202,6 +238,23 @@ const UserProfil: React.FC = () => {
                             />
                         </div>
                     </div>
+                    {!isSelf && (
+                        <div className="mt-4">
+                            <Button
+                                label={isFollowing ? "Abonné" : "Suivre"}
+                                icon={isFollowing ? "pi pi-check" : "pi pi-plus"}
+                                loading={followLoading}
+                                onClick={handleFollow}
+                                disabled={isFollowing}
+                                className={`rounded-full font-bold px-6 ${
+                                    isFollowing
+                                        ? 'p-button-outlined !border-gray-300 !text-gray-500 !opacity-100'
+                                        : '!bg-black !border-black !text-white hover:!bg-gray-800'
+                                }`}
+                                size="small"
+                            />
+                        </div>
+                    )}
                 </div>
 
                 <div className="mt-3">
