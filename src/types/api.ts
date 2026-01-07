@@ -81,3 +81,13 @@ export interface CreatePageData {
     image?: string;
     theme: string;
 }
+
+export interface StatsData {
+    nbUsers: number;
+    nbPosts: number;
+    nbPages: number;
+    nbFollows: number;
+    nbNotes: number;
+    nbDms: number;
+    nbComments: number;
+}

@@ -5,6 +5,7 @@ import type {
     PostData,
     PostsData,
     RegisterData,
+    StatsData,
     UserData,
     PostWithNotes, NoteDTO
 } from "../types/api.ts";
@@ -204,6 +205,30 @@ export const getTotalPosts = async (token: string | null): Promise<number> => {
     }
 }
 
+export const getAllStats = async (token: string | null): Promise<StatsData | null> => {
+    if (!token) return null;
+
+    try {
+        const response = await fetch(`${API_URL}/stats/total/`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (response.ok) {
+            return await response.json();
+        } else {
+            console.error("Erreur API stats global");
+            return null;
+        }
+    } catch (error) {
+        console.error("Erreur réseau stats", error);
+        return null;
+    }
+}
+
 export const getMe = async (): Promise<UserData> => {
     const token = localStorage.getItem('authToken'); // On récupère le vrai token stocké
     if (!token) throw new Error("Utilisateur non connecté");
@@ -357,5 +382,27 @@ export const getCurrentUserId = (): string | null => {
         return null;
     }
 }
+export const banUser = async (userId: string, reason: string, durationHours: number): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non authentifié");
+
+    const res = await fetch(`${API_URL}/users/${userId}/ban`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ reason, durationHours })
+    });
+
+    if (!res.ok) {
+        let message = `Erreur lors du bannissement (${res.status})`;
+        try {
+            const json = await res.json();
+            if (json.message) message = json.message;
+        } catch (e) {}
+        throw new Error(message);
+    }
+};
 
 
