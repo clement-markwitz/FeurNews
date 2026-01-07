@@ -7,13 +7,13 @@ import type {
     RegisterData, StatsData,
     UserData
 } from "../types/api.ts";
-import type {LoginData} from "../types/api.ts";
+import type { LoginData } from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
 export const getPosts = async (): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
 
-    if(!token) throw new Error('No auth token found');
+    if (!token) throw new Error('No auth token found');
 
     const res = await fetch(`${API_URL}/posts`, {
         method: 'GET',
@@ -25,6 +25,12 @@ export const getPosts = async (): Promise<PostsData> => {
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
+}
+
+export const getPostByUser = async (id: string): Promise<PostData[]> => {
+    let postData: PostData[];
+    postData = await getPosts();
+    return postData.filter(post => post.userId === id);
 }
 
 export const createPost = async (postData: PostData, token: string | null) => {
@@ -46,13 +52,13 @@ export const createPost = async (postData: PostData, token: string | null) => {
     return res.json();
 };
 
-export const register = async (userData: RegisterData | null) : Promise<string | undefined> => {
+export const register = async (userData: RegisterData | null): Promise<string | undefined> => {
     const res = await fetch(`${API_URL}/auth/register`, {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(userData)
     });
-    if(!res.ok){
+    if (!res.ok) {
         let message = `Erreur HTTP : ${res.status}`;
         try {
             const json = await res.json();
@@ -64,20 +70,20 @@ export const register = async (userData: RegisterData | null) : Promise<string |
 
         throw new Error(message);
     }
-    const data : AuthResponse = await res.json();
+    const data: AuthResponse = await res.json();
     return data.response;
 }
 
 //user
-export const getUser = async (id: string | undefined) : Promise<UserData> => {
+export const getUser = async (id: string | undefined): Promise<UserData> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/users/${id}`, {
         headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
-},
-});
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+        },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
 };
 
@@ -116,13 +122,13 @@ export const searchUsers = async (query: string): Promise<UserData[]> => {
 
 export const getAbonnement = async (id: string): Promise<UserData[] | null> => {
     const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/users/${id}/followers`,  {
+    const res = await fetch(`${API_URL}/users/${id}/followers`, {
         headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
         },
     });
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
 }
 

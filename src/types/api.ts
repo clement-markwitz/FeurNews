@@ -40,6 +40,7 @@ export interface PostData {
     theme: string;
     images?: string[];
     likedBy?: string[];
+    userId?: string;
 }
 
 export interface PageData {
