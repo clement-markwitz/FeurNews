@@ -34,7 +34,7 @@ const SearchBar: React.FC = () => {
         }
 
         if (query && query.trim().length > 0) {
-            navigate(`/search?q=${encodeURIComponent(query)}`);
+            navigate(`/search?query=${encodeURIComponent(query)}`);
         }
     };
 
@@ -61,7 +61,7 @@ const SearchBar: React.FC = () => {
                 value={value}
                 suggestions={items}
                 completeMethod={searchSuggestions}
-                field="username"
+                field="name"
                 onChange={(e) => setValue(e.value)}
                 onKeyDown={handleKeyDown}
                 itemTemplate={itemTemplate}
