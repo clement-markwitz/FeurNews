@@ -93,7 +93,7 @@ const Feed: React.FC = () => {
             } catch (error) {
                 console.error("Erreur feed :", error);
             }
-        }) ();
+        })();
     }, []);
 
     // Add images
@@ -119,7 +119,7 @@ const Feed: React.FC = () => {
         if (!text.trim() && selectedImages.length === 0) return;
         setLoading(true);
 
-        const newPost: PostData = { text, theme: theme || "Général", images: selectedImages, likedBy: [] };
+        const newPost: PostData = { text, theme: theme || "Général", images: selectedImages, likedBy: [], userId: ""/** pour l'instant pour eviter les bugs  */ };
 
         try {
             await createPost(newPost, token);

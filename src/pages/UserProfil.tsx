@@ -1,22 +1,70 @@
 import React, { useEffect, useState } from 'react';
-import {useNavigate, useParams} from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
 
-import type { UserData } from "../types/api.ts";
-import {getAbonnement, getMe, getUser} from "../services/api.ts";
+import type { PostData, UserData } from "../types/api.ts";
+import { getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
     const [user, setUser] = useState<UserData | null>(null);
+    const [post, setPost] = useState<PostData[] | null>(null);
     const [followers, setFollowers] = useState<UserData[] | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
+    const [loadingPost, setLoadingPost] = useState<boolean>(false);
     const navigate = useNavigate();
 
+    const PostImages = ({ images }: { images?: string[] }) => {
+        const count = images?.length || 0;
+        if (count === 0) return null;
+        const safeImages = images || [];
 
+        const imgClass = "absolute inset-0 w-full h-full object-cover hover:opacity-95 cursor-pointer transition-opacity";
+
+        if (count === 1) {
+            return (
+                <div className="mt-3 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
+                    <img src={safeImages[0]} alt="Post" className="w-full h-auto max-h-[400px] object-cover hover:opacity-95 cursor-pointer" />
+                </div>
+            );
+        }
+        if (count === 2) {
+            return (
+                <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100">
+                    {safeImages.map((src, i) => (
+                        <div key={i} className="w-1/2 relative h-full"><img src={src} className={imgClass} /></div>
+                    ))}
+                </div>
+            );
+        }
+        if (count === 3) {
+            return (
+                <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100">
+                    <div className="w-1/2 relative h-full"><img src={safeImages[0]} className={imgClass} /></div>
+                    <div className="w-1/2 flex flex-col gap-0.5 h-full">
+                        <div className="relative h-1/2 w-full"><img src={safeImages[1]} className={imgClass} /></div>
+                        <div className="relative h-1/2 w-full"><img src={safeImages[2]} className={imgClass} /></div>
+                    </div>
+                </div>
+            );
+        }
+        return (
+            <div className="mt-3 grid grid-cols-2 gap-0.5 rounded-xl overflow-hidden border border-gray-100">
+                {safeImages.slice(0, 4).map((src, i) => (
+                    <div key={i} className="relative w-full h-36">
+                        <img src={src} className={imgClass} />
+                        {i === 3 && count > 4 && (
+                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl pointer-events-none">+{count - 4}</div>
+                        )}
+                    </div>
+                ))}
+            </div>
+        );
+    };
     useEffect(() => {
         if (!id) return;
 
@@ -34,6 +82,12 @@ const UserProfil: React.FC = () => {
                 if (userData.userId) {
                     const followersData = await getAbonnement(userData.userId);
                     setFollowers(followersData);
+                }
+                if (userData.userId) {
+                    setLoadingPost(true);
+                    const postData = await getPostByUser(userData.userId);
+                    setPost(postData);
+                    setLoadingPost(false);
                 }
 
             } catch (e) {
@@ -61,7 +115,7 @@ const UserProfil: React.FC = () => {
                     rounded
                     aria-label="Retour"
                     className="!text-black hover:!bg-gray-100 !w-9 !h-9"
-                    onClick={() => {navigate(-1);}}
+                    onClick={() => { navigate(-1); }}
                 />
                 <div className="flex flex-col">
                     <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
@@ -114,7 +168,7 @@ const UserProfil: React.FC = () => {
 
                     <div className="flex gap-4 mt-3 text-[14px]">
                         <span className="hover:underline cursor-pointer">
-                            <strong className="text-black">{ followers==null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
+                            <strong className="text-black">{followers == null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
                         </span>
                     </div>
                 </div>
@@ -132,16 +186,43 @@ const UserProfil: React.FC = () => {
                         header="Posts"
                         headerClassName="flex-1 flex justify-center hover:bg-gray-100 transition-colors cursor-pointer"
                         headerTemplate={(options) => (
-                            <div
-                                onClick={options.onClick}
-                                className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}
-                            >
+                            <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}>
                                 Posts
                             </div>
                         )}
                     >
-                        <div className="p-8 text-center text-gray-500">
-                            Aucun post pour le moment.
+                        {loadingPost ? <ProgressSpinner /> : post?.length === 0 ? "Aucun post pour le moment." : ""}
+                        <div>
+                            {post?.map((post, index) => (
+                                // --- STYLE FEED ---
+                                <div key={index} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
+                                    <div className="flex gap-4">
+                                        {/* Avatar de l'utilisateur du profil */}
+                                        <Avatar
+                                            image={user.avatarUrl}
+                                            icon={!user.avatarUrl ? "pi pi-user" : undefined}
+                                            size="large"
+                                            shape="circle"
+                                            className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition object-cover"
+                                            style={{ backgroundColor: !user.avatarUrl ? '#fc5522' : undefined, color: '#ffffff' }}
+                                            label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined}
+                                        />
+
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <span className="font-bold text-black hover:underline">{user.name}</span>
+                                                <span className="text-gray-500 ml-auto py-0.5 px-2 bg-gray-100 rounded-full text-xs">
+                                                    {post.theme || "Général"}
+                                                </span>
+                                            </div>
+                                            <p className="text-gray-900 leading-normal mb-3 whitespace-pre-wrap break-words">
+                                                {post.text}
+                                            </p>
+                                            <PostImages images={post.images || []} />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </TabPanel>
 
