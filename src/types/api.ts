@@ -1,0 +1,52 @@
+
+export interface AuthResponse {
+    banned: boolean;
+    response: string;
+    expiresIn: string;
+    username: string;
+}
+
+export interface RegisterData {
+    name: string;
+    password: string;
+    mail: string;
+    username: string;
+    birth_date: string;
+}
+
+export interface AdressData {
+    city?: string;
+    country?: string;
+    zip?: string;
+}
+
+export type Role = 'ROLE_ADMIN' | 'ROLE_MODERATOR' | 'ROLE_USER'
+
+export interface UserData {
+    userId: string;
+    username: string;
+    name: string;
+    avatarUrl?: string;
+    mail?: string;
+    address?: AdressData;
+    bio?: string;
+    birthDate?: string;
+    role?: Role;
+    postIds?: string[];
+}
+
+export interface PostData {
+    text: string;
+    theme: string;
+    images?: string[];
+    likedBy?: string[];
+
+}
+
+export interface LoginData {
+    username: string;
+    password: string;
+}
+
+
+export type PostsData = PostData[];
