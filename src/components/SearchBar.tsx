@@ -25,20 +25,21 @@ const SearchBar: React.FC = () => {
     const performSearch = () => {
         let query = "";
 
-        // Vérification de type (Type Guard)
-        if (typeof value === 'string') {
-            query = value;
-        // Si c'est un objet UserData, on récupère le username
-        } else if (value && typeof value === 'object' && 'username' in value) {
-            query = value.username;
+        // Si c'est un objet UserData, on redirige vers sa page
+        if (value && typeof value === 'object' && 'name' in value) {
+            navigate(`/${value.userId}`)
         }
+        // Sinon on redirige vers la page de recherche
+        else if (typeof value === 'string') {
+            query = value;
+            if (query && query.trim().length > 0) {
+                navigate(`/search?query=${encodeURIComponent(query)}`);
+            }
 
-        if (query && query.trim().length > 0) {
-            navigate(`/search?query=${encodeURIComponent(query)}`);
         }
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const handleKeyUp = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') performSearch();
     };
 
@@ -63,7 +64,7 @@ const SearchBar: React.FC = () => {
                 completeMethod={searchSuggestions}
                 field="name"
                 onChange={(e) => setValue(e.value)}
-                onKeyDown={handleKeyDown}
+                onKeyUp={handleKeyUp}
                 itemTemplate={itemTemplate}
                 placeholder="Chercher..."
                 className="w-full"
