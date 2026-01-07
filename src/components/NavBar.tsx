@@ -20,6 +20,7 @@ interface NavbarProps {
 
 interface UserProfile {
     role: string;
+    username: string
 }
 
 export default function Navbar({ token, setToken }: NavbarProps) {
@@ -35,6 +36,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     const [theme, setTheme] = useState('');
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
+    const [username, setUsername] = useState("Utilisateur");
 
     // --- Convert The image in base64
     const fileToBase64 = (file: File): Promise<string> => {
@@ -116,6 +118,10 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                         setIsAdmin(true);
                     } else {
                         setIsAdmin(false);
+                    }
+
+                    if(data.username){
+                        setUsername(data.username);
                     }
                 }
             } catch (e) {
@@ -213,8 +219,8 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                         <div onClick={(event) => menu.current?.toggle(event)} aria-controls="popup_menu" aria-haspopup className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 select-none">
                             <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
                             <div className="hidden xl:flex flex-col">
-                                <span className="font-bold text-[#1d3557]">Pseudo</span>
-                                <span className="text-gray-500 text-sm">@pseudo</span>
+                                <span className="font-bold text-[#1d3557]">{username}</span>
+                                <span className="text-gray-500 text-sm">@{username}</span>
                             </div>
                             <i className="pi pi-ellipsis-h ml-auto hidden xl:block text-gray-400"></i>
                         </div>
