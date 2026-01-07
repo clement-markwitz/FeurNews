@@ -11,6 +11,9 @@ import SearchBar from "./components/SearchBar.tsx";
 import AdminRoute from "./components/AdminRoute.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
 import UserProfil from "./pages/UserProfil.tsx";
+import Pages from "./pages/Pages.tsx";
+import CreatePage from "./pages/CreatePage.tsx";
+import PageDetail from "./pages/PageDetail.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -44,6 +47,9 @@ function App() {
                         <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 sm:pb-0">
                             <Routes>
                                 <Route path="/home" element={<Home />} />
+                                <Route path="/pages" element={<Pages />} />
+                                <Route path="/pages/create" element={<CreatePage />} />
+                                <Route path="/pages/:id" element={<PageDetail />} />
                                 <Route path="/dashboard" element={
                                         <AdminRoute token={token}>
                                             <AdminDashboard token={token} />

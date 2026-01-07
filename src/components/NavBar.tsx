@@ -127,11 +127,9 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     }, [token]);
 
     const navItems = [
-        { label: 'Accueil', icon: 'pi pi-home', path: '/' },
-        { label: 'Explorer', icon: 'pi pi-hashtag', path: '/' },
-        { label: 'Notifications', icon: 'pi pi-bell', path: '/' },
+        { label: 'Accueil', icon: 'pi pi-home', path: '/home' },
+        { label: 'Communautés', icon: 'pi pi-users', path: '/pages' },
         { label: 'Messages', icon: 'pi pi-envelope', path: '/' },
-        { label: 'Profil', icon: 'pi pi-user', path: '/' },
         ...(isAdmin ? [{ label: "Dashboard", icon: 'pi pi-chart-bar', path: '/dashboard' }] : []),
     ];
 

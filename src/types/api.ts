@@ -40,7 +40,17 @@ export interface PostData {
     theme: string;
     images?: string[];
     likedBy?: string[];
+}
 
+export interface PageData {
+    id?: number;
+    name?: string;
+    description?: string;
+    image?: string;
+    images?: any;
+    theme?: string;
+    joined?: boolean;
+    membersCount?: number;
 }
 
 export interface LoginData {
@@ -48,5 +58,11 @@ export interface LoginData {
     password: string;
 }
 
-
 export type PostsData = PostData[];
+
+export interface CreatePageData {
+    name: string;
+    description: string;
+    image?: string;
+    theme: string;
+}
