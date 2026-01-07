@@ -43,7 +43,7 @@ function App() {
 
                         <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 sm:pb-0">
                             <Routes>
-                                <Route path="/" element={<Home />} />
+                                <Route path="/home" element={<Home />} />
                                 <Route path="/dashboard" element={
                                         <AdminRoute token={token}>
                                             <AdminDashboard token={token} />
