@@ -353,7 +353,7 @@ export const banUser = async (userId: string, reason: string, durationHours: num
         try {
             const json = await res.json();
             if (json.message) message = json.message;
-        } catch (e) {}
+        } catch (e) { }
         throw new Error(message);
     }
 };
@@ -374,5 +374,23 @@ export const followUser = async (userId: string): Promise<void> => {
         throw new Error("Impossible de s'abonner");
     }
 };
+export const updateUser = async (userId: string, data: Partial<UserData>): Promise<UserData> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
 
+    const res = await fetch(`${API_URL}/users/${userId}`, {
+        method: 'PUT',
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la mise à jour (${res.status})`);
+    }
+
+    return res.json();
+};
 

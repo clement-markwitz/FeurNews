@@ -5,13 +5,14 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
-
+import { updateUser } from '../services/api.ts';
 import type { PostData, UserData } from "../types/api.ts";
-import {banUser, followUser, getAbonnement, getMe, getPostByUser, getUser} from "../services/api.ts";
+import { banUser, followUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
 import { ConfirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
+import { InputTextarea } from 'primereact/inputtextarea';
 import { Dialog } from "primereact/dialog";
 
 const UserProfil: React.FC = () => {
@@ -34,6 +35,16 @@ const UserProfil: React.FC = () => {
     const [banReason, setBanReason] = useState("");
     const [banDuration, setBanDuration] = useState<number>(24);
     const [banLoading, setBanLoading] = useState(false);
+    //udpate
+    const [showUpdateDialog, setShowUpdateDialog] = useState(false);
+    const [editName, setEditName] = useState("");
+    const [editBio, setEditBio] = useState("");
+    const [editCity, setEditCity] = useState("");
+    const [editCountry, setEditCountry] = useState("");
+    const [editZip, setEditZip] = useState("");
+    const [editAvatar, setEditAvatar] = useState<string | null>(null);
+
+
     const PostImages = ({ images }: { images?: string[] }) => {
         const count = images?.length || 0;
         if (count === 0) return null;
@@ -81,6 +92,7 @@ const UserProfil: React.FC = () => {
             </div>
         );
     };
+
     useEffect(() => {
         if (!id) return;
 
@@ -174,6 +186,54 @@ const UserProfil: React.FC = () => {
         }
     };
 
+    const openEditDialog = () => {
+        if (user) {
+            setEditName(user.name || "");
+            setEditBio(user.bio || "");
+            setEditCity(user.address?.city || "");
+            setEditCountry(user.address?.country || "");
+            setEditZip(user.address?.zip || "");
+            setEditAvatar(user.avatarUrl || "");
+            setShowUpdateDialog(true);
+        }
+    };
+
+    const handleSaveProfile = async () => {
+        if (!user || !user.userId) return;
+
+        const updatedData: Partial<UserData> = {
+            userId: user.userId, // Important pour le mapping Java
+            username: user.username, // On garde le username
+            mail: user.mail,
+            name: editName,
+            bio: editBio,
+            birthDate: user.birthDate,
+            address: {
+                city: editCity,
+                country: editCountry,
+                zip: editZip
+            },
+            avatarUrl: editAvatar || user.avatarUrl
+        };
+
+        try {
+            const newUser = await updateUser(user.userId, updatedData);
+            setUser(newUser); // Met à jour l'affichage en direct
+            toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Profil mis à jour !' });
+            setShowUpdateDialog(false);
+        } catch (error) {
+            console.error(error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible de modifier le profil.' });
+        }
+    };
+
+    const renderEditFooter = () => (
+        <div className="flex justify-end gap-2">
+            <Button label="Annuler" icon="pi pi-times" text onClick={() => setShowUpdateDialog(false)} className="text-gray-600" />
+            <Button label="Enregistrer" icon="pi pi-check" onClick={handleSaveProfile} autoFocus />
+        </div>
+    );
+
     const openBanDialog = () => {
         setBanReason("");
         setBanDuration(24);
@@ -185,14 +245,12 @@ const UserProfil: React.FC = () => {
     }
 
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
-
     const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
 
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
             <Toast ref={toast} />
             <ConfirmDialog />
-
             <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
                 <Button
                     icon="pi pi-arrow-left"
@@ -204,24 +262,21 @@ const UserProfil: React.FC = () => {
                 />
                 <div className="flex flex-col">
                     <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
-                    <span className="text-xs text-gray-500">0 posts</span>
+                    <span className="text-xs text-gray-500">{post?.length || 0} posts</span>
                 </div>
-
                 {!isSelf && isAdmin && (
                     <Button
                         label="Sanctionner"
                         icon="pi pi-exclamation-circle"
-                        severity="danger"
                         size="small"
                         outlined
                         onClick={openBanDialog}
-                        className="!border-red-600 !text-red-600 hover:!bg-red-50 rounded-full font-bold"
+                        className="ml-auto !border-red-600 !text-red-600 hover:!bg-red-50 rounded-full font-bold"
                     />
                 )}
             </div>
 
-            <div className="h-48 bg-gray-200 w-full relative">
-            </div>
+            <div className="h-48 bg-gray-200 w-full relative"></div>
 
             <div className="px-4 pb-4">
                 <div className="flex justify-between items-start">
@@ -232,7 +287,6 @@ const UserProfil: React.FC = () => {
                                 size="xlarge"
                                 shape="circle"
                                 className="!w-32 !h-32 object-cover border-2 border-transparent"
-
                                 style={{ backgroundColor: '#fc5522', color: '#ffffff' }}
                                 label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined}
                             />
@@ -246,13 +300,26 @@ const UserProfil: React.FC = () => {
                                 loading={followLoading}
                                 onClick={handleFollow}
                                 disabled={isFollowing}
-                                className={`rounded-full font-bold px-6 ${
-                                    isFollowing
+                                className={`rounded-full font-bold px-6 ${isFollowing
                                         ? 'p-button-outlined !border-gray-300 !text-gray-500 !opacity-100'
                                         : '!bg-black !border-black !text-white hover:!bg-gray-800'
-                                }`}
+                                    }`}
                                 size="small"
                             />
+                        </div>
+                    )}
+                    {isSelf && (
+                        <div className="mt-3">
+                            {isSelf && (
+                                <Button
+                                    label="Modifier profil"
+                                    className="!rounded-full !border-gray-300 !text-black !font-bold hover:!bg-gray-100 !bg-white !px-4 !py-2"
+                                    outlined
+                                    onClick={() => {
+                                        openEditDialog();
+                                    }}
+                                />
+                            )}
                         </div>
                     )}
                 </div>
@@ -304,13 +371,11 @@ const UserProfil: React.FC = () => {
                             </div>
                         )}
                     >
-                        {loadingPost ? <ProgressSpinner /> : post?.length === 0 ? "Aucun post pour le moment." : ""}
+                        {loadingPost ? <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px', height: '40px' }} /></div> : post?.length === 0 ? <div className="p-8 text-center text-gray-500">Aucun post pour le moment.</div> : ""}
                         <div>
                             {post?.map((post, index) => (
-                                // --- STYLE FEED ---
                                 <div key={index} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
                                     <div className="flex gap-4">
-                                        {/* Avatar de l'utilisateur du profil */}
                                         <Avatar
                                             image={user.avatarUrl}
                                             icon={!user.avatarUrl ? "pi pi-user" : undefined}
@@ -343,10 +408,7 @@ const UserProfil: React.FC = () => {
                         header="J'aime"
                         headerClassName="flex-1 flex justify-center hover:bg-gray-100 transition-colors cursor-pointer"
                         headerTemplate={(options) => (
-                            <div
-                                onClick={options.onClick}
-                                className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}
-                            >
+                            <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}>
                                 J'aime
                             </div>
                         )}
@@ -395,6 +457,46 @@ const UserProfil: React.FC = () => {
                             className="w-full"
                         />
                         <small className="text-gray-500">Mettez 8760 pour 1 an.</small>
+                    </div>
+                </div>
+            </Dialog>
+
+            <Dialog
+                header="Modifier le profil"
+                visible={showUpdateDialog}
+                style={{ width: '90%', maxWidth: '600px' }}
+                onHide={() => setShowUpdateDialog(false)}
+                footer={renderEditFooter()}
+                className="p-fluid"
+            >
+                <div className="flex flex-col gap-6 pt-2">
+
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="editName" className="font-bold text-gray-700">Avatar Url</label>
+                            <InputText id="editName" value={editAvatar} onChange={(e) => setEditAvatar(e.target.value)} />
+                        </div>
+
+                    </div>
+
+                    <div className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="editName" className="font-bold text-gray-700">Nom d'affichage</label>
+                            <InputText id="editName" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="editBio" className="font-bold text-gray-700">Bio</label>
+                            <InputTextarea id="editBio" value={editBio} onChange={(e) => setEditBio(e.target.value)} rows={3} autoResize />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <label className="font-bold text-gray-700">Localisation</label>
+                        <div className="grid grid-cols-2 gap-3">
+                            <InputText placeholder="Ville" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
+                            <InputText placeholder="Code Postal" value={editZip} onChange={(e) => setEditZip(e.target.value)} />
+                            <InputText placeholder="Pays" className="col-span-2" value={editCountry} onChange={(e) => setEditCountry(e.target.value)} />
+                        </div>
                     </div>
                 </div>
             </Dialog>
