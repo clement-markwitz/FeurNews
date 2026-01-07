@@ -68,6 +68,26 @@ export interface CreatePageData {
     theme: string;
 }
 
+export interface CreateConversationData {
+    recipientUsername: string;
+    recipientId?: string;
+    message: string;
+}
+
+export interface Message {
+    id: number;
+    text: string;
+    senderUsername: string;
+    sentAt: string;
+}
+
+export interface Conversation {
+    id: number;
+    participant: string;
+    lastMessage?: string;
+    messages?: Message[];
+}
+
 export interface StatsData {
     nbUsers: number;
     nbPosts: number;

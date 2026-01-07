@@ -7,7 +7,7 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
 
 import type { PostData, UserData } from "../types/api.ts";
-import { banUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
+import { banUser, getAbonnement, getMe, getPostByUser, getUser, followUser, unfollowUser } from "../services/api.ts";
 import { ConfirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { InputNumber } from "primereact/inputnumber";
@@ -233,6 +233,42 @@ const UserProfil: React.FC = () => {
                         </span>
                     </div>
                 </div>
+
+                <div className="flex gap-2 mt-4">
+                    {!isSelf && (
+                        <Button
+                            label={followers?.some(f => f.userId === currentUser?.userId) ? "Abonné" : "S'abonner"}
+                            icon={followers?.some(f => f.userId === currentUser?.userId) ? "pi pi-check" : "pi pi-user-plus"}
+                            className={`p-button-sm rounded-full ${followers?.some(f => f.userId === currentUser?.userId)
+                                ? "bg-gray-200 text-black border-none hover:bg-gray-300"
+                                : "bg-black text-white border-none hover:bg-gray-800"
+                                }`}
+                            onClick={async () => {
+                                if (!user.userId || !currentUser?.userId) return;
+                                try {
+                                    const isFollowing = followers?.some(f => f.userId === currentUser.userId);
+                                    if (isFollowing) {
+                                        await unfollowUser(user.userId);
+                                        setFollowers(followers?.filter(f => f.userId !== currentUser.userId) || null);
+                                    } else {
+                                        await followUser(user.userId);
+                                        setFollowers([...(followers || []), currentUser]);
+                                    }
+                                } catch (e) {
+                                    console.error("Follow error", e);
+                                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: (e as Error).message || "Erreur inconnue" });
+                                }
+                            }}
+                        />
+                    )}
+                    {!isSelf && (
+                        <Button
+                            icon="pi pi-envelope"
+                            className="p-button-rounded p-button-text p-button-secondary bg-gray-100 hover:bg-gray-200 text-black border-none w-10 h-10 flex items-center justify-center"
+                            onClick={() => navigate('/conversations/create')}
+                        />
+                    )}
+                </div>
             </div>
 
             <div className="mt-2 border-t border-gray-100">
@@ -345,7 +381,7 @@ const UserProfil: React.FC = () => {
                     </div>
                 </div>
             </Dialog>
-        </div>
+        </div >
     );
 }
 

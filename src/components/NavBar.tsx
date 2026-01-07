@@ -120,7 +120,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                         setIsAdmin(false);
                     }
 
-                    if(data.username){
+                    if (data.username) {
                         setUsername(data.username);
                     }
                 }
@@ -135,7 +135,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     const navItems = [
         { label: 'Accueil', icon: 'pi pi-home', path: '/home' },
         { label: 'Communautés', icon: 'pi pi-users', path: '/pages' },
-        { label: 'Messages', icon: 'pi pi-envelope', path: '/' },
+        { label: 'Messages', icon: 'pi pi-envelope', path: '/conversations/create' },
         ...(isAdmin ? [{ label: "Dashboard", icon: 'pi pi-chart-bar', path: '/dashboard' }] : []),
     ];
 
@@ -180,7 +180,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
 
     return (
         <div className="flex flex-col h-screen sticky top-0 p-4 bg-white">
-            <Toast ref={toast} baseZIndex={1000000} appendTo={document.body}/>
+            <Toast ref={toast} baseZIndex={1000000} appendTo={document.body} />
             <Menu model={menuItems} popup ref={menu} id="popup_menu" />
 
             <div className="mb-6 flex justify-center xl:justify-start">

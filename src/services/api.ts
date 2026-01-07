@@ -1,6 +1,8 @@
 import type {
     AuthResponse,
     CreatePageData,
+    CreateConversationData,
+    Conversation,
     PageData,
     PostData,
     PostsData,
@@ -130,6 +132,30 @@ export const getAbonnement = async (id: string): Promise<UserData[] | null> => {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
+}
+
+export const followUser = async (id: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/users/${id}/follow`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
+export const unfollowUser = async (id: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/users/${id}/unfollow`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
 
@@ -353,9 +379,65 @@ export const banUser = async (userId: string, reason: string, durationHours: num
         try {
             const json = await res.json();
             if (json.message) message = json.message;
-        } catch (e) {}
+        } catch (e) { }
         throw new Error(message);
     }
 };
 
 
+export const createConversation = async (data: CreateConversationData): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/conversations`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (!res.ok) {
+        let message = `Erreur HTTP : ${res.status}`;
+        try {
+            const text = await res.text();
+            try {
+                const json = JSON.parse(text);
+                if (json.message) message = json.message;
+                else if (json.error) message = json.error;
+            } catch {
+                if (text && text.length < 200) message = `Erreur: ${text}`;
+            }
+        } catch {
+            // Nothing here
+        }
+        throw new Error(message);
+    }
+}
+
+export const getConversations = async (): Promise<Conversation[]> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/conversations`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const getConversation = async (id: number): Promise<Conversation> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/conversations/${id}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}

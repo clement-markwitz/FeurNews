@@ -89,7 +89,12 @@ const Feed: React.FC = () => {
         (async () => {
             try {
                 const data = await getPosts();
-                setPosts(Array.isArray(data) ? [...data].reverse() : data);
+                if (Array.isArray(data)) {
+                    setPosts([...data].reverse());
+                } else {
+                    setPosts([]); // Fallback to empty array if data format is unexpected
+                    console.error("Format de posts invalide", data);
+                }
             } catch (error) {
                 console.error("Erreur feed :", error);
             }
