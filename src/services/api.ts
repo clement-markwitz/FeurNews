@@ -5,7 +5,8 @@ import type {
     PostData,
     PostsData,
     RegisterData,
-    UserData
+    UserData,
+    PostWithNotes
 } from "../types/api.ts";
 import type {LoginData} from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
@@ -305,5 +306,18 @@ export const getPages = async (): Promise<PageData[]> => {
     return data;
 }
 
+export const getPostWithNotes = async (postId: string): Promise<PostWithNotes> => {
+    const token = localStorage.getItem('authToken');
 
+    const res = await fetch(`${API_URL}/posts/${postId}/all-notes`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
 

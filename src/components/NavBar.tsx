@@ -36,7 +36,6 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
 
-    // --- Convert The image in base64
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -231,7 +230,6 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                 footer={renderDialogFooter()}
             >
                 <div className="flex flex-col gap-4">
-                    {/* Champ Thème */}
                     <div className="flex flex-col gap-2">
                         <label htmlFor="theme" className="font-bold text-gray-600">Thème</label>
                         <InputText
@@ -242,8 +240,6 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                             className="w-full"
                         />
                     </div>
-
-                    {/* Champ Texte */}
                     <div className="flex flex-col gap-2">
                         <label htmlFor="text" className="font-bold text-gray-600">Votre message</label>
                         <InputTextarea
@@ -256,8 +252,6 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                             className="w-full"
                         />
                     </div>
-
-                    {/* Upload Image PrimeReact */}
                     <div className="flex flex-col gap-2">
                         <label className="font-bold text-gray-600">Image</label>
                         <div className="flex items-center gap-4">

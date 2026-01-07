@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from "react-router";
 import { Avatar } from "primereact/avatar";
 import { InputTextarea } from 'primereact/inputtextarea';
 import { InputText } from 'primereact/inputtext';
@@ -18,23 +19,20 @@ const fileToBase64 = (file: File): Promise<string> => {
     });
 };
 
-// Rendering images
 const PostImages = ({ images }: { images: string[] }) => {
     const count = images.length;
     if (count === 0) return null;
 
     const imgClass = "absolute inset-0 w-full h-full object-cover hover:opacity-95 cursor-pointer transition-opacity";
 
-    // 1 image
     if (count === 1) {
         return (
             <div className="mt-3 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
-                <img src={images[0]} alt="Post" className="w-full h-auto max-h-[400px] object-cover hover:opacity-95 cursor-pointer" />
+                <img src={images[0]} alt="Post" className="w-full h-auto max-h-[400px] object-cover" />
             </div>
         );
     }
 
-    // 2 images
     if (count === 2) {
         return (
             <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100">
@@ -45,7 +43,6 @@ const PostImages = ({ images }: { images: string[] }) => {
         );
     }
 
-    // 3 images
     if (count === 3) {
         return (
             <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100">
@@ -58,7 +55,6 @@ const PostImages = ({ images }: { images: string[] }) => {
         );
     }
 
-    // 4+ images
     return (
         <div className="mt-3 grid grid-cols-2 gap-0.5 rounded-xl overflow-hidden border border-gray-100">
             {images.slice(0, 4).map((src, i) => (
@@ -74,7 +70,7 @@ const PostImages = ({ images }: { images: string[] }) => {
 };
 
 const Feed: React.FC = () => {
-
+    const navigate = useNavigate(); // Hook de navigation actif
     const [posts, setPosts] = useState<PostsData>([]);
     const [text, setText] = useState('');
     const [theme, setTheme] = useState('');
@@ -96,7 +92,6 @@ const Feed: React.FC = () => {
         }) ();
     }, []);
 
-    // Add images
     const onImageSelect = async (e: FileUploadSelectEvent) => {
         if (!e.files?.length) return;
         try {
@@ -110,7 +105,6 @@ const Feed: React.FC = () => {
         }
     };
 
-    // Remove visualization image
     const removeImage = (index: number) => {
         setSelectedImages(prev => prev.filter((_, i) => i !== index));
     };
@@ -118,20 +112,27 @@ const Feed: React.FC = () => {
     const handlePostSubmit = async () => {
         if (!text.trim() && selectedImages.length === 0) return;
         setLoading(true);
-
-        const newPost: PostData = { text, theme: theme || "Général", images: selectedImages, likedBy: [] };
+        const tempPostData: any = { text, theme: theme || "Général", images: selectedImages, likedBy: [] };
 
         try {
-            await createPost(newPost, token);
-            setPosts([newPost, ...posts]);
-            toast.current?.show({ severity: 'success', summary: 'Publié !' });
+            const createdPost = await createPost(tempPostData, token);
+            setPosts([createdPost, ...posts]);
 
+            toast.current?.show({ severity: 'success', summary: 'Publié !' });
             setText(''); setTheme(''); setSelectedImages([]);
         } catch (error) {
             console.error(error);
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Échec de publication' });
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handlePostClick = (post: PostData) => {
+        if (post.postId) {
+            navigate(`/posts/${post.postId}`);
+        } else {
+            console.warn("ID manquant sur ce post", post);
         }
     };
 
@@ -142,7 +143,6 @@ const Feed: React.FC = () => {
             <div className="flex justify-between sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 border-b border-gray-100 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
                 <h2 className="text-xl font-bold text-black">Accueil</h2>
             </div>
-
             <div className="p-4 border-b border-gray-100 bg-white">
                 <div className="flex gap-4">
                     <Avatar icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500" />
@@ -177,9 +177,14 @@ const Feed: React.FC = () => {
                 </div>
             </div>
 
-            <div>
+            {/* Liste des posts */}
+            <div className="pb-20">
                 {posts.map((post, index) => (
-                    <div key={index} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
+                    <div
+                        key={index}
+                        onClick={() => handlePostClick(post)}
+                        className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer"
+                    >
                         <div className="flex gap-4">
                             <Avatar icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" />
                             <div className="flex-1 min-w-0">
@@ -188,7 +193,6 @@ const Feed: React.FC = () => {
                                     <span className="text-gray-500 text-sm ml-auto py-0.5 bg-gray-100 rounded-full text-xs"> - {post.theme || "Général"}</span>
                                 </div>
                                 <p className="text-gray-900 leading-normal mb-3 whitespace-pre-wrap break-words">{post.text}</p>
-
                                 <PostImages images={post.images || []} />
                             </div>
                         </div>

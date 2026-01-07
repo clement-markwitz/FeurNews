@@ -36,10 +36,25 @@ export interface UserData {
 }
 
 export interface PostData {
+    postId: string;
     text: string;
     theme: string;
     images?: string[];
     likedBy?: string[];
+    userId?: string;
+}
+
+export interface NoteDTO {
+    score: number;
+    comment: string;
+    createdAt?: string;
+}
+
+export interface PostWithNotes {
+    text: string;
+    theme: string;
+    images: string[];
+    notes: NoteDTO[];
 }
 
 export interface PageData {
