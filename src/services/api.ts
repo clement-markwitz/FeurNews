@@ -120,6 +120,21 @@ export const searchUsers = async (query: string): Promise<UserData[]> => {
     return res.json();
 }
 
+export const searchPosts = async (query: string): Promise<PostData[]> => {
+    const token = localStorage.getItem('authToken');
+    const encodedQuery = encodeURIComponent(query);
+    const res = await fetch(`${API_URL}/posts/search?query=${encodedQuery}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
 export const getAbonnement = async (id: string): Promise<UserData[] | null> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/users/${id}/followers`, {
