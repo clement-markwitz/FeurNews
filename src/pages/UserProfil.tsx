@@ -5,7 +5,7 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
-import {unbanUser, updateUser} from '../services/api.ts';
+import {blockUser, unbanUser, updateUser} from '../services/api.ts';
 import type { PostData, UserData } from "../types/api.ts";
 import { banUser, followUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
 import {confirmDialog, ConfirmDialog} from "primereact/confirmdialog";
@@ -293,6 +293,12 @@ const UserProfil: React.FC = () => {
         {
             label: 'Options utilisateur',
             items: [
+                {
+                    label: 'Bloquer',
+                    icon: 'pi pi-ban',
+                    visible: !isSelf,
+                    command: handleBlock
+                },
                 {
                     label: 'Sanctionner',
                     icon: 'pi pi-exclamation-circle',
