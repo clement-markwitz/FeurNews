@@ -294,6 +294,12 @@ const UserProfil: React.FC = () => {
             label: 'Options utilisateur',
             items: [
                 {
+                    label: 'Bloquer',
+                    icon: 'pi pi-ban',
+                    visible: !isSelf,
+                    command: handleBlock
+                },
+                {
                     label: 'Sanctionner',
                     icon: 'pi pi-exclamation-circle',
                     className: 'text-red-600 font-bold',
