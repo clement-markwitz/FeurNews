@@ -2,7 +2,6 @@ import './App.css'
 import { useState } from "react";
 import { Route, Routes, Navigate } from "react-router";
 import Register from "./components/Register.tsx";
-import Home from "./pages/Home.tsx";
 import Navbar from "./components/NavBar.tsx";
 import Login from "./components/Login.tsx";
 import Landing from "./pages/Landing.tsx";
