@@ -5,7 +5,7 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
-import {blockUser, unbanUser, updateUser} from '../services/api.ts';
+import {blockUser, unbanUser, unfollowUser, updateUser} from '../services/api.ts';
 import type { PostData, UserData } from "../types/api.ts";
 import { banUser, followUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
 import {confirmDialog, ConfirmDialog} from "primereact/confirmdialog";
@@ -155,22 +155,27 @@ const UserProfil: React.FC = () => {
 
         setFollowLoading(true);
         try {
-            await followUser(user.userId);
-
-            setFollowing(true);
-
-            if (currentUser) {
-                setFollowers(prev => prev ? [...prev, currentUser] : [currentUser]);
+            if (isFollowing) {
+                await unfollowUser(user.userId);
+                setFollowing(false);
+                setFollowers(prev => prev ? prev.filter(f => f.username !== currentUser?.username) : []);
+                toast.current?.show({ severity: 'info', summary: 'Info', detail: `Vous ne suivez plus ${user.name}` });
+            } else {
+                await followUser(user.userId);
+                setFollowing(true);
+                if (currentUser) {
+                    setFollowers(prev => prev ? [...prev, currentUser] : [currentUser]);
+                }
+                toast.current?.show({ severity: 'success', summary: 'Succès', detail: `Vous suivez maintenant ${user.name}` });
             }
-
-            toast.current?.show({ severity: 'success', summary: 'Succès', detail: `Vous suivez maintenant ${user.name}` });
         } catch (error) {
             console.error(error);
-            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de s'abonner" });
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Action impossible" });
         } finally {
             setFollowLoading(false);
         }
     }
+
 
     const confirmBan = async () => {
         if (!id) return;
@@ -369,21 +374,37 @@ const UserProfil: React.FC = () => {
                         </div>
                     </div>
                     {!isSelf && (
-                        <div className="mt-4">
-                            <Button
-                                label={isFollowing ? "Abonné" : "Suivre"}
-                                icon={isFollowing ? "pi pi-check" : "pi pi-plus"}
-                                loading={followLoading}
-                                onClick={handleFollow}
-                                disabled={isFollowing}
-                                className={`rounded-full font-bold px-6 ${isFollowing
-                                        ? 'p-button-outlined !border-gray-300 !text-gray-500 !opacity-100'
-                                        : '!bg-black !border-black !text-white hover:!bg-gray-800'
-                                    }`}
-                                size="small"
-                            />
+                        <div className="mt-4 flex gap-2">
+                            {isFollowing ? (
+                                <>
+                                    <Button
+                                        label="Abonné"
+                                        icon="pi pi-check"
+                                        className="p-button-outlined !border-gray-300 !text-gray-500 !opacity-100 rounded-full font-bold px-6 cursor-default"
+                                        size="small"
+                                    />
+                                    <Button
+                                        label="Se désabonner"
+                                        icon="pi pi-times"
+                                        loading={followLoading}
+                                        onClick={handleFollow}
+                                        className="p-button-outlined p-button-danger rounded-full font-bold px-4"
+                                        size="small"
+                                    />
+                                </>
+                            ) : (
+                                <Button
+                                    label="Suivre"
+                                    icon="pi pi-plus"
+                                    loading={followLoading}
+                                    onClick={handleFollow}
+                                    className="!bg-black !border-black !text-white hover:!bg-gray-800 rounded-full font-bold px-6"
+                                    size="small"
+                                />
+                            )}
                         </div>
                     )}
+
                     {isSelf && (
                         <div className="mt-3">
                             {isSelf && (
