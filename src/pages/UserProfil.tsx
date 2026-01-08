@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from "react-router";
+import {Link, useNavigate, useParams} from "react-router";
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -186,7 +186,8 @@ const UserProfil: React.FC = () => {
             setShowBanDialog(false);
 
             if (user) setUser({ ...user, banned: true });
-        } catch (error: any) {
+        } catch (e) {
+            const error= e as Error;
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de bannir." });
         } finally {
             setBanLoading(false);
@@ -211,7 +212,8 @@ const UserProfil: React.FC = () => {
 
                     setUser({ ...user });
 
-                } catch (error: any) {
+                } catch (e) {
+                    const error= e as Error;
                     toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de débannir." });
                     console.error("Erreur débannissement :", error);
                 }
@@ -225,7 +227,8 @@ const UserProfil: React.FC = () => {
         try {
             await blockUser(id);
             toast.current?.show({ severity: 'success', summary: 'Bloqué', detail: 'L\'utilisateur a été bloqué.' });
-        } catch (error: any) {
+        } catch (e) {
+            const error= e as Error;
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de bloquer." });
         }
     }
@@ -421,9 +424,11 @@ const UserProfil: React.FC = () => {
                     </div>
 
                     <div className="flex gap-4 mt-3 text-[14px]">
+                        <Link to={`/following/${user.userId}`}>
                         <span className="hover:underline cursor-pointer">
                             <strong className="text-black">{followers == null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
                         </span>
+                        </Link>
                     </div>
                 </div>
             </div>
