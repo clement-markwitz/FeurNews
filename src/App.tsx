@@ -2,7 +2,6 @@ import './App.css'
 import { useState } from "react";
 import { Route, Routes, Navigate } from "react-router";
 import Register from "./components/Register.tsx";
-import Home from "./pages/Home.tsx";
 import Navbar from "./components/NavBar.tsx";
 import Login from "./components/Login.tsx";
 import Landing from "./pages/Landing.tsx";
@@ -15,6 +14,7 @@ import Pages from "./pages/Pages.tsx";
 import CreatePage from "./pages/CreatePage.tsx";
 import PageDetail from "./pages/PageDetail.tsx";
 import Search from "./pages/Search.tsx";
+import Feed from "./pages/Feed.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -47,7 +47,7 @@ function App() {
 
                         <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 sm:pb-0">
                             <Routes>
-                                <Route path="/home" element={<Home />} />
+                                <Route path="/home" element={<Feed />} />
                                 <Route path="/search" element={<Search />} />
                                 <Route path="/pages" element={<Pages />} />
                                 <Route path="/pages/create" element={<CreatePage />} />

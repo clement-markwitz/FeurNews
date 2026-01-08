@@ -394,17 +394,21 @@ export const updateUser = async (userId: string, data: Partial<UserData>): Promi
     return res.json();
 };
 
-export const unfollowUser = async (userId: string): Promise<void> => {
+
+
+export const unbanUser = async (userId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
-    if(!token) throw new Error("Non connecté")
-    const res = await fetch(`${API_URL}/users/${userId}/unfollowers`, {
-        method: 'POST',
+    if (!token) throw new Error("Non authentifié");
+
+    const res = await fetch(`${API_URL}/users/${userId}/unban`, {
+        method: "POST",
         headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
         }
-    })
+    });
+
     if (!res.ok) {
-        throw new Error("Impossible de se désabonner");
+        throw new Error(`Erreur lors du débannissement (${res.status})`);
     }
-}
+};
