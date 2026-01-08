@@ -5,7 +5,7 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
-import {unbanUser, updateUser} from '../services/api.ts';
+import {blockUser, unbanUser, updateUser} from '../services/api.ts';
 import type { PostData, UserData } from "../types/api.ts";
 import { banUser, followUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
 import {confirmDialog, ConfirmDialog} from "primereact/confirmdialog";
