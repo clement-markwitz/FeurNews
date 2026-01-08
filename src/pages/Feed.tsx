@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from "react-router";
 import { Avatar } from "primereact/avatar";
 import { InputTextarea } from 'primereact/inputtextarea';
 import { InputText } from 'primereact/inputtext';
@@ -7,7 +8,7 @@ import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
 
 import type { PostsData, PostData } from "../types/api.ts";
-import { getPosts, createPost } from "../services/api.ts";
+import { getPosts, createPost, likePost, getCurrentUserId } from "../services/api.ts";
 
 const fileToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -18,11 +19,9 @@ const fileToBase64 = (file: File): Promise<string> => {
     });
 };
 
-// Rendering images
 const PostImages = ({ images }: { images: string[] }) => {
     const count = images.length;
     if (count === 0) return null;
-
     const imgClass = "absolute inset-0 w-full h-full object-cover hover:opacity-95 cursor-pointer transition-opacity";
 
     // 1 image
@@ -74,8 +73,9 @@ const PostImages = ({ images }: { images: string[] }) => {
 };
 
 const Feed: React.FC = () => {
-
+    const navigate = useNavigate();
     const [posts, setPosts] = useState<PostsData>([]);
+
     const [text, setText] = useState('');
     const [theme, setTheme] = useState('');
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
@@ -84,6 +84,8 @@ const Feed: React.FC = () => {
     const toast = useRef<Toast>(null);
     const fileUploadRef = useRef<FileUpload>(null);
     const token = localStorage.getItem('authToken');
+
+    const currentUserId = getCurrentUserId();
 
     useEffect(() => {
         (async () => {
@@ -127,6 +129,7 @@ const Feed: React.FC = () => {
             toast.current?.show({ severity: 'success', summary: 'Publié !' });
 
             setText(''); setTheme(''); setSelectedImages([]);
+            fileUploadRef.current?.clear();
         } catch (error) {
             console.error(error);
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Échec de publication' });
@@ -135,10 +138,39 @@ const Feed: React.FC = () => {
         }
     };
 
+    const handlePostClick = (post: PostData) => {
+        if (post.postId) navigate(`/posts/${post.postId}`);
+    };
+
+    const handleLike = async (e: React.MouseEvent, postIndex: number, post: PostData) => {
+        e.stopPropagation();
+        if (!post.postId) return;
+        const isLiked = post.likedBy?.includes(currentUserId || '');
+        const updatedPosts = [...posts];
+        const currentPost = { ...updatedPosts[postIndex] };
+
+        let newLikedBy = currentPost.likedBy ? [...currentPost.likedBy] : [];
+
+        if (isLiked) {
+            newLikedBy = newLikedBy.filter(id => id !== currentUserId);
+        } else if (currentUserId) {
+            newLikedBy.push(currentUserId);
+        }
+
+        currentPost.likedBy = newLikedBy;
+        updatedPosts[postIndex] = currentPost;
+        setPosts(updatedPosts);
+
+        try {
+            await likePost(post.postId);
+        } catch (error) {
+            console.error("Erreur like", error);
+        }
+    };
+
     return (
         <div>
             <Toast ref={toast} />
-
             <div className="flex justify-between sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 border-b border-gray-100 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
                 <h2 className="text-xl font-bold text-black">Accueil</h2>
             </div>
@@ -146,7 +178,6 @@ const Feed: React.FC = () => {
             <div className="p-4 border-b border-gray-100 bg-white">
                 <div className="flex gap-4">
                     <Avatar icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500" />
-
                     <div className="flex-1 flex flex-col gap-2">
                         <div className="flex items-center gap-2">
                             <i className="pi pi-tag text-primary text-gray-400"></i>
@@ -164,7 +195,6 @@ const Feed: React.FC = () => {
                                 ))}
                             </div>
                         )}
-
                         <div className="flex justify-between items-center mt-2 border-t border-gray-50 pt-3">
                             <FileUpload
                                 mode="basic" ref={fileUploadRef} name="images[]" accept="image/*" maxFileSize={2000000} multiple auto={false}
@@ -177,23 +207,44 @@ const Feed: React.FC = () => {
                 </div>
             </div>
 
-            <div>
-                {posts.map((post, index) => (
-                    <div key={index} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
-                        <div className="flex gap-4">
-                            <Avatar icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" />
-                            <div className="flex-1 min-w-0">
-                                <div className="gap-2 mb-1">
-                                    <span className="font-bold text-black hover:underline">Utilisateur</span>
-                                    <span className="text-gray-500 text-sm ml-auto py-0.5 bg-gray-100 rounded-full text-xs"> - {post.theme || "Général"}</span>
-                                </div>
-                                <p className="text-gray-900 leading-normal mb-3 whitespace-pre-wrap break-words">{post.text}</p>
+            <div className="pb-20">
+                {posts.map((post, index) => {
+                    const isLiked = post.likedBy?.includes(currentUserId || '');
 
-                                <PostImages images={post.images || []} />
+                    return (
+                        <div key={index} onClick={() => handlePostClick(post)} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
+                            <div className="flex gap-4">
+                                <Avatar icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" />
+                                <div className="flex-1 min-w-0">
+                                    <div className="gap-2 mb-1 flex items-baseline">
+                                        <span className="font-bold text-black hover:underline">Utilisateur</span>
+                                        <span className="text-gray-500 text-sm py-0.5 bg-gray-100 rounded-full text-xs px-2 ml-2">{post.theme || "Général"}</span>
+                                    </div>
+                                    <p className="text-gray-900 leading-normal mb-3 whitespace-pre-wrap break-words">{post.text}</p>
+                                    <PostImages images={post.images || []} />
+
+                                    <div className="flex items-center gap-8 mt-3 text-gray-500">
+                                        <div className="flex items-center gap-2 hover:text-[#1da1f2] transition group">
+                                            <div className="p-2 rounded-full group-hover:bg-[#1da1f2]/10 transition">
+                                                <i className="pi pi-comment"></i>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            className={`flex items-center gap-2 transition group cursor-pointer ${isLiked ? 'text-[#f91880]' : 'hover:text-[#f91880]'}`}
+                                            onClick={(e) => handleLike(e, index, post)}
+                                        >
+                                            <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 transition`}>
+                                                <i className={`pi ${isLiked ? 'pi-heart-fill' : 'pi-heart'}`}></i>
+                                            </div>
+                                            <span className="text-sm">{post.likedBy?.length || 0}</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );

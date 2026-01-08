@@ -4,8 +4,10 @@ import type {
     PageData,
     PostData,
     PostsData,
-    RegisterData, StatsData,
-    UserData
+    RegisterData,
+    StatsData,
+    UserData,
+    PostWithNotes, NoteDTO
 } from "../types/api.ts";
 import type { LoginData } from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
@@ -109,6 +111,21 @@ export const searchUsers = async (query: string): Promise<UserData[]> => {
     const token = localStorage.getItem('authToken');
     const encodedQuery = encodeURIComponent(query);
     const res = await fetch(`${API_URL}/users/search/by-name?name=${encodedQuery}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const searchPosts = async (query: string): Promise<PostData[]> => {
+    const token = localStorage.getItem('authToken');
+    const encodedQuery = encodeURIComponent(query);
+    const res = await fetch(`${API_URL}/posts/search?query=${encodedQuery}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -280,32 +297,7 @@ export const createPage = async (pageData: CreatePageData): Promise<PageData> =>
     return res.json();
 }
 
-export const joinPage = async (pageId: number): Promise<void> => {
-    const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/pages/${pageId}/join`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-}
-
-export const leavePage = async (pageId: number): Promise<void> => {
-    const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/pages/${pageId}/leave`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-}
-
-
-export const getPage = async (pageId: number): Promise<PageData> => {
+export const getPage = async (pageId: string): Promise<PageData> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/pages/${pageId}`, {
         method: "GET",
@@ -328,13 +320,62 @@ export const getPages = async (): Promise<PageData[]> => {
             'Authorization': `Bearer ${token}`
         }
     });
-
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    console.log('[DEBUG] getPages API response:', data);
     return data;
 }
 
+export const getPostWithNotes = async (postId: string): Promise<PostWithNotes> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/posts/${postId}/all-notes`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const createNote = async (postId: string, comment: string, score: number = 5): Promise<NoteDTO> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/notes`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ comment, score })
+    });
+
+    if (!res.ok) throw new Error(`Erreur lors de l'envoi du commentaire: ${res.status}`);
+    return res.json();
+}
+
+export const likePost = async (postId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/like`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error("Erreur lors du like");
+}
+
+export const getCurrentUserId = (): string | null => {
+    const token = localStorage.getItem('authToken');
+    if (!token) return null;
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return payload.userId || payload.sub;
+    } catch (e) {
+        return null;
+    }
+}
 export const banUser = async (userId: string, reason: string, durationHours: number): Promise<void> => {
     const token = localStorage.getItem('authToken');
     if (!token) throw new Error("Non authentifié");
@@ -393,4 +434,55 @@ export const updateUser = async (userId: string, data: Partial<UserData>): Promi
 
     return res.json();
 };
+
+
+
+export const unbanUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non authentifié");
+
+    const res = await fetch(`${API_URL}/users/${userId}/unban`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors du débannissement (${res.status})`);
+    }
+};
+
+export const blockUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/users/${userId}/block`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de bloquer l'utilisateur");
+    }
+}
+
+export const unfollowUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if(!token) throw new Error("Non connecté")
+    const res = await fetch(`${API_URL}/users/${userId}/unfollowers`, {
+        method: 'POST',
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    })
+    if (!res.ok) {
+        throw new Error("Impossible de se désabonner");
+    }
+}
 
