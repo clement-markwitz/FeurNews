@@ -394,3 +394,17 @@ export const updateUser = async (userId: string, data: Partial<UserData>): Promi
     return res.json();
 };
 
+export const unfollowUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if(!token) throw new Error("Non connecté")
+    const res = await fetch(`${API_URL}/users/${userId}/unfollowers`, {
+        method: 'POST',
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    })
+    if (!res.ok) {
+        throw new Error("Impossible de se désabonner");
+    }
+}
