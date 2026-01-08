@@ -45,14 +45,14 @@ export interface PostData {
 }
 
 export interface PageData {
-    id?: number;
-    name?: string;
-    description?: string;
-    image?: string;
-    images?: any;
-    theme?: string;
-    joined?: boolean;
-    membersCount?: number;
+    pageId: string;
+    theme: string;
+    images?: string[];
+}
+
+export interface CreatePageData {
+    theme: string;
+    images?: string[];
 }
 
 export interface LoginData {
@@ -63,10 +63,8 @@ export interface LoginData {
 export type PostsData = PostData[];
 
 export interface CreatePageData {
-    name: string;
-    description: string;
-    image?: string;
     theme: string;
+    images?: string[];
 }
 
 export interface StatsData {
