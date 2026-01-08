@@ -4,8 +4,10 @@ import type {
     PageData,
     PostData,
     PostsData,
-    RegisterData, StatsData,
-    UserData
+    RegisterData,
+    StatsData,
+    UserData,
+    PostWithNotes, NoteDTO
 } from "../types/api.ts";
 import type { LoginData } from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
@@ -308,6 +310,57 @@ export const getPages = async (): Promise<PageData[]> => {
     return data;
 }
 
+export const getPostWithNotes = async (postId: string): Promise<PostWithNotes> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/posts/${postId}/all-notes`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const createNote = async (postId: string, comment: string, score: number = 5): Promise<NoteDTO> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/notes`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ comment, score })
+    });
+
+    if (!res.ok) throw new Error(`Erreur lors de l'envoi du commentaire: ${res.status}`);
+    return res.json();
+}
+
+export const likePost = async (postId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/like`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error("Erreur lors du like");
+}
+
+export const getCurrentUserId = (): string | null => {
+    const token = localStorage.getItem('authToken');
+    if (!token) return null;
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return payload.userId || payload.sub;
+    } catch (e) {
+        return null;
+    }
+}
 export const banUser = async (userId: string, reason: string, durationHours: number): Promise<void> => {
     const token = localStorage.getItem('authToken');
     if (!token) throw new Error("Non authentifié");
