@@ -280,32 +280,7 @@ export const createPage = async (pageData: CreatePageData): Promise<PageData> =>
     return res.json();
 }
 
-export const joinPage = async (pageId: number): Promise<void> => {
-    const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/pages/${pageId}/join`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-}
-
-export const leavePage = async (pageId: number): Promise<void> => {
-    const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/pages/${pageId}/leave`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-}
-
-
-export const getPage = async (pageId: number): Promise<PageData> => {
+export const getPage = async (pageId: string): Promise<PageData> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/pages/${pageId}`, {
         method: "GET",
@@ -328,10 +303,8 @@ export const getPages = async (): Promise<PageData[]> => {
             'Authorization': `Bearer ${token}`
         }
     });
-
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    console.log('[DEBUG] getPages API response:', data);
     return data;
 }
 
