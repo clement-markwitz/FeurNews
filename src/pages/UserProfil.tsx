@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from "react-router";
+import {Link, useNavigate, useParams} from "react-router";
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -246,7 +246,7 @@ const UserProfil: React.FC = () => {
 
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
-
+    console.log(followers);
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
             <Toast ref={toast} />
@@ -348,9 +348,11 @@ const UserProfil: React.FC = () => {
                     </div>
 
                     <div className="flex gap-4 mt-3 text-[14px]">
+                        <Link to={`/following/${user.userId}`}>
                         <span className="hover:underline cursor-pointer">
                             <strong className="text-black">{followers == null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
                         </span>
+                        </Link>
                     </div>
                 </div>
             </div>
