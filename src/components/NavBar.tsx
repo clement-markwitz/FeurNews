@@ -160,7 +160,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
             command: handleLogout
         },
         {
-            label: 'profil',
+            label: 'Profil',
             icon: 'pi pi-user',
             command: handleProfil
         }
@@ -276,6 +276,8 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                                 onSelect={onImageSelect}
                                 auto={false}
                                 chooseLabel="Choisir des images"
+                                uploadLabel="Télécharger"
+                                cancelLabel="Annuler"
                                 className=""
                             />
                         </div>
