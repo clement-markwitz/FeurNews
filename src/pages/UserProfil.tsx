@@ -5,15 +5,17 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
-import { updateUser } from '../services/api.ts';
+import {blockUser, unbanUser, updateUser} from '../services/api.ts';
 import type { PostData, UserData } from "../types/api.ts";
 import { banUser, followUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
-import { ConfirmDialog } from "primereact/confirmdialog";
+import {confirmDialog, ConfirmDialog} from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dialog } from "primereact/dialog";
+import {Menu} from "primereact/menu";
+import type {MenuItem} from "primereact/menuitem";
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
@@ -25,6 +27,9 @@ const UserProfil: React.FC = () => {
     const navigate = useNavigate();
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const toast = useRef<Toast>(null);
+    const isAdmin = currentUser?.role === 'ROLE_ADMIN';
+    const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
+
 
     // Follow
     const [isFollowing, setFollowing] = useState<boolean>(false);
@@ -43,6 +48,9 @@ const UserProfil: React.FC = () => {
     const [editCountry, setEditCountry] = useState("");
     const [editZip, setEditZip] = useState("");
     const [editAvatar, setEditAvatar] = useState<string | null>(null);
+
+    // Menu - ban - block
+    const menuRef = useRef<Menu>(null);
 
 
     const PostImages = ({ images }: { images?: string[] }) => {
@@ -174,17 +182,53 @@ const UserProfil: React.FC = () => {
         setBanLoading(true);
         try {
             await banUser(id, banReason, banDuration);
-
             toast.current?.show({ severity: 'success', summary: 'Banni', detail: 'L\'utilisateur a été sanctionné.' });
             setShowBanDialog(false);
 
-            setTimeout(() => navigate('/'), 1500);
+            if (user) setUser({ ...user, banned: true });
         } catch (error: any) {
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de bannir." });
         } finally {
             setBanLoading(false);
         }
     };
+
+    const handleUnban = () => {
+        if (!user || !user.userId) return;
+
+        confirmDialog({
+            message: `Voulez-vous vraiment débannir ${user.name} ?`,
+            header: 'Débannir',
+            icon: 'pi pi-refresh',
+            acceptLabel: 'Oui, débannir',
+            rejectLabel: 'Annuler',
+            acceptClassName: 'p-button-success',
+            accept: async () => {
+                try {
+                    await unbanUser(user.userId);
+
+                    toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur débanni.' });
+
+                    setUser({ ...user });
+
+                } catch (error: any) {
+                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de débannir." });
+                    console.error("Erreur débannissement :", error);
+                }
+            }
+        });
+    };
+
+    const handleBlock = async () => {
+        if(!id) return;
+
+        try {
+            await blockUser(id);
+            toast.current?.show({ severity: 'success', summary: 'Bloqué', detail: 'L\'utilisateur a été bloqué.' });
+        } catch (error: any) {
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de bloquer." });
+        }
+    }
 
     const openEditDialog = () => {
         if (user) {
@@ -244,13 +288,41 @@ const UserProfil: React.FC = () => {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
 
-    const isAdmin = currentUser?.role === 'ROLE_ADMIN';
-    const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
-    console.log(followers);
+
+    const menuItems: MenuItem[] = [
+        {
+            label: 'Options utilisateur',
+            items: [
+                {
+                    label: 'Bloquer',
+                    icon: 'pi pi-ban',
+                    visible: !isSelf,
+                    command: handleBlock
+                },
+                {
+                    label: 'Sanctionner',
+                    icon: 'pi pi-exclamation-circle',
+                    className: 'text-red-600 font-bold',
+                    visible: isAdmin && !isSelf && !user?.banned,
+                    command: openBanDialog
+                },
+                {
+                    label: 'Débannir',
+                    icon: 'pi pi-refresh',
+                    className: 'text-green-600 font-bold',
+                    visible: isAdmin && !isSelf && user?.banned === true,
+                    command: handleUnban
+                }
+            ]
+        }
+    ];
+
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
             <Toast ref={toast} />
             <ConfirmDialog />
+            <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
+
             <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
                 <Button
                     icon="pi pi-arrow-left"
@@ -264,14 +336,15 @@ const UserProfil: React.FC = () => {
                     <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
                     <span className="text-xs text-gray-500">{post?.length || 0} posts</span>
                 </div>
-                {!isSelf && isAdmin && (
+                {!isSelf && (
                     <Button
-                        label="Sanctionner"
-                        icon="pi pi-exclamation-circle"
-                        size="small"
-                        outlined
-                        onClick={openBanDialog}
-                        className="ml-auto !border-red-600 !text-red-600 hover:!bg-red-50 rounded-full font-bold"
+                        icon="pi pi-ellipsis-v"
+                        rounded
+                        text
+                        className="ml-auto !text-black hover:!bg-gray-100"
+                        onClick={(event) => menuRef.current?.toggle(event)}
+                        aria-controls="popup_menu_left"
+                        aria-haspopup
                     />
                 )}
             </div>
@@ -348,11 +421,9 @@ const UserProfil: React.FC = () => {
                     </div>
 
                     <div className="flex gap-4 mt-3 text-[14px]">
-                        <Link to={`/following/${user.userId}`}>
                         <span className="hover:underline cursor-pointer">
                             <strong className="text-black">{followers == null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
                         </span>
-                        </Link>
                     </div>
                 </div>
             </div>

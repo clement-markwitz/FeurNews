@@ -32,6 +32,7 @@ export interface UserData {
     bio?: string;
     birthDate?: string;
     role?: Role;
+    banned?: boolean;
     postIds?: string[];
 }
 
