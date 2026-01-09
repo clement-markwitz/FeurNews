@@ -57,23 +57,25 @@ const Feed: React.FC = () => {
             fileUploadRef.current?.clear();
         }
     };
-
-    // Remove visualization image
     const removeImage = (index: number) => {
         setSelectedImages(prev => prev.filter((_, i) => i !== index));
     };
-
     const handlePostSubmit = async () => {
         if (!text.trim() && selectedImages.length === 0) return;
         setLoading(true);
-
-        const newPost: PostData = { text, theme: theme || "Général", images: selectedImages, likedBy: [], userId: ""/** pour l'instant pour eviter les bugs  */,postId:"" };
+        const newPost: PostData = {
+            text,
+            theme: theme || "Général",
+            images: selectedImages,
+            likedBy: [],
+            userId: "",
+            postId: ""
+        };
 
         try {
-            await createPost(newPost, token);
-            setPosts([newPost, ...posts]);
+            const createdPost = await createPost(newPost, token);
+            setPosts([createdPost, ...posts]);
             toast.current?.show({ severity: 'success', summary: 'Publié !' });
-
             setText(''); setTheme(''); setSelectedImages([]);
             fileUploadRef.current?.clear();
         } catch (error) {
