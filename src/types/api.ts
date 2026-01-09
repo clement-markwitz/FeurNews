@@ -91,3 +91,14 @@ export interface StatsData {
     nbDms: number;
     nbComments: number;
 }
+export interface MessageData {
+    from: string;
+    text: string;
+    sentAt: string;
+}
+
+export interface ConversationData{
+    user1Id: string;
+    user2Id: string;
+    messages?: MessageData[];
+}
