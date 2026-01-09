@@ -1,52 +1,33 @@
-
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { PageData } from '../types/api';
-import { getPages, joinPage, leavePage } from '../services/api';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
+import { getPages } from '../services/api';
+import type { PageData } from '../types/api';
 
 export default function PageList() {
     const navigate = useNavigate();
     const [pages, setPages] = useState<PageData[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    const fetchPages = async () => {
-        try {
-            setLoading(true);
-            const data = await getPages();
-            setPages(data);
-        } catch (err: any) {
-            setError(err.message || 'Failed to fetch pages');
-        } finally {
-            setLoading(false);
-        }
-    };
 
     useEffect(() => {
+        const fetchPages = async () => {
+            try {
+                const data = await getPages();
+                setPages(data);
+            } catch (error) {
+                console.error("Erreur chargement pages:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
         fetchPages();
     }, []);
 
-    const handleJoinLeave = async (pageId: number | undefined, joined: boolean | undefined) => {
-        if (!pageId) return;
-        try {
-            if (joined) {
-                await leavePage(pageId);
-            } else {
-                await joinPage(pageId);
-            }
-            await fetchPages();
-        } catch (err: any) {
-            console.error('Failed to update page status', err);
-        }
-    };
-
-    if (loading) return <div className="p-4">Chargement...</div>;
-    if (error) return <div className="p-4 text-red-500">Erreur: {error}</div>;
+    if (loading) return <div className="p-4 text-center text-gray-500">Chargement des communautés...</div>;
 
     return (
-        <div>
+        <div className="pb-20">
             <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 border-b border-gray-100 flex justify-between items-center">
                 <h2 className="text-xl font-bold text-black">Communautés</h2>
                 <Button
@@ -61,7 +42,7 @@ export default function PageList() {
 
             <div className="p-4 border-b border-gray-100">
                 <h1 className="text-2xl font-bold mb-1">Explorez vos passions</h1>
-                <p className="text-gray-500">Rejoignez des communautés qui vous ressemblent 🚀</p>
+                <p className="text-gray-500">Découvrez les thèmes disponibles 🚀</p>
             </div>
 
             <div>
@@ -69,74 +50,48 @@ export default function PageList() {
                     <div className="text-center py-10">
                         <i className="pi pi-compass text-4xl text-gray-300 mb-4"></i>
                         <p className="text-gray-500 font-medium">Aucune communauté pour le moment.</p>
-                        <p className="text-sm text-gray-400">Reviens plus tard !</p>
+                        <Button
+                            label="Créer la première !"
+                            link
+                            onClick={() => navigate('/pages/create')}
+                        />
                     </div>
                 ) : (
-                    pages.map((page, index) => (
+                    pages.map((page) => (
                         <div
-                            key={page.id || index}
+                            key={page.pageId}
                             className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer"
-                            onClick={() => {
-                                console.log("Click on page:", page);
-                                if (page.id) {
-                                    navigate(`/pages/${page.id}`);
-                                } else {
-                                    alert("Impossible d'ouvrir cette page : l'ID est manquant dans les données serveur.");
-                                }
-                            }}
+                            onClick={() => navigate(`/pages/${page.pageId}`)}
                         >
                             <div className="flex gap-4 items-center">
                                 <div className="flex-shrink-0">
-                                    {(() => {
-                                        // Debug image choice
-                                        const imgFromField = page.image;
-                                        const imgFromArray = Array.isArray(page.images) && page.images.length > 0 ? page.images[0] : null;
-                                        const imageUrl = imgFromField || imgFromArray;
-
-                                        return imageUrl ? (
-                                            <img
-                                                src={imageUrl}
-                                                alt={page.theme || 'Communauté'}
-                                                className="w-12 h-12 rounded-full object-cover"
-                                                onError={(e) => {
-                                                    e.currentTarget.style.display = 'none';
-                                                    e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                                }}
-                                            />
-                                        ) : (
-                                            <Avatar
-                                                label={(page.theme || '?').charAt(0).toUpperCase()}
-                                                size="large"
-                                                shape="circle"
-                                                className="bg-gradient-to-br from-primary to-orange-400 text-white"
-                                            />
-                                        );
-                                    })()}
+                                    {page.images && page.images.length > 0 ? (
+                                        <img
+                                            src={page.images[0]}
+                                            alt={page.theme}
+                                            className="w-12 h-12 rounded-full object-cover"
+                                            onError={(e) => {
+                                                e.currentTarget.style.display = 'none';
+                                                e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                            }}
+                                        />
+                                    ) : (
+                                        <Avatar
+                                            label={page.theme.charAt(0).toUpperCase()}
+                                            size="large"
+                                            shape="circle"
+                                            className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white"
+                                        />
+                                    )}
                                 </div>
 
                                 <div className="flex-1 min-w-0">
                                     <div className="flex justify-between items-center">
                                         <h3 className="font-bold text-black text-lg capitalize">
-                                            {page.theme || 'Thème inconnu'}
+                                            {page.theme}
                                         </h3>
-                                        {page.id && (
-                                            <Button
-                                                label={page.joined ? "Quitter" : "Rejoindre"}
-                                                severity={page.joined ? "danger" : undefined}
-                                                outlined={page.joined}
-                                                rounded
-                                                size="small"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleJoinLeave(page.id, page.joined)
-                                                }}
-                                                className={!page.joined ? "bg-black border-none hover:bg-zinc-800" : ""}
-                                            />
-                                        )}
+                                        <i className="pi pi-chevron-right text-gray-300"></i>
                                     </div>
-                                    <p className="text-gray-500 text-sm">
-                                        {page.membersCount ? `${page.membersCount} membres` : 'Nouveau'}
-                                    </p>
                                 </div>
                             </div>
                         </div>

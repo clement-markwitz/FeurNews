@@ -13,8 +13,10 @@ import UserProfil from "./pages/UserProfil.tsx";
 import Pages from "./pages/Pages.tsx";
 import CreatePage from "./pages/CreatePage.tsx";
 import PageDetail from "./pages/PageDetail.tsx";
+import PostDetail from "./components/PostDetail.tsx";
 import Search from "./pages/Search.tsx";
 import Feed from "./pages/Feed.tsx";
+import Following from "./pages/Following.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -49,16 +51,17 @@ function App() {
                             <Routes>
                                 <Route path="/home" element={<Feed />} />
                                 <Route path="/search" element={<Search />} />
+                                <Route path="/posts/:id" element={<PostDetail />} />
                                 <Route path="/pages" element={<Pages />} />
                                 <Route path="/pages/create" element={<CreatePage />} />
                                 <Route path="/pages/:id" element={<PageDetail />} />
+                                <Route path="/following/:id" element={<Following/>} />
                                 <Route path="/dashboard" element={
                                         <AdminRoute token={token}>
                                             <AdminDashboard token={token} />
                                         </AdminRoute>
                                     }
                                 />
-
                                 <Route path="/:id" element={<UserProfil/>}/>
                             </Routes>
                         </main>
