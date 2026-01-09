@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from "react-router";
 import { Avatar } from "primereact/avatar";
 import { InputTextarea } from 'primereact/inputtextarea';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
-
+import Post from "../components/Post.tsx";
 import type { PostsData, PostData } from "../types/api.ts";
-import { getPosts, createPost, likePost, getCurrentUserId } from "../services/api.ts";
+import { getPosts, createPost } from "../services/api.ts";
+
 
 const fileToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -19,61 +19,8 @@ const fileToBase64 = (file: File): Promise<string> => {
     });
 };
 
-const PostImages = ({ images }: { images: string[] }) => {
-    const count = images.length;
-    if (count === 0) return null;
-    const imgClass = "absolute inset-0 w-full h-full object-cover hover:opacity-95 cursor-pointer transition-opacity";
-
-    // 1 image
-    if (count === 1) {
-        return (
-            <div className="mt-3 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
-                <img src={images[0]} alt="Post" className="w-full h-auto max-h-[400px] object-cover hover:opacity-95 cursor-pointer" />
-            </div>
-        );
-    }
-
-    // 2 images
-    if (count === 2) {
-        return (
-            <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100">
-                {images.map((src, i) => (
-                    <div key={i} className="w-1/2 relative h-full"><img src={src} className={imgClass} /></div>
-                ))}
-            </div>
-        );
-    }
-
-    // 3 images
-    if (count === 3) {
-        return (
-            <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100">
-                <div className="w-1/2 relative h-full"><img src={images[0]} className={imgClass} /></div>
-                <div className="w-1/2 flex flex-col gap-0.5 h-full">
-                    <div className="relative h-1/2 w-full"><img src={images[1]} className={imgClass} /></div>
-                    <div className="relative h-1/2 w-full"><img src={images[2]} className={imgClass} /></div>
-                </div>
-            </div>
-        );
-    }
-
-    // 4+ images
-    return (
-        <div className="mt-3 grid grid-cols-2 gap-0.5 rounded-xl overflow-hidden border border-gray-100">
-            {images.slice(0, 4).map((src, i) => (
-                <div key={i} className="relative w-full h-36">
-                    <img src={src} className={imgClass} />
-                    {i === 3 && count > 4 && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl pointer-events-none">+{count - 4}</div>
-                    )}
-                </div>
-            ))}
-        </div>
-    );
-};
 
 const Feed: React.FC = () => {
-    const navigate = useNavigate();
     const [posts, setPosts] = useState<PostsData>([]);
 
     const [text, setText] = useState('');
@@ -85,7 +32,6 @@ const Feed: React.FC = () => {
     const fileUploadRef = useRef<FileUpload>(null);
     const token = localStorage.getItem('authToken');
 
-    const currentUserId = getCurrentUserId();
 
     useEffect(() => {
         (async () => {
@@ -121,7 +67,7 @@ const Feed: React.FC = () => {
         if (!text.trim() && selectedImages.length === 0) return;
         setLoading(true);
 
-        const newPost: PostData = { text, theme: theme || "Général", images: selectedImages, likedBy: [], userId: ""/** pour l'instant pour eviter les bugs  */ };
+        const newPost: PostData = { text, theme: theme || "Général", images: selectedImages, likedBy: [], userId: ""/** pour l'instant pour eviter les bugs  */,postId:"" };
 
         try {
             await createPost(newPost, token);
@@ -135,36 +81,6 @@ const Feed: React.FC = () => {
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Échec de publication' });
         } finally {
             setLoading(false);
-        }
-    };
-
-    const handlePostClick = (post: PostData) => {
-        if (post.postId) navigate(`/posts/${post.postId}`);
-    };
-
-    const handleLike = async (e: React.MouseEvent, postIndex: number, post: PostData) => {
-        e.stopPropagation();
-        if (!post.postId) return;
-        const isLiked = post.likedBy?.includes(currentUserId || '');
-        const updatedPosts = [...posts];
-        const currentPost = { ...updatedPosts[postIndex] };
-
-        let newLikedBy = currentPost.likedBy ? [...currentPost.likedBy] : [];
-
-        if (isLiked) {
-            newLikedBy = newLikedBy.filter(id => id !== currentUserId);
-        } else if (currentUserId) {
-            newLikedBy.push(currentUserId);
-        }
-
-        currentPost.likedBy = newLikedBy;
-        updatedPosts[postIndex] = currentPost;
-        setPosts(updatedPosts);
-
-        try {
-            await likePost(post.postId);
-        } catch (error) {
-            console.error("Erreur like", error);
         }
     };
 
@@ -208,43 +124,12 @@ const Feed: React.FC = () => {
             </div>
 
             <div className="pb-20">
-                {posts.map((post, index) => {
-                    const isLiked = post.likedBy?.includes(currentUserId || '');
-
-                    return (
-                        <div key={index} onClick={() => handlePostClick(post)} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
-                            <div className="flex gap-4">
-                                <Avatar icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" />
-                                <div className="flex-1 min-w-0">
-                                    <div className="gap-2 mb-1 flex items-baseline">
-                                        <span className="font-bold text-black hover:underline">Utilisateur</span>
-                                        <span className="text-gray-500 text-sm py-0.5 bg-gray-100 rounded-full text-xs px-2 ml-2">{post.theme || "Général"}</span>
-                                    </div>
-                                    <p className="text-gray-900 leading-normal mb-3 whitespace-pre-wrap break-words">{post.text}</p>
-                                    <PostImages images={post.images || []} />
-
-                                    <div className="flex items-center gap-8 mt-3 text-gray-500">
-                                        <div className="flex items-center gap-2 hover:text-[#1da1f2] transition group">
-                                            <div className="p-2 rounded-full group-hover:bg-[#1da1f2]/10 transition">
-                                                <i className="pi pi-comment"></i>
-                                            </div>
-                                        </div>
-
-                                        <div
-                                            className={`flex items-center gap-2 transition group cursor-pointer ${isLiked ? 'text-[#f91880]' : 'hover:text-[#f91880]'}`}
-                                            onClick={(e) => handleLike(e, index, post)}
-                                        >
-                                            <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 transition`}>
-                                                <i className={`pi ${isLiked ? 'pi-heart-fill' : 'pi-heart'}`}></i>
-                                            </div>
-                                            <span className="text-sm">{post.likedBy?.length || 0}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    );
-                })}
+                {posts.map((post, index) => (
+                    <Post
+                        key={post.postId || index}
+                        post={post}
+                    />
+                ))}
             </div>
         </div>
     );

@@ -360,7 +360,7 @@ export const createNote = async (postId: string, comment: string, score: number 
 
 export const likePost = async (postId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/posts/${postId}/like`, {
+    const res = await fetch(`${API_URL}/posts/${postId}/likes`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`
