@@ -487,6 +487,11 @@ export const getUserNote = async (postId: string, userId: string): Promise<NoteD
             'Content-Type': 'application/json',
         },
     });
+
+    if (res.status === 404) {
+        return null;
+    }
+
     if (!res.ok) return null;
     return res.json();
 }
@@ -508,7 +513,7 @@ export const getCurrentUserId = (): string | null => {
     if (!token) return null;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
-        return payload.userId || payload.sub;
+        return payload.userId || payload.id || null;
     } catch (e) {
         return null;
     }

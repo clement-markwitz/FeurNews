@@ -3,7 +3,7 @@ import {Avatar} from "primereact/avatar";
 import {useNavigate} from "react-router";
 import {Rating} from "primereact/rating";
 import type {PostData, UserData} from "../types/api.ts";
-import { getUser} from "../services/api.ts";
+import {getMe, getUser} from "../services/api.ts";
 import {
     checkUserLiked,
     getCountPost,
@@ -74,7 +74,22 @@ const Post:React.FC<PostParams>= ({post}) => {
                 setAverageRating(avgRating);
                 setCommentCount(commentsNb);
 
-                const myUserId = getCurrentUserId();
+                // 2. CORRECTION : Récupérer le vrai ID (UUID)
+                let myUserId = getCurrentUserId();
+
+                // Si l'ID ressemble à un pseudo (pas de tirets) ou n'est pas trouvé
+                // On demande au backend "qui suis-je ?" pour avoir l'UUID
+                if (!myUserId || !myUserId.includes('-')) {
+                    try {
+                        const me = await getMe();
+                        if (me && me.userId) {
+                            myUserId = me.userId; // On a enfin le bon ID (ex: ed1a7...)
+                        }
+                    } catch (e) {
+                        // Non connecté
+                    }
+                }
+
                 if (myUserId) {
                     const myNote = await getUserNote(post.postId, myUserId);
                     if (myNote) {
@@ -83,7 +98,7 @@ const Post:React.FC<PostParams>= ({post}) => {
                 }
 
             } catch (e) {
-                console.error(e);
+                console.error("Erreur chargement données post", e);
             }
         };
 
