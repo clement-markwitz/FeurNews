@@ -506,4 +506,19 @@ export const getBlockedUsers = async (): Promise<UserData[]> => {
     return res.json();
 }
 
+export const unblockUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
 
+    const res = await fetch(`${API_URL}/users/${userId}/unblock`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de débloquer l'utilisateur");
+    }
+}
