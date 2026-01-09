@@ -32,16 +32,24 @@ const Feed: React.FC = () => {
     const fileUploadRef = useRef<FileUpload>(null);
     const token = localStorage.getItem('authToken');
 
+    const loadPosts = async () => {
+        try {
+            const data = await getPosts();
+            setPosts(Array.isArray(data) ? [...data].reverse() : data);
+        } catch (error) {
+            console.error("Erreur feed :", error);
+        }
+    };
 
     useEffect(() => {
-        (async () => {
-            try {
-                const data = await getPosts();
-                setPosts(Array.isArray(data) ? [...data].reverse() : data);
-            } catch (error) {
-                console.error("Erreur feed :", error);
-            }
-        })();
+        loadPosts();
+        const handleRefresh = () => {
+            loadPosts();
+        };
+        window.addEventListener('refreshFeed', handleRefresh);
+        return () => {
+            window.removeEventListener('refreshFeed', handleRefresh);
+        };
     }, []);
 
     // Add images
@@ -57,23 +65,25 @@ const Feed: React.FC = () => {
             fileUploadRef.current?.clear();
         }
     };
-
-    // Remove visualization image
     const removeImage = (index: number) => {
         setSelectedImages(prev => prev.filter((_, i) => i !== index));
     };
-
     const handlePostSubmit = async () => {
         if (!text.trim() && selectedImages.length === 0) return;
         setLoading(true);
-
-        const newPost: PostData = { text, theme: theme || "Général", images: selectedImages, likedBy: [], userId: ""/** pour l'instant pour eviter les bugs  */,postId:"" };
+        const newPost: PostData = {
+            text,
+            theme: theme || "Général",
+            images: selectedImages,
+            likedBy: [],
+            userId: "",
+            postId: ""
+        };
 
         try {
-            await createPost(newPost, token);
-            setPosts([newPost, ...posts]);
+            const createdPost = await createPost(newPost, token);
+            setPosts([createdPost, ...posts]);
             toast.current?.show({ severity: 'success', summary: 'Publié !' });
-
             setText(''); setTheme(''); setSelectedImages([]);
             fileUploadRef.current?.clear();
         } catch (error) {

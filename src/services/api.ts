@@ -449,6 +449,53 @@ export const createNote = async (postId: string, comment: string, score: number 
     return res.json();
 }
 
+export const getAverageRating = async (postId: string): Promise<number> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/notes/average`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+    });
+    if (!res.ok) return 0;
+    const data = await res.json();
+    return data.averageScore || 0;
+}
+
+export const getCommentCount = async (postId: string): Promise<number> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/notes`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+    });
+
+    if (!res.ok) return 0;
+    const data = await res.json();
+    return Array.isArray(data) ? data.filter((note: NoteDTO) => note.comment && note.comment.trim() !== "").length : 0;
+}
+
+export const getUserNote = async (postId: string, userId: string): Promise<NoteDTO | null> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/notes/user/${userId}`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+    });
+
+    if (res.status === 404) {
+        return null;
+    }
+
+    if (!res.ok) return null;
+    return res.json();
+}
+
 export const likePost = async (postId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/posts/${postId}/likes`, {
@@ -466,7 +513,7 @@ export const getCurrentUserId = (): string | null => {
     if (!token) return null;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
-        return payload.userId || payload.sub;
+        return payload.userId || payload.id || null;
     } catch (e) {
         return null;
     }

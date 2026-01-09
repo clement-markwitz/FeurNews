@@ -1,31 +1,46 @@
 import React, {useEffect, useState} from "react";
 import {Avatar} from "primereact/avatar";
 import {useNavigate} from "react-router";
+import {Rating} from "primereact/rating";
 import type {PostData, UserData} from "../types/api.ts";
-import { getUser} from "../services/api.ts";
-import {checkUserLiked, getCountPost,likePost,unlikePost} from "../services/api.ts";
+import {getMe, getUser} from "../services/api.ts";
+import {
+    checkUserLiked,
+    getCountPost,
+    likePost,
+    unlikePost,
+    createNote,
+    getAverageRating,
+    getUserNote,
+    getCurrentUserId,
+    getCommentCount
+} from "../services/api.ts";
 import PostImages from "./PostImages.tsx";
 import {ProgressSpinner} from "primereact/progressspinner";
-
-
-
-
 
 interface PostParams {
     post: PostData;
 }
+
 const Post:React.FC<PostParams>= ({post}) => {
     const navigate = useNavigate();
     const [user, setUser] = useState<UserData | null>(null);
     const [localPost, setLocalPost] = useState<PostData>(post);
+
     const [countLikePost, setCountLikePost] = useState(0);
     const [isLikedByMe, setIsLikedByMe] = useState(false);
-    const [loading, setLoading] = useState<boolean>(true);
 
+    const [averageRating, setAverageRating] = useState<number | null>(null);
+    const [hasRated, setHasRated] = useState(false);
+    const [showRateInput, setShowRateInput] = useState(false);
+    const [commentCount, setCommentCount] = useState(0);
+
+    const [loading, setLoading] = useState<boolean>(true);
 
     useEffect(() => {
         setLocalPost(post);
     }, [post]);
+
     const getUserPost = async (post: PostData) => {
         setLoading(true);
         try {
@@ -37,6 +52,7 @@ const Post:React.FC<PostParams>= ({post}) => {
         }
         setLoading(false);
     }
+
     useEffect(() => {
         getUserPost(post);
     }, []);
@@ -46,16 +62,43 @@ const Post:React.FC<PostParams>= ({post}) => {
 
         const fetchData = async () => {
             try {
-                const [count, liked] = await Promise.all([
+                const [likesCount, liked, avgRating, commentsNb] = await Promise.all([
                     getCountPost(post.postId),
-                    checkUserLiked(post.postId)
+                    checkUserLiked(post.postId),
+                    getAverageRating(post.postId),
+                    getCommentCount(post.postId)
                 ]);
 
-                setCountLikePost(count);
+                setCountLikePost(likesCount);
                 setIsLikedByMe(liked);
+                setAverageRating(avgRating);
+                setCommentCount(commentsNb);
+
+                // 2. CORRECTION : Récupérer le vrai ID (UUID)
+                let myUserId = getCurrentUserId();
+
+                // Si l'ID ressemble à un pseudo (pas de tirets) ou n'est pas trouvé
+                // On demande au backend "qui suis-je ?" pour avoir l'UUID
+                if (!myUserId || !myUserId.includes('-')) {
+                    try {
+                        const me = await getMe();
+                        if (me && me.userId) {
+                            myUserId = me.userId; // On a enfin le bon ID (ex: ed1a7...)
+                        }
+                    } catch (e) {
+                        // Non connecté
+                    }
+                }
+
+                if (myUserId) {
+                    const myNote = await getUserNote(post.postId, myUserId);
+                    if (myNote) {
+                        setHasRated(true);
+                    }
+                }
 
             } catch (e) {
-                console.error(e);
+                console.error("Erreur chargement données post", e);
             }
         };
 
@@ -65,7 +108,6 @@ const Post:React.FC<PostParams>= ({post}) => {
     const handlePostClick = (post: PostData) => {
         if (post.postId) navigate(`/posts/${post.postId}`);
     };
-
 
     const handleLike = async (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -90,14 +132,47 @@ const Post:React.FC<PostParams>= ({post}) => {
         }
     };
 
+    const handleRate = async (e: any) => {
+        e.originalEvent?.stopPropagation();
+        e.stopPropagation?.();
+
+        const value = e.value;
+        if (!value || !localPost.postId) return;
+
+        try {
+            await createNote(localPost.postId, "", value);
+
+            setHasRated(true);
+            setShowRateInput(false);
+
+            const [newAvg, newCount] = await Promise.all([
+                getAverageRating(localPost.postId),
+                getCommentCount(localPost.postId)
+            ]);
+
+            setAverageRating(newAvg);
+            setCommentCount(newCount);
+
+        } catch (error) {
+            console.error("Erreur lors de la notation", error);
+        }
+    };
 
     if (loading || !user) {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
 
-
     return (
         <div key={post.postId} onClick={() => handlePostClick(post)} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
+            <style>{`
+                .custom-yellow-rating .p-rating-item.p-rating-item-active .p-rating-icon {
+                    color: #eab308 !important; 
+                }
+                .custom-yellow-rating .p-rating-item .p-rating-icon:hover {
+                    color: #eab308 !important;
+                }
+            `}</style>
+
             <div className="flex gap-4">
                 <Avatar image={user.avatarUrl} icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined}/>
                 <div className="flex-1 min-w-0">
@@ -109,10 +184,12 @@ const Post:React.FC<PostParams>= ({post}) => {
                     <PostImages images={post.images || []} />
 
                     <div className="flex items-center gap-8 mt-3 text-gray-500">
+
                         <div className="flex items-center gap-2 hover:text-[#1da1f2] transition group">
                             <div className="p-2 rounded-full group-hover:bg-[#1da1f2]/10 transition">
                                 <i className="pi pi-comment"></i>
                             </div>
+                            <span className="text-sm">{commentCount > 0 ? commentCount : ""}</span>
                         </div>
 
                         <div
@@ -122,7 +199,36 @@ const Post:React.FC<PostParams>= ({post}) => {
                             <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 transition`}>
                                 <i className={`pi ${isLikedByMe ? 'pi-heart-fill' : 'pi-heart'}`}></i>
                             </div>
-                            <span className="text-sm">{countLikePost }</span>
+                            <span className="text-sm">{countLikePost}</span>
+                        </div>
+
+                        {/* Section Notation */}
+                        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                            {hasRated ? (
+                                <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">
+                                    <i className="pi pi-star-fill"></i>
+                                    <span>{averageRating !== null ? averageRating.toFixed(1) : "-"}</span>
+                                    <span className="text-gray-400 text-xs font-normal">/5</span>
+                                </div>
+                            ) : showRateInput ? (
+                                <Rating
+                                    value={0}
+                                    onChange={handleRate}
+                                    cancel={false}
+                                    stars={5}
+                                    className="scale-75 origin-left custom-yellow-rating"
+                                />
+                            ) : (
+                                <div
+                                    onClick={() => setShowRateInput(true)}
+                                    className="flex items-center gap-2 transition group cursor-pointer hover:text-[#eab308]"
+                                >
+                                    <div className="p-2 rounded-full group-hover:bg-[#eab308]/10 transition">
+                                        <i className="pi pi-star"></i>
+                                    </div>
+                                    <span className="text-sm font-medium">Noter</span>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
