@@ -5,8 +5,9 @@ import { Avatar } from 'primereact/avatar';
 import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
-import { getPage, joinPage, searchUsers, isUserMemberOfPage, getMe } from '../services/api'; // Ajoutez getMe ici
+import {getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers} from '../services/api'; // Ajoutez getMe ici
 import type { PageData, UserData } from '../types/api';
+import {ProgressSpinner} from "primereact/progressspinner";
 
 export default function PageDetail() {
     const { id } = useParams<{ id: string }>();
@@ -22,6 +23,10 @@ export default function PageDetail() {
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<UserData[]>([]);
     const [invitingUser, setInvitingUser] = useState<string | null>(null);
+
+    const [showMembersDialog, setShowMembersDialog] = useState(false);
+    const [members, setMembers] = useState<UserData[]>([]);
+    const [loadingMembers, setLoadingMembers] = useState(false);
 
     useEffect(() => {
         const loadAllData = async () => {
@@ -95,6 +100,26 @@ export default function PageDetail() {
         } finally {
             setInvitingUser(null);
         }
+    }
+
+    const handleViewMembers = async () => {
+        if (!page) return;
+        setShowMembersDialog(true);
+        setLoadingMembers(true);
+        try {
+            const memberIds = await getPageMembers(page.pageId);
+
+            const memberPromises = memberIds.map(userId => getUser(userId).catch(() => null));
+            const membersData = await Promise.all(memberPromises);
+
+            setMembers(membersData.filter((u): u is UserData => u !== null));
+
+        } catch (e) {
+            console.error(e);
+            toast.current?.show({severity:'error', summary:'Erreur', detail:'Impossible de charger les membres'});
+        } finally {
+            setLoadingMembers(false);
+        }
     };
 
     if (loading) return <div className="p-8 text-center">Chargement...</div>;
@@ -145,7 +170,17 @@ export default function PageDetail() {
             <div className="mt-14 px-4">
                 <div className="flex justify-between items-center mb-2">
                     <h2 className="text-2xl font-bold capitalize">{page.theme}</h2>
-
+                    <div>
+                        <Button
+                            label="Membres"
+                            icon="pi pi-users"
+                            size="small"
+                            outlined
+                            severity="secondary"
+                            className="bg-white text-gray-700 shadow-sm"
+                            onClick={handleViewMembers}
+                        />
+                    </div>
                     {isMember ? (
                         <div className="flex gap-2">
                             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 text-green-600 text-sm font-medium border border-green-100">
@@ -221,6 +256,42 @@ export default function PageDetail() {
                         )}
                     </div>
                 </div>
+            </Dialog>
+            <Dialog
+                header={`Membres (${members.length})`}
+                visible={showMembersDialog}
+                style={{ width: '90%', maxWidth: '500px' }}
+                onHide={() => setShowMembersDialog(false)}
+            >
+                {loadingMembers ? (
+                    <div className="flex justify-center p-8">
+                        <ProgressSpinner style={{width: '50px', height: '50px'}} />
+                    </div>
+                ) : (
+                    <div className="flex flex-col gap-2 max-h-80 overflow-y-auto pt-2">
+                        {members.length > 0 ? members.map(user => (
+                            <div key={user.userId} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded cursor-pointer transition-colors hover:shadow-sm"
+                                onClick={() => {
+                                    setShowMembersDialog(false);
+                                    navigate(`/${user.userId}`);
+                                }}
+                            >
+                                <Avatar
+                                    image={user.avatarUrl}
+                                    label={user.username?.charAt(0).toUpperCase()}
+                                    shape="circle"
+                                    size="large"
+                                />
+                                <div className="flex flex-col">
+                                    <span className="font-bold">{user.username}</span>
+                                    {user.bio && <span className="text-sm text-gray-500 truncate w-48">{user.bio}</span>}
+                                </div>
+                            </div>
+                        )) : (
+                            <div className="text-center text-gray-500">Aucun membre trouvé</div>
+                        )}
+                    </div>
+                )}
             </Dialog>
         </div>
     );
