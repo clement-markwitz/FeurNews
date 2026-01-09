@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { Toast } from 'primereact/toast';
-import { getPage, joinPage, getCurrentUserId } from '../services/api';
+import { getPage, getCurrentUserId } from '../services/api';
 import type { PageData } from '../types/api';
 
 export default function PageDetail() {
@@ -38,7 +38,6 @@ export default function PageDetail() {
         if (!page) return;
         try {
             setJoining(true);
-            await joinPage(page.pageId);
             toast.current?.show({
                 severity: 'success',
                 summary: 'Succès',
