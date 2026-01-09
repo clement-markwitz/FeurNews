@@ -16,7 +16,7 @@ import {
 } from '../services/api.ts';
 
 // PrimeReact
-import {Link, useNavigate, useParams} from "react-router";
+import {Link, useNavigate, useParams} from "react-router"; // Assurez-vous que c'est bien 'react-router-dom' si 'react-router' ne marche pas
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -33,14 +33,17 @@ import { Tag } from 'primereact/tag';
 import {Menu} from "primereact/menu";
 import type {MenuItem} from "primereact/menuitem";
 import Post from "../components/Post.tsx";
+import Page404 from "./Page404.tsx";
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
     const [user, setUser] = useState<UserData | null>(null);
     const [post, setPost] = useState<PostData[] | null>(null);
     const [followers, setFollowers] = useState<UserData[] | null>(null);
-    const [loading, setLoading] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(true);
     const [loadingPost, setLoadingPost] = useState<boolean>(false);
+    const [notFound, setNotFound] = useState<boolean>(false);
+
     const navigate = useNavigate();
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const toast = useRef<Toast>(null);
@@ -81,6 +84,7 @@ const UserProfil: React.FC = () => {
 
         const fetchProfileData = async () => {
             setLoading(true);
+            setNotFound(false);
             try {
                 let userData: UserData;
 
@@ -89,20 +93,24 @@ const UserProfil: React.FC = () => {
                 } else {
                     userData = await getUser(id);
                 }
+
+                if (!userData) throw new Error("User not found");
+
                 setUser(userData);
+
                 if (userData.userId) {
-                    const followersData = await getAbonnement(userData.userId);
-                    setFollowers(followersData);
-                }
-                if (userData.userId) {
+                    getAbonnement(userData.userId).then(setFollowers).catch(console.error);
+
                     setLoadingPost(true);
-                    const postData = await getPostByUser(userData.userId);
-                    setPost(postData);
-                    setLoadingPost(false);
+                    getPostByUser(userData.userId).then((postData) => {
+                        setPost(postData);
+                        setLoadingPost(false);
+                    }).catch(() => setLoadingPost(false));
                 }
 
             } catch (e) {
                 console.error("Erreur chargement profil:", e);
+                setNotFound(true);
             } finally {
                 setLoading(false);
             }
@@ -290,11 +298,6 @@ const UserProfil: React.FC = () => {
         setShowBanDialog(true);
     };
 
-    if (loading || !user) {
-        return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
-    }
-
-
     const handleUnblock = async (userId: string) => {
         try {
             await unblockUser(userId);
@@ -331,7 +334,8 @@ const UserProfil: React.FC = () => {
                         toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur supprimé.' });
                         setTimeout(() => navigate('/'), 1500);
                     }
-                } catch (error: any) {
+                } catch (e) {
+                    const error = e as Error;
                     console.error(error);
                     toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de supprimer le compte." });
                 }
@@ -373,6 +377,14 @@ const UserProfil: React.FC = () => {
             ]
         }
     ];
+
+    if (loading) {
+        return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
+    }
+
+    if (notFound || !user) {
+        return <Page404 />;
+    }
 
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">

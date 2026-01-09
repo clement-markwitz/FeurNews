@@ -19,6 +19,7 @@ import Feed from "./pages/Feed.tsx";
 import Following from "./pages/Following.tsx";
 import Conversations from "./pages/Conversations.tsx";
 import Suggestions from "./components/Suggestions.tsx";
+import Page404 from "./pages/Page404.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -38,6 +39,7 @@ function App() {
 
             <Route path="/register" element={<Register setToken={saveToken} />} />
             <Route path="/login" element={<Login token={token} setToken={saveToken} />} />
+
 
             <Route path="/*" element={
                 !token ? <Navigate to="/" /> : (
@@ -92,6 +94,7 @@ function App() {
                         </div>
                     </div>
                 )} />
+            <Route path="*" element={<Page404 />} />
         </Routes>
     );
 }
