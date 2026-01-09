@@ -405,6 +405,20 @@ export const joinPage = async (pageId: string , userId : string): Promise<PageDa
     return data;
 }
 
+export const getPageMembers = async (pageId : string) : Promise<string[]> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}/users`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data;
+}
+
 export const getPostWithNotes = async (postId: string): Promise<PostWithNotes> => {
     const token = localStorage.getItem('authToken');
 
