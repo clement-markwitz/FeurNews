@@ -62,6 +62,7 @@ export interface PageData {
     pageId: string;
     theme: string;
     images?: string[];
+    userId?: string;
 }
 
 export interface CreatePageData {

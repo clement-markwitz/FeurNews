@@ -1,6 +1,7 @@
 import type {
     AuthResponse,
     CreatePageData,
+    LoginData,
     PageData,
     PostData,
     PostsData,
@@ -11,8 +12,7 @@ import type {
     NoteDTO,
     ConversationData
 } from "../types/api.ts";
-import type { LoginData } from "../types/api.ts";
-import { API_URL } from "../utils/constant.ts";
+import {API_URL} from "../utils/constant.ts";
 
 export const getPosts = async (): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
@@ -32,8 +32,7 @@ export const getPosts = async (): Promise<PostsData> => {
 }
 
 export const getPostByUser = async (id: string): Promise<PostData[]> => {
-    let postData: PostData[];
-    postData = await getPosts();
+    const postData: PostData[] = await getPosts();
     return postData.filter(post => post.userId === id);
 }
 
@@ -139,6 +138,21 @@ export const searchPosts = async (query: string): Promise<PostData[]> => {
     return res.json();
 }
 
+export const searchPages  = async (theme: string): Promise<PageData[]> => {
+    const token = localStorage.getItem('authToken');
+    const encodedQuery = encodeURIComponent(theme);
+    const res = await fetch(`${API_URL}/pages/search?query=${encodedQuery}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
 export const getAbonnement = async (id: string): Promise<UserData[] | null> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/users/${id}/followers`, {
@@ -178,7 +192,44 @@ export const getUserAgeStats = async (token: string) => {
 
     return { plus18, plus25, plus40 };
 };
+export const getCountPost= async (postId: string) => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/likes/count`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+    });
+    if (!res.ok) {
+        throw new Error(`Erreur`);
+    }
+    return await res.json();
+}
 
+
+export const checkUserLiked = async (postId: string): Promise<boolean> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/likes/me`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) return false; // En cas d'erreur, on considère non liké
+    return res.json();
+}
+
+export const unlikePost = async (postId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/likes`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error("Erreur lors du unlike");
+}
 export const getTotalUsers = async (token: string | null): Promise<number> => {
     if (!token) return 0;
 
@@ -223,7 +274,7 @@ export const getTotalPosts = async (token: string | null): Promise<number> => {
             return 0;
         }
     } catch (error) {
-        console.error("Erreur API stats user");
+        console.error(error);
         return 0;
     }
 }
@@ -327,6 +378,33 @@ export const getPages = async (): Promise<PageData[]> => {
     return data;
 }
 
+export const isUserMemberOfPage = async (pageId: string, userId: string): Promise<boolean> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}/is-member/${userId}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const joinPage = async (pageId: string , userId : string): Promise<PageData> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}/users/${userId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data;
+}
+
 export const getPostWithNotes = async (postId: string): Promise<PostWithNotes> => {
     const token = localStorage.getItem('authToken');
 
@@ -359,7 +437,7 @@ export const createNote = async (postId: string, comment: string, score: number 
 
 export const likePost = async (postId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/posts/${postId}/like`, {
+    const res = await fetch(`${API_URL}/posts/${postId}/likes`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`
@@ -370,6 +448,7 @@ export const likePost = async (postId: string): Promise<void> => {
 
 export const getCurrentUserId = (): string | null => {
     const token = localStorage.getItem('authToken');
+
     if (!token) return null;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
@@ -378,6 +457,7 @@ export const getCurrentUserId = (): string | null => {
         return null;
     }
 }
+
 export const banUser = async (userId: string, reason: string, durationHours: number): Promise<void> => {
     const token = localStorage.getItem('authToken');
     if (!token) throw new Error("Non authentifié");
@@ -486,6 +566,26 @@ export const unfollowUser = async (userId: string): Promise<void> => {
     if (!res.ok) {
         throw new Error("Impossible de se désabonner");
     }
+}
+
+export const getUserRecommendations = async (userId: string): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/users/recommendations/users/${userId}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (res.status === 404) {
+        return [];
+    }
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    return res.json();
 }
 
 

@@ -18,6 +18,7 @@ import Search from "./pages/Search.tsx";
 import Feed from "./pages/Feed.tsx";
 import Following from "./pages/Following.tsx";
 import Conversations from "./pages/Conversations.tsx";
+import Suggestions from "./components/Suggestions.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -68,9 +69,17 @@ function App() {
                                 </Routes>
                             </main>
 
-                            <aside className="hidden lg:block w-[350px] pl-8 py-4 sticky top-0 h-screen flex-grow-0">
-                                {/* Placeholder */}
-                                <SearchBar />
+                            <aside className="hidden lg:block w-[350px] pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar">
+                                <div className="flex flex-col gap-6 pb-10">
+                                    <div className="sticky top-0 bg-white/95 backdrop-blur-sm z-10 py-1">
+                                        <SearchBar/>
+                                    </div>
+
+                                    <div className="w-full">
+                                        <Suggestions />
+                                    </div>
+
+                                </div>
                             </aside>
 
                         </div>
