@@ -1,8 +1,19 @@
 import 'primeicons/primeicons.css';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { blockUser, unbanUser, updateUser, getBlockedUsers } from '../services/api.ts';
-import { banUser, followUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
+import {
+    blockUser,
+    unbanUser,
+    updateUser,
+    banUser,
+    followUser,
+    getAbonnement,
+    getMe,
+    getPostByUser,
+    getUser,
+    getBlockedUsers,
+    unfollowUser
+} from '../services/api.ts';
 
 // PrimeReact
 import {Link, useNavigate, useParams} from "react-router";
@@ -11,11 +22,6 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
-import {blockUser, unbanUser, unfollowUser, updateUser} from '../services/api.ts';
-import type { PostData, UserData } from "../types/api.ts";
-import { banUser, followUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
-import {confirmDialog, ConfirmDialog} from "primereact/confirmdialog";
-import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
@@ -24,7 +30,8 @@ import { Dialog } from "primereact/dialog";
 import { Menu } from "primereact/menu";
 
 import type { MenuItem } from "primereact/menuitem";
-import type { PostData, UserData } from "../types/api.ts";
+import type {PostData, UserData} from "../types/api.ts";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
