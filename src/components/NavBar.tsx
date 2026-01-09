@@ -1,6 +1,6 @@
 import { Avatar } from 'primereact/avatar';
 import logo from '../assets/Logo.png';
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { useRef, useState, useEffect } from "react";
 import { Toast } from 'primereact/toast';
 import { Menu } from "primereact/menu";
@@ -26,6 +26,7 @@ interface UserProfile {
 
 export default function Navbar({ token, setToken }: NavbarProps) {
     const navigate = useNavigate();
+    const location = useLocation();
     const toast = useRef<Toast>(null);
     const menu = useRef<Menu>(null);
 
@@ -89,7 +90,11 @@ export default function Navbar({ token, setToken }: NavbarProps) {
             setSelectedImages([]);
             setVisible(false);
 
-            window.location.reload();
+            if (location.pathname === '/home') {
+                window.dispatchEvent(new Event('refreshFeed'));
+            } else {
+                navigate('/home');
+            }
 
         } catch (error) {
             console.error(error);
@@ -139,6 +144,20 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         { label: 'Messages', icon: 'pi pi-envelope', path: '/' },
         ...(isAdmin ? [{ label: "Dashboard", icon: 'pi pi-chart-bar', path: '/dashboard' }] : []),
     ];
+
+    const handleNavigation = (path: string) => {
+        if (path === '/home') {
+            if (location.pathname === '/home') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.dispatchEvent(new Event('refreshFeed'));
+            } else {
+                navigate('/home');
+                window.scrollTo(0, 0);
+            }
+        } else {
+            navigate(path);
+        }
+    };
 
     const handleLogout = () => {
         toast.current?.show({ severity: 'info', summary: 'Déconnexion', detail: 'À bientôt !', life: 1000 });
@@ -192,8 +211,8 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                 {navItems.map((item) => (
                     <button
                         key={item.label}
-                        onClick={() => navigate(item.path)}
-                        className={`flex items-center gap-4 p-3 rounded-full hover:bg-gray-50 transition-all group 
+                        onClick={() => handleNavigation(item.path)}
+                        className={`flex items-center gap-4 p-3 rounded-full hover:bg-gray-50 transition-all group cursor-pointer 
                             ${item.label === 'Dashboard' ? 'text-[#e63946] font-bold' : 'text-[#1d3557] hover:text-[#e63946]'}`}
                     >
                         <i className={`${item.icon} text-2xl group-hover:scale-110 transition-transform`}></i>

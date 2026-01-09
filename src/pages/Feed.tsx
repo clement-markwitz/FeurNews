@@ -32,16 +32,24 @@ const Feed: React.FC = () => {
     const fileUploadRef = useRef<FileUpload>(null);
     const token = localStorage.getItem('authToken');
 
+    const loadPosts = async () => {
+        try {
+            const data = await getPosts();
+            setPosts(Array.isArray(data) ? [...data].reverse() : data);
+        } catch (error) {
+            console.error("Erreur feed :", error);
+        }
+    };
 
     useEffect(() => {
-        (async () => {
-            try {
-                const data = await getPosts();
-                setPosts(Array.isArray(data) ? [...data].reverse() : data);
-            } catch (error) {
-                console.error("Erreur feed :", error);
-            }
-        })();
+        loadPosts();
+        const handleRefresh = () => {
+            loadPosts();
+        };
+        window.addEventListener('refreshFeed', handleRefresh);
+        return () => {
+            window.removeEventListener('refreshFeed', handleRefresh);
+        };
     }, []);
 
     // Add images
