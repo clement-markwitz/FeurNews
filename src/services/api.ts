@@ -7,10 +7,13 @@ import type {
     RegisterData,
     StatsData,
     UserData,
-    PostWithNotes, NoteDTO
+    PostWithNotes,
+    NoteDTO
 } from "../types/api.ts";
 import type { LoginData } from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
+
+const DEBUG_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0MSIsImlhdCI6MTc2Nzk0NTk3MywiZXhwIjoxNzY3OTQ5NTczfQ.-2hxRM7nwBRJrz0ysZ5bYoH3AkruC4GZ_BcQEj73t8xva9MaqPVCMOR5_sQ2dPnN";
 
 export const getPosts = async (): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
@@ -126,6 +129,21 @@ export const searchPosts = async (query: string): Promise<PostData[]> => {
     const token = localStorage.getItem('authToken');
     const encodedQuery = encodeURIComponent(query);
     const res = await fetch(`${API_URL}/posts/search?query=${encodedQuery}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const searchPages  = async (theme: string): Promise<PageData[]> => {
+    const token = localStorage.getItem('authToken');
+    const encodedQuery = encodeURIComponent(theme);
+    const res = await fetch(`${API_URL}/pages/search?query=${encodedQuery}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -357,7 +375,7 @@ export const createNote = async (postId: string, comment: string, score: number 
 
 export const likePost = async (postId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/posts/${postId}/like`, {
+    const res = await fetch(`${API_URL}/posts/${postId}/likes`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`
@@ -367,7 +385,7 @@ export const likePost = async (postId: string): Promise<void> => {
 }
 
 export const getCurrentUserId = (): string | null => {
-    const token = localStorage.getItem('authToken');
+    const token = DEBUG_TOKEN;
     if (!token) return null;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
@@ -473,7 +491,7 @@ export const blockUser = async (userId: string): Promise<void> => {
 
 export const unfollowUser = async (userId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
-    if(!token) throw new Error("Non connecté")
+    if (!token) throw new Error("Non connecté")
     const res = await fetch(`${API_URL}/users/${userId}/unfollowers`, {
         method: 'POST',
         headers: {
@@ -486,3 +504,58 @@ export const unfollowUser = async (userId: string): Promise<void> => {
     }
 }
 
+export const getUserRecommendations = async (userId: string): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/users/recommendations/users/${userId}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (res.status === 404) {
+        return [];
+    }
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    return res.json();
+}
+
+
+export const getBlockedUsers = async (): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/users/me/blocked`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de récupérer les utilisateurs bloqués");
+    }
+    return res.json();
+}
+
+export const unblockUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/users/${userId}/unblock`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de débloquer l'utilisateur");
+    }
+}

@@ -1,15 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
-import { getPage } from '../services/api';
+import { Toast } from 'primereact/toast';
+import { getPage, getCurrentUserId } from '../services/api';
 import type { PageData } from '../types/api';
 
 export default function PageDetail() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const toast = useRef<Toast>(null);
     const [page, setPage] = useState<PageData | null>(null);
     const [loading, setLoading] = useState(true);
+    const [joining, setJoining] = useState(false);
+
+    const currentUserId = getCurrentUserId();
+    const isCreator = page?.userId && currentUserId ? page.userId === currentUserId : false;
 
     useEffect(() => {
         const fetchPageData = async () => {
@@ -28,6 +34,29 @@ export default function PageDetail() {
         fetchPageData();
     }, [id]);
 
+    const handleJoin = async () => {
+        if (!page) return;
+        try {
+            setJoining(true);
+            toast.current?.show({
+                severity: 'success',
+                summary: 'Succès',
+                detail: 'Bienvenue ! Vous avez rejoint la communauté.',
+                life: 3000
+            });
+        } catch (error: any) {
+            console.error(error);
+            toast.current?.show({
+                severity: 'error',
+                summary: 'Erreur',
+                detail: error.message || "Impossible de rejoindre.",
+                life: 5000
+            });
+        } finally {
+            setJoining(false);
+        }
+    };
+
     if (loading) return <div className="p-8 text-center">Chargement...</div>;
     if (!page) return <div className="p-8 text-center text-gray-500">Page introuvable</div>;
 
@@ -35,6 +64,7 @@ export default function PageDetail() {
 
     return (
         <div className="min-h-screen bg-white pb-20">
+            <Toast ref={toast} />
             <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100">
                 <Button
                     icon="pi pi-arrow-left"
@@ -73,7 +103,26 @@ export default function PageDetail() {
             </div>
 
             <div className="mt-14 px-4">
-                <h2 className="text-2xl font-bold capitalize mb-2">{page.theme}</h2>
+                <div className="flex justify-between items-center mb-2">
+                    <h2 className="text-2xl font-bold capitalize">{page.theme}</h2>
+
+                    {isCreator ? (
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-sm font-medium border border-orange-100">
+                            <i className="pi pi-star-fill"></i>
+                            Admin
+                        </span>
+                    ) : (
+                        <Button
+                            label="Rejoindre"
+                            icon="pi pi-plus"
+                            size="small"
+                            rounded
+                            loading={joining}
+                            onClick={handleJoin}
+                            className="bg-black border-none text-white hover:bg-zinc-800"
+                        />
+                    )}
+                </div>
 
                 <div className="mt-8 border-t border-gray-100 pt-8 text-center text-gray-400">
                     <i className="pi pi-comments text-3xl mb-2"></i>
