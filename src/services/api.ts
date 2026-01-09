@@ -429,3 +429,23 @@ export const blockUser = async (userId: string): Promise<void> => {
         throw new Error("Impossible de bloquer l'utilisateur");
     }
 }
+
+export const getBlockedUsers = async (): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/users/me/blocked`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de récupérer les utilisateurs bloqués");
+    }
+    return res.json();
+}
+
+
