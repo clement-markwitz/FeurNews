@@ -12,6 +12,8 @@ import type {
 import type { LoginData } from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
 
+const DEBUG_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0MSIsImlhdCI6MTc2Nzk0NTk3MywiZXhwIjoxNzY3OTQ5NTczfQ.-2hxRM7nwBRJrz0ysZ5bYoH3AkruC4GZ_BcQEj73t8xva9MaqPVCMOR5_sQ2dPnN";
+
 export const getPosts = async (): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
 
@@ -367,7 +369,7 @@ export const likePost = async (postId: string): Promise<void> => {
 }
 
 export const getCurrentUserId = (): string | null => {
-    const token = localStorage.getItem('authToken');
+    const token = DEBUG_TOKEN;
     if (!token) return null;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
@@ -473,7 +475,7 @@ export const blockUser = async (userId: string): Promise<void> => {
 
 export const unfollowUser = async (userId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
-    if(!token) throw new Error("Non connecté")
+    if (!token) throw new Error("Non connecté")
     const res = await fetch(`${API_URL}/users/${userId}/unfollowers`, {
         method: 'POST',
         headers: {
@@ -483,6 +485,44 @@ export const unfollowUser = async (userId: string): Promise<void> => {
     })
     if (!res.ok) {
         throw new Error("Impossible de se désabonner");
+    }
+}
+
+export const joinPage = async (pageId: string): Promise<void> => {
+    const token = DEBUG_TOKEN;
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/pages/${pageId}/join`, {
+        method: 'POST',
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) {
+        const errorText = await res.text();
+        if (res.status === 403) {
+            throw new Error("Vous êtes déjà membre ou vous ne pouvez pas rejoindre cette communauté.");
+        }
+        throw new Error(`Erreur ${res.status}: ${errorText || "Impossible de rejoindre la communauté"}`);
+    }
+}
+
+export const leavePage = async (pageId: string): Promise<void> => {
+    const token = DEBUG_TOKEN;
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/pages/${pageId}/unfollowers`, {
+        method: 'POST',
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de quitter la communauté");
     }
 }
 
