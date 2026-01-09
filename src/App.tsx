@@ -18,6 +18,7 @@ import Search from "./pages/Search.tsx";
 import Feed from "./pages/Feed.tsx";
 import Following from "./pages/Following.tsx";
 import Suggestions from "./components/Suggestions.tsx";
+import ConversationPage from "./pages/ConversationPage.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -64,6 +65,7 @@ function App() {
                                     }
                                 />
                                 <Route path="/:id" element={<UserProfil/>}/>
+                                <Route path="/conv/:id" element={<ConversationPage/>}/>
                             </Routes>
                         </main>
 
