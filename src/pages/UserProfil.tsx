@@ -16,6 +16,7 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { Dialog } from "primereact/dialog";
 import {Menu} from "primereact/menu";
 import type {MenuItem} from "primereact/menuitem";
+import Post from "../components/Post.tsx";
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
@@ -52,54 +53,6 @@ const UserProfil: React.FC = () => {
     // Menu - ban - block
     const menuRef = useRef<Menu>(null);
 
-
-    const PostImages = ({ images }: { images?: string[] }) => {
-        const count = images?.length || 0;
-        if (count === 0) return null;
-        const safeImages = images || [];
-
-        const imgClass = "absolute inset-0 w-full h-full object-cover hover:opacity-95 cursor-pointer transition-opacity";
-
-        if (count === 1) {
-            return (
-                <div className="mt-3 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
-                    <img src={safeImages[0]} alt="Post" className="w-full h-auto max-h-[400px] object-cover hover:opacity-95 cursor-pointer" />
-                </div>
-            );
-        }
-        if (count === 2) {
-            return (
-                <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100">
-                    {safeImages.map((src, i) => (
-                        <div key={i} className="w-1/2 relative h-full"><img src={src} className={imgClass} /></div>
-                    ))}
-                </div>
-            );
-        }
-        if (count === 3) {
-            return (
-                <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100">
-                    <div className="w-1/2 relative h-full"><img src={safeImages[0]} className={imgClass} /></div>
-                    <div className="w-1/2 flex flex-col gap-0.5 h-full">
-                        <div className="relative h-1/2 w-full"><img src={safeImages[1]} className={imgClass} /></div>
-                        <div className="relative h-1/2 w-full"><img src={safeImages[2]} className={imgClass} /></div>
-                    </div>
-                </div>
-            );
-        }
-        return (
-            <div className="mt-3 grid grid-cols-2 gap-0.5 rounded-xl overflow-hidden border border-gray-100">
-                {safeImages.slice(0, 4).map((src, i) => (
-                    <div key={i} className="relative w-full h-36">
-                        <img src={src} className={imgClass} />
-                        {i === 3 && count > 4 && (
-                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl pointer-events-none">+{count - 4}</div>
-                        )}
-                    </div>
-                ))}
-            </div>
-        );
-    };
 
     useEffect(() => {
         if (!id) return;
@@ -473,32 +426,10 @@ const UserProfil: React.FC = () => {
                         {loadingPost ? <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px', height: '40px' }} /></div> : post?.length === 0 ? <div className="p-8 text-center text-gray-500">Aucun post pour le moment.</div> : ""}
                         <div>
                             {post?.map((post, index) => (
-                                <div key={index} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
-                                    <div className="flex gap-4">
-                                        <Avatar
-                                            image={user.avatarUrl}
-                                            icon={!user.avatarUrl ? "pi pi-user" : undefined}
-                                            size="large"
-                                            shape="circle"
-                                            className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition object-cover"
-                                            style={{ backgroundColor: !user.avatarUrl ? '#fc5522' : undefined, color: '#ffffff' }}
-                                            label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined}
-                                        />
-
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <span className="font-bold text-black hover:underline">{user.name}</span>
-                                                <span className="text-gray-500 ml-auto py-0.5 px-2 bg-gray-100 rounded-full text-xs">
-                                                    {post.theme || "Général"}
-                                                </span>
-                                            </div>
-                                            <p className="text-gray-900 leading-normal mb-3 whitespace-pre-wrap break-words">
-                                                {post.text}
-                                            </p>
-                                            <PostImages images={post.images || []} />
-                                        </div>
-                                    </div>
-                                </div>
+                                <Post
+                                    key={post.postId || index}
+                                    post={post}
+                                />
                             ))}
                         </div>
                     </TabPanel>
