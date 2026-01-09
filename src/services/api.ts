@@ -12,7 +12,7 @@ import type {
     NoteDTO,
     ConversationData
 } from "../types/api.ts";
-import {API_URL} from "../utils/constant.ts";
+import { API_URL } from "../utils/constant.ts";
 
 export const getPosts = async (): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
@@ -138,7 +138,7 @@ export const searchPosts = async (query: string): Promise<PostData[]> => {
     return res.json();
 }
 
-export const searchPages  = async (theme: string): Promise<PageData[]> => {
+export const searchPages = async (theme: string): Promise<PageData[]> => {
     const token = localStorage.getItem('authToken');
     const encodedQuery = encodeURIComponent(theme);
     const res = await fetch(`${API_URL}/pages/search?query=${encodedQuery}`, {
@@ -192,7 +192,7 @@ export const getUserAgeStats = async (token: string) => {
 
     return { plus18, plus25, plus40 };
 };
-export const getCountPost= async (postId: string) => {
+export const getCountPost = async (postId: string) => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/posts/${postId}/likes/count`, {
         method: 'GET',
@@ -391,7 +391,7 @@ export const isUserMemberOfPage = async (pageId: string, userId: string): Promis
     return res.json();
 }
 
-export const joinPage = async (pageId: string , userId : string): Promise<PageData> => {
+export const joinPage = async (pageId: string, userId: string): Promise<PageData> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/pages/${pageId}/users/${userId}`, {
         method: 'POST',
@@ -644,3 +644,19 @@ export const getConversations = async (userId: string): Promise<ConversationData
 }
 
 
+export const deleteConversation = async (conversationId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/messages/conversations/${conversationId}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de supprimer la conversation");
+    }
+}
