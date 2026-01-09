@@ -463,7 +463,7 @@ const UserProfil: React.FC = () => {
                         {user.birthDate && (
                             <span className="flex items-center gap-1">
                                 <i className="pi pi-calendar text-gray-400"></i>
-                                Né le {new Date(user.birthDate).toLocaleDateString()}
+                                Né(e) le {new Date(user.birthDate).toLocaleDateString()}
                             </span>
                         )}
                     </div>
