@@ -378,6 +378,33 @@ export const getPages = async (): Promise<PageData[]> => {
     return data;
 }
 
+export const isUserMemberOfPage = async (pageId: string, userId: string): Promise<boolean> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}/is-member/${userId}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+export const joinPage = async (pageId: string , userId : string): Promise<PageData> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}/users/${userId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data;
+}
+
 export const getPostWithNotes = async (postId: string): Promise<PostWithNotes> => {
     const token = localStorage.getItem('authToken');
 
@@ -420,7 +447,8 @@ export const likePost = async (postId: string): Promise<void> => {
 }
 
 export const getCurrentUserId = (): string | null => {
-    const token = DEBUG_TOKEN;
+    const token = localStorage.getItem('authToken');
+
     if (!token) return null;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
@@ -429,6 +457,7 @@ export const getCurrentUserId = (): string | null => {
         return null;
     }
 }
+
 export const banUser = async (userId: string, reason: string, durationHours: number): Promise<void> => {
     const token = localStorage.getItem('authToken');
     if (!token) throw new Error("Non authentifié");
