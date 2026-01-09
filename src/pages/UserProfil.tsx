@@ -16,6 +16,7 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { Dialog } from "primereact/dialog";
 import {Menu} from "primereact/menu";
 import type {MenuItem} from "primereact/menuitem";
+import { Tag } from 'primereact/tag';
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
@@ -422,7 +423,14 @@ const UserProfil: React.FC = () => {
                 </div>
 
                 <div className="mt-3">
-                    <h1 className="text-xl font-extrabold m-0 leading-none text-black">{user.name}</h1>
+                    <div className="flex items-center gap-2">
+                        <h1 className="text-xl font-extrabold m-0 leading-none text-black">{user.name}</h1>
+                        {isAdmin ? (
+                            <Tag value="Admin" rounded />
+                        ) : (
+                            <Tag severity="secondary" value="Utilisateur" rounded></Tag>
+                        )}
+                    </div>
                     <p className="text-gray-500 m-0">@{user.username}</p>
 
                     <p className="mt-3 whitespace-pre-line text-[15px] text-gray-900 leading-snug">
