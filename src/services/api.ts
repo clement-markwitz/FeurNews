@@ -7,7 +7,8 @@ import type {
     RegisterData,
     StatsData,
     UserData,
-    PostWithNotes, NoteDTO
+    PostWithNotes,
+    NoteDTO
 } from "../types/api.ts";
 import type { LoginData } from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
@@ -486,3 +487,38 @@ export const unfollowUser = async (userId: string): Promise<void> => {
     }
 }
 
+
+export const getBlockedUsers = async (): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/users/me/blocked`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de récupérer les utilisateurs bloqués");
+    }
+    return res.json();
+}
+
+export const unblockUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/users/${userId}/unblock`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de débloquer l'utilisateur");
+    }
+}
