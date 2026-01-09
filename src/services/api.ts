@@ -1,7 +1,7 @@
 import type {
-    AuthResponse,
+    AuthResponse, ConversationData,
     CreatePageData,
-    LoginData,
+    LoginData, MessageData,
     NoteDTO,
     PageData,
     PostData,
@@ -13,7 +13,6 @@ import type {
 } from "../types/api.ts";
 import {API_URL} from "../utils/constant.ts";
 
-const DEBUG_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0MSIsImlhdCI6MTc2Nzk0NTk3MywiZXhwIjoxNzY3OTQ5NTczfQ.-2hxRM7nwBRJrz0ysZ5bYoH3AkruC4GZ_BcQEj73t8xva9MaqPVCMOR5_sQ2dPnN";
 
 export const getPosts = async (): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
@@ -420,7 +419,8 @@ export const likePost = async (postId: string): Promise<void> => {
 }
 
 export const getCurrentUserId = (): string | null => {
-    const token = DEBUG_TOKEN;
+    const token = localStorage.getItem('authToken');
+
     if (!token) return null;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
@@ -594,3 +594,23 @@ export const unblockUser = async (userId: string): Promise<void> => {
         throw new Error("Impossible de débloquer l'utilisateur");
     }
 }
+//conversation
+
+export const getConversation = async (conversationId: string): Promise<ConversationData> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/messages/conversations/${conversationId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error("Impossible de charger la conversation");
+    return res.json();
+};
+
+export const getMessages = async (conversationId: string): Promise<MessageData[]> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/messages/conversations/${conversationId}/messages`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error("Impossible de charger les messages");
+    return res.json();
+};
+
