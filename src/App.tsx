@@ -17,7 +17,9 @@ import PostDetail from "./components/PostDetail.tsx";
 import Search from "./pages/Search.tsx";
 import Feed from "./pages/Feed.tsx";
 import Following from "./pages/Following.tsx";
+import Conversations from "./pages/Conversations.tsx";
 import Suggestions from "./components/Suggestions.tsx";
+import Page404 from "./pages/Page404.tsx";
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
@@ -36,7 +38,8 @@ function App() {
             <Route path="/" element={token ? <Navigate to="/home" /> : <Landing />} />
 
             <Route path="/register" element={<Register setToken={saveToken} />} />
-            <Route path="/login" element={<Login token={token} setToken={saveToken}/> }/>
+            <Route path="/login" element={<Login token={token} setToken={saveToken} />} />
+
 
             <Route path="/*" element={
                 !token ? <Navigate to="/" /> : (
@@ -44,28 +47,29 @@ function App() {
                         <div className="flex justify-center max-w-[1265px] mx-auto">
                             <header className="hidden sm:flex flex-col items-end flex-grow-0 sm:w-20 xl:w-72 sticky top-0 h-screen overflow-y-auto z-20">
                                 <div className="w-full h-full flex flex-col xl:items-start items-center p-2 xl:pr-8">
-                                    <Navbar token={token} setToken={saveToken}/>
+                                    <Navbar token={token} setToken={saveToken} />
                                 </div>
                             </header>
 
-                        <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 sm:pb-0">
-                            <Routes>
-                                <Route path="/home" element={<Feed />} />
-                                <Route path="/search" element={<Search />} />
-                                <Route path="/posts/:id" element={<PostDetail />} />
-                                <Route path="/pages" element={<Pages />} />
-                                <Route path="/pages/create" element={<CreatePage />} />
-                                <Route path="/pages/:id" element={<PageDetail />} />
-                                <Route path="/following/:id" element={<Following/>} />
-                                <Route path="/dashboard" element={
+                            <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 sm:pb-0">
+                                <Routes>
+                                    <Route path="/home" element={<Feed />} />
+                                    <Route path="/search" element={<Search />} />
+                                    <Route path="/posts/:id" element={<PostDetail />} />
+                                    <Route path="/pages" element={<Pages />} />
+                                    <Route path="/pages/create" element={<CreatePage />} />
+                                    <Route path="/pages/:id" element={<PageDetail />} />
+                                    <Route path="/following/:id" element={<Following />} />
+                                    <Route path="/messages" element={<Conversations />} />
+                                    <Route path="/dashboard" element={
                                         <AdminRoute token={token}>
                                             <AdminDashboard token={token} />
                                         </AdminRoute>
                                     }
-                                />
-                                <Route path="/:id" element={<UserProfil/>}/>
-                            </Routes>
-                        </main>
+                                    />
+                                    <Route path="/:id" element={<UserProfil />} />
+                                </Routes>
+                            </main>
 
                             <aside className="hidden lg:block w-[350px] pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar">
                                 <div className="flex flex-col gap-6 pb-10">
@@ -80,16 +84,17 @@ function App() {
                                 </div>
                             </aside>
 
-                    </div>
+                        </div>
 
-                    {/* Navbar Mobile */}
-                    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 sm:hidden flex justify-around items-center p-3 z-50 pb-safe">
-                        <Button icon="pi pi-home" rounded text severity="secondary" aria-label="Home" />
-                        <Button icon="pi pi-search" rounded text severity="secondary" aria-label="Search" />
-                        <Button icon="pi pi-envelope" rounded text severity="secondary" aria-label="Messages" />
+                        {/* Navbar Mobile */}
+                        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 sm:hidden flex justify-around items-center p-3 z-50 pb-safe">
+                            <Button icon="pi pi-home" rounded text severity="secondary" aria-label="Home" />
+                            <Button icon="pi pi-search" rounded text severity="secondary" aria-label="Search" />
+                            <Button icon="pi pi-envelope" rounded text severity="secondary" aria-label="Messages" />
+                        </div>
                     </div>
-                </div>
                 )} />
+            <Route path="*" element={<Page404 />} />
         </Routes>
     );
 }

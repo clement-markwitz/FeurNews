@@ -2,7 +2,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
-import { Rating } from 'primereact/rating';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
 
@@ -60,6 +59,7 @@ const PostDetail: React.FC = () => {
 
     if (loading) return <div className="flex justify-center p-8"><i className="pi pi-spin pi-spinner text-2xl"></i></div>;
     if (!post) return <div className="text-center p-8">Post introuvable</div>;
+    const commentsToDisplay = (post.notes || []).filter(note => note.comment && note.comment.trim() !== "");
 
     return (
         <div className="bg-white min-h-screen pb-20">
@@ -95,7 +95,7 @@ const PostDetail: React.FC = () => {
                 )}
 
                 <div className="text-gray-500 text-sm py-3 border-t border-gray-100 mt-2">
-                    {post.notes?.length || 0} réponses
+                    {commentsToDisplay.length} commentaire{commentsToDisplay.length > 1 ? 's' : ''}
                 </div>
             </div>
 
@@ -125,21 +125,18 @@ const PostDetail: React.FC = () => {
             </div>
 
             <div>
-                {(!post.notes || post.notes.length === 0) ? (
+                {commentsToDisplay.length === 0 ? (
                     <div className="p-8 text-center text-gray-500">
-                        Aucune réponse pour le moment.
+                        Aucun commentaire pour le moment.
                     </div>
                 ) : (
-                    [...post.notes].reverse().map((note, idx) => (
+                    [...commentsToDisplay].reverse().map((note, idx) => (
                         <div key={idx} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
                             <div className="flex gap-3">
                                 <Avatar icon="pi pi-user" shape="circle" className="bg-gray-100 text-gray-400" />
                                 <div className="flex-1">
                                     <div className="flex justify-between items-start">
                                         <span className="font-bold text-sm">Anonyme</span>
-                                        {note.score !== null && note.score < 5 && (
-                                            <Rating value={note.score} readOnly stars={5} cancel={false} className="text-yellow-500 text-xs" />
-                                        )}
                                     </div>
                                     <div className="text-gray-800 mt-1 whitespace-pre-wrap">{note.comment}</div>
                                 </div>
