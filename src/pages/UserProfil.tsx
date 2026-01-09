@@ -12,7 +12,7 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser
+    unfollowUser, unblockUser
 } from '../services/api.ts';
 
 // PrimeReact
@@ -339,6 +339,19 @@ const UserProfil: React.FC = () => {
     if (loading || !user) {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
+
+
+    const handleUnblock = async (userId: string) => {
+        try {
+            await unblockUser(userId);
+            setBlockedUsers(prev => prev.filter(u => u.userId !== userId));
+            toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur débloqué.' });
+        } catch (e) {
+            const error= e as Error;
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de débloquer." });
+        }
+    }
+
 
 
     const menuItems: MenuItem[] = [
