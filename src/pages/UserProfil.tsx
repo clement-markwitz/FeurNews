@@ -1,21 +1,37 @@
+import 'primeicons/primeicons.css';
+
 import React, { useEffect, useRef, useState } from 'react';
+import {
+    blockUser,
+    unbanUser,
+    updateUser,
+    banUser,
+    followUser,
+    getAbonnement,
+    getMe,
+    getPostByUser,
+    getUser,
+    getBlockedUsers,
+    unfollowUser, unblockUser
+} from '../services/api.ts';
+
+// PrimeReact
 import {Link, useNavigate, useParams} from "react-router";
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import 'primeicons/primeicons.css';
-import {blockUser, unbanUser, unfollowUser, updateUser} from '../services/api.ts';
-import type { PostData, UserData } from "../types/api.ts";
-import { banUser, followUser, getAbonnement, getMe, getPostByUser, getUser } from "../services/api.ts";
-import {confirmDialog, ConfirmDialog} from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dialog } from "primereact/dialog";
-import {Menu} from "primereact/menu";
-import type {MenuItem} from "primereact/menuitem";
+import { Menu } from "primereact/menu";
+import type { MenuItem } from "primereact/menuitem";
+import type {PostData, UserData} from "../types/api.ts";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
+import { Tag } from 'primereact/tag';
 
 const UserProfil: React.FC = () => {
     const { id } = useParams();
@@ -30,7 +46,6 @@ const UserProfil: React.FC = () => {
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
 
-
     // Follow
     const [isFollowing, setFollowing] = useState<boolean>(false);
     const [followLoading, setFollowLoading] = useState<boolean>(false);
@@ -40,6 +55,7 @@ const UserProfil: React.FC = () => {
     const [banReason, setBanReason] = useState("");
     const [banDuration, setBanDuration] = useState<number>(24);
     const [banLoading, setBanLoading] = useState(false);
+
     //udpate
     const [showUpdateDialog, setShowUpdateDialog] = useState(false);
     const [editName, setEditName] = useState("");
@@ -51,6 +67,11 @@ const UserProfil: React.FC = () => {
 
     // Menu - ban - block
     const menuRef = useRef<Menu>(null);
+
+    // Blocked users
+    const [showBlockedDialog, setShowBlockedDialog] = useState(false);
+    const [blockedUsers, setBlockedUsers] = useState<UserData[]>([]);
+    const [loadingBlocked, setLoadingBlocked] = useState(false);
 
 
     const PostImages = ({ images }: { images?: string[] }) => {
@@ -215,7 +236,7 @@ const UserProfil: React.FC = () => {
 
                     toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur débanni.' });
 
-                    setUser({ ...user });
+                    setUser({ ...user, banned: false });
 
                 } catch (e) {
                     const error= e as Error;
@@ -227,16 +248,39 @@ const UserProfil: React.FC = () => {
     };
 
     const handleBlock = async () => {
-        if(!id) return;
+        if (!id) return;
 
         try {
             await blockUser(id);
+
             toast.current?.show({ severity: 'success', summary: 'Bloqué', detail: 'L\'utilisateur a été bloqué.' });
+
+            // redirect to the home page after 2 seconds
+            setTimeout(() => {
+                navigate('/');
+            }, 2000);
+
+
         } catch (e) {
             const error= e as Error;
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de bloquer." });
         }
     }
+
+    const openBlockedDialog = async () => {
+        setShowBlockedDialog(true);
+        setLoadingBlocked(true);
+        try {
+            const users = await getBlockedUsers();
+            setBlockedUsers(users);
+        } catch (error) {
+            console.error(error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de charger les utilisateurs bloqués." });
+        } finally {
+            setLoadingBlocked(false);
+        }
+    }
+
 
     const openEditDialog = () => {
         if (user) {
@@ -295,6 +339,19 @@ const UserProfil: React.FC = () => {
     if (loading || !user) {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
+
+
+    const handleUnblock = async (userId: string) => {
+        try {
+            await unblockUser(userId);
+            setBlockedUsers(prev => prev.filter(u => u.userId !== userId));
+            toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur débloqué.' });
+        } catch (e) {
+            const error= e as Error;
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de débloquer." });
+        }
+    }
+
 
 
     const menuItems: MenuItem[] = [
@@ -406,23 +463,36 @@ const UserProfil: React.FC = () => {
                     )}
 
                     {isSelf && (
-                        <div className="mt-3">
-                            {isSelf && (
-                                <Button
-                                    label="Modifier profil"
-                                    className="!rounded-full !border-gray-300 !text-black !font-bold hover:!bg-gray-100 !bg-white !px-4 !py-2"
-                                    outlined
-                                    onClick={() => {
-                                        openEditDialog();
-                                    }}
-                                />
-                            )}
+                        <div className="mt-3 flex gap-2">
+                            <Button
+                                label="Modifier profil"
+                                className="!rounded-full !border-gray-300 !text-black !font-bold hover:!bg-gray-100 !bg-white !px-4 !py-2"
+                                outlined
+                                onClick={() => {
+                                    openEditDialog();
+                                }}
+                            />
+                            <Button
+                                icon="pi pi-ban"
+                                className="!rounded-full !border-gray-300 !text-black hover:!bg-gray-100 !bg-white !w-10 !h-10"
+                                outlined
+                                tooltip="Utilisateurs bloqués"
+                                tooltipOptions={{ position: 'bottom' }}
+                                onClick={openBlockedDialog}
+                            />
                         </div>
                     )}
                 </div>
 
                 <div className="mt-3">
-                    <h1 className="text-xl font-extrabold m-0 leading-none text-black">{user.name}</h1>
+                    <div className="flex items-center gap-2">
+                        <h1 className="text-xl font-extrabold m-0 leading-none text-black">{user.name}</h1>
+                        {user.role === 'ROLE_ADMIN' ? (
+                            <Tag severity="secondary" value="Admin" rounded></Tag>
+                        ) : (
+                            <Tag value="Utilisateur" rounded severity="danger" />
+                        )}
+                    </div>
                     <p className="text-gray-500 m-0">@{user.username}</p>
 
                     <p className="mt-3 whitespace-pre-line text-[15px] text-gray-900 leading-snug">
@@ -598,6 +668,52 @@ const UserProfil: React.FC = () => {
                         </div>
                     </div>
                 </div>
+            </Dialog>
+
+            <Dialog
+                header="Utilisateurs bloqués"
+                visible={showBlockedDialog}
+                style={{ width: '90%', maxWidth: '500px' }}
+                onHide={() => setShowBlockedDialog(false)}
+            >
+                {loadingBlocked ? (
+                    <div className="flex justify-center p-4">
+                        <ProgressSpinner style={{ width: '40px', height: '40px' }} />
+                    </div>
+                ) : blockedUsers.length === 0 ? (
+                    <div className="p-4 text-center text-gray-500">
+                        <i className="pi pi-check-circle text-green-500 text-2xl mb-2"></i>
+                        <p>Vous n'avez bloqué aucun utilisateur.</p>
+                    </div>
+                ) : (
+                    <div className="flex flex-col gap-2">
+                        {blockedUsers.map((blockedUser) => (
+                            <div key={blockedUser.userId} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+                                <div className="flex items-center gap-3">
+                                    <Avatar
+                                        image={blockedUser.avatarUrl}
+                                        size="normal"
+                                        shape="circle"
+                                        className="flex-shrink-0"
+                                        style={{ backgroundColor: !blockedUser.avatarUrl ? '#fc5522' : undefined, color: '#ffffff' }}
+                                        label={!blockedUser.avatarUrl ? blockedUser.username?.charAt(0).toUpperCase() : undefined}
+                                    />
+                                    <div>
+                                        <p className="font-semibold text-black m-0">{blockedUser.name}</p>
+                                        <p className="text-gray-500 text-sm m-0">@{blockedUser.username}</p>
+                                    </div>
+                                </div>
+                                <Button
+                                    label="Débloquer"
+                                    icon="pi pi-unlock"
+                                    size="small"
+                                    className="!rounded-full !bg-red-500 !border-red-500 !text-white hover:!bg-red-600"
+                                    onClick={() => handleUnblock(blockedUser.userId!)}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                )}
             </Dialog>
         </div>
     );

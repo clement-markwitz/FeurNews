@@ -12,6 +12,7 @@ import { FileUpload } from 'primereact/fileupload';
 import { createPost } from "../services/api";
 import type { MenuItem } from "primereact/menuitem";
 import { API_URL } from "../utils/constant";
+import { Tag } from 'primereact/tag';
 
 interface NavbarProps {
     token: string | null;
@@ -218,7 +219,10 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                         <div onClick={(event) => menu.current?.toggle(event)} aria-controls="popup_menu" aria-haspopup className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 select-none">
                             <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
                             <div className="hidden xl:flex flex-col">
-                                <span className="font-bold text-[#1d3557]">{username}</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="font-bold text-[#1d3557]">{username}</span>
+                                    {isAdmin && <Tag value="Admin" rounded />}
+                                </div>
                                 <span className="text-gray-500 text-sm">@{username}</span>
                             </div>
                             <i className="pi pi-ellipsis-h ml-auto hidden xl:block text-gray-400"></i>

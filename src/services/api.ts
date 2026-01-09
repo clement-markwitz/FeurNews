@@ -7,7 +7,8 @@ import type {
     RegisterData,
     StatsData,
     UserData,
-    PostWithNotes, NoteDTO
+    PostWithNotes,
+    NoteDTO
 } from "../types/api.ts";
 import type { LoginData } from "../types/api.ts";
 import { API_URL } from "../utils/constant.ts";
@@ -488,41 +489,38 @@ export const unfollowUser = async (userId: string): Promise<void> => {
     }
 }
 
-export const joinPage = async (pageId: string): Promise<void> => {
-    const token = DEBUG_TOKEN;
+
+export const getBlockedUsers = async (): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
     if (!token) throw new Error("Non connecté");
 
-    const res = await fetch(`${API_URL}/pages/${pageId}/join`, {
-        method: 'POST',
+    const res = await fetch(`${API_URL}/users/me/blocked`, {
+        method: 'GET',
         headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
         }
     });
 
     if (!res.ok) {
-        const errorText = await res.text();
-        if (res.status === 403) {
-            throw new Error("Vous êtes déjà membre ou vous ne pouvez pas rejoindre cette communauté.");
-        }
-        throw new Error(`Erreur ${res.status}: ${errorText || "Impossible de rejoindre la communauté"}`);
+        throw new Error("Impossible de récupérer les utilisateurs bloqués");
     }
+    return res.json();
 }
 
-export const leavePage = async (pageId: string): Promise<void> => {
-    const token = DEBUG_TOKEN;
+export const unblockUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
     if (!token) throw new Error("Non connecté");
 
-    const res = await fetch(`${API_URL}/pages/${pageId}/unfollowers`, {
+    const res = await fetch(`${API_URL}/users/${userId}/unblock`, {
         method: 'POST',
         headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
         }
     });
 
     if (!res.ok) {
-        throw new Error("Impossible de quitter la communauté");
+        throw new Error("Impossible de débloquer l'utilisateur");
     }
 }
-
