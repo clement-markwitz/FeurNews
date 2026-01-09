@@ -489,6 +489,26 @@ export const unfollowUser = async (userId: string): Promise<void> => {
     }
 }
 
+export const getUserRecommendations = async (userId: string): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/users/recommendations/users/${userId}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (res.status === 404) {
+        return [];
+    }
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    return res.json();
+}
+
 
 export const getBlockedUsers = async (): Promise<UserData[]> => {
     const token = localStorage.getItem('authToken');
