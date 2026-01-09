@@ -657,4 +657,21 @@ export const getConversations = async (userId: string): Promise<ConversationData
     return res.json();
 }
 
+export const deleteUser = async (userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de supprimer l'utilisateur");
+    }
+}
+
 

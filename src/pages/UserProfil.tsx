@@ -12,7 +12,7 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser
+    unfollowUser, unblockUser, deleteUser
 } from '../services/api.ts';
 
 // PrimeReact
@@ -306,7 +306,38 @@ const UserProfil: React.FC = () => {
         }
     }
 
+    const handleDeleteUser = () => {
+        if (!user || !user.userId) return;
 
+        confirmDialog({
+            message: isSelf
+                ? 'Êtes-vous sûr de vouloir supprimer VOTRE compte ? Cette action est irréversible.'
+                : `Êtes-vous sûr de vouloir supprimer le compte de ${user.name} ?`,
+            header: 'Confirmation de suppression',
+            icon: 'pi pi-exclamation-triangle',
+            defaultFocus: 'reject',
+            acceptClassName: 'p-button-danger',
+            acceptLabel: 'Oui, supprimer',
+            rejectLabel: 'Annuler',
+            accept: async () => {
+                try {
+                    await deleteUser(user.userId);
+
+                    if (isSelf) {
+                        localStorage.removeItem('authToken');
+                        toast.current?.show({ severity: 'success', summary: 'Compte supprimé', detail: 'Votre compte a été supprimé avec succès.' });
+                        setTimeout(() => navigate('/login'), 1500);
+                    } else {
+                        toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur supprimé.' });
+                        setTimeout(() => navigate('/'), 1500);
+                    }
+                } catch (error: any) {
+                    console.error(error);
+                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de supprimer le compte." });
+                }
+            }
+        });
+    };
 
     const menuItems: MenuItem[] = [
         {
@@ -331,6 +362,13 @@ const UserProfil: React.FC = () => {
                     className: 'text-green-600 font-bold',
                     visible: isAdmin && !isSelf && user?.banned === true,
                     command: handleUnban
+                },
+                {
+                    label: 'Supprimer',
+                    icon: 'pi pi-trash',
+                    className: 'text-red-600 font-bold',
+                    visible: isAdmin && !isSelf,
+                    command: handleDeleteUser
                 }
             ]
         }
@@ -413,6 +451,16 @@ const UserProfil: React.FC = () => {
                                     size="small"
                                 />
                             )}
+                            {isAdmin && (
+                                <Button
+                                    icon="pi pi-trash"
+                                    className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
+                                    outlined
+                                    tooltip="Supprimer ce compte (Admin)"
+                                    tooltipOptions={{ position: 'bottom' }}
+                                    onClick={handleDeleteUser}
+                                />
+                            )}
                         </div>
                     )}
 
@@ -433,6 +481,14 @@ const UserProfil: React.FC = () => {
                                 tooltip="Utilisateurs bloqués"
                                 tooltipOptions={{ position: 'bottom' }}
                                 onClick={openBlockedDialog}
+                            />
+                            <Button
+                                icon="pi pi-trash"
+                                className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
+                                outlined
+                                tooltip="Supprimer mon compte"
+                                tooltipOptions={{ position: 'bottom' }}
+                                onClick={handleDeleteUser}
                             />
                         </div>
                     )}
