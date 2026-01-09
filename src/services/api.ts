@@ -2,18 +2,17 @@ import type {
     AuthResponse,
     CreatePageData,
     LoginData,
-    NoteDTO,
     PageData,
     PostData,
     PostsData,
-    PostWithNotes,
     RegisterData,
     StatsData,
-    UserData
+    UserData,
+    PostWithNotes,
+    NoteDTO,
+    ConversationData
 } from "../types/api.ts";
 import {API_URL} from "../utils/constant.ts";
-
-const DEBUG_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0MSIsImlhdCI6MTc2Nzk0NTk3MywiZXhwIjoxNzY3OTQ5NTczfQ.-2hxRM7nwBRJrz0ysZ5bYoH3AkruC4GZ_BcQEj73t8xva9MaqPVCMOR5_sQ2dPnN";
 
 export const getPosts = async (): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
@@ -33,8 +32,7 @@ export const getPosts = async (): Promise<PostsData> => {
 }
 
 export const getPostByUser = async (id: string): Promise<PostData[]> => {
-    let postData: PostData[];
-    postData = await getPosts();
+    const postData: PostData[] = await getPosts();
     return postData.filter(post => post.userId === id);
 }
 
@@ -207,8 +205,9 @@ export const getCountPost= async (postId: string) => {
         throw new Error(`Erreur`);
     }
     return await res.json();
-
 }
+
+
 export const checkUserLiked = async (postId: string): Promise<boolean> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/posts/${postId}/likes/me`, {
@@ -220,6 +219,7 @@ export const checkUserLiked = async (postId: string): Promise<boolean> => {
     if (!res.ok) return false; // En cas d'erreur, on considère non liké
     return res.json();
 }
+
 export const unlikePost = async (postId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/posts/${postId}/likes`, {
@@ -623,3 +623,24 @@ export const unblockUser = async (userId: string): Promise<void> => {
         throw new Error("Impossible de débloquer l'utilisateur");
     }
 }
+
+// Conversations / Messages
+export const getConversations = async (userId: string): Promise<ConversationData[]> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non connecté");
+
+    const res = await fetch(`${API_URL}/messages/conversations/user/${userId}`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de récupérer les conversations");
+    }
+    return res.json();
+}
+
+
