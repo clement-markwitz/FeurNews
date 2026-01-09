@@ -487,10 +487,10 @@ const UserProfil: React.FC = () => {
                 <div className="mt-3">
                     <div className="flex items-center gap-2">
                         <h1 className="text-xl font-extrabold m-0 leading-none text-black">{user.name}</h1>
-                        {isAdmin ? (
-                            <Tag value="Admin" rounded />
+                        {user.role === 'ROLE_ADMIN' ? (
+                            <Tag severity="secondary" value="Admin" rounded></Tag>
                         ) : (
-                            <Tag severity="secondary" value="Utilisateur" rounded></Tag>
+                            <Tag value="Utilisateur" rounded severity="danger" />
                         )}
                     </div>
                     <p className="text-gray-500 m-0">@{user.username}</p>
