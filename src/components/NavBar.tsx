@@ -125,6 +125,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                     }
                 }
             } catch (e) {
+                console.error(e);
                 setIsAdmin(false);
             }
         };

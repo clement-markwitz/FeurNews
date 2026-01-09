@@ -1,17 +1,17 @@
 import type {
     AuthResponse,
     CreatePageData,
+    LoginData,
+    NoteDTO,
     PageData,
     PostData,
     PostsData,
+    PostWithNotes,
     RegisterData,
     StatsData,
-    UserData,
-    PostWithNotes,
-    NoteDTO
+    UserData
 } from "../types/api.ts";
-import type { LoginData } from "../types/api.ts";
-import { API_URL } from "../utils/constant.ts";
+import {API_URL} from "../utils/constant.ts";
 
 const DEBUG_TOKEN = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0MSIsImlhdCI6MTc2Nzk0NTk3MywiZXhwIjoxNzY3OTQ5NTczfQ.-2hxRM7nwBRJrz0ysZ5bYoH3AkruC4GZ_BcQEj73t8xva9MaqPVCMOR5_sQ2dPnN";
 
@@ -194,7 +194,42 @@ export const getUserAgeStats = async (token: string) => {
 
     return { plus18, plus25, plus40 };
 };
+export const getCountPost= async (postId: string) => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/likes/count`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+    });
+    if (!res.ok) {
+        throw new Error(`Erreur`);
+    }
+    return await res.json();
 
+}
+export const checkUserLiked = async (postId: string): Promise<boolean> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/likes/me`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) return false; // En cas d'erreur, on considère non liké
+    return res.json();
+}
+export const unlikePost = async (postId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}/likes`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error("Erreur lors du unlike");
+}
 export const getTotalUsers = async (token: string | null): Promise<number> => {
     if (!token) return 0;
 
@@ -239,7 +274,7 @@ export const getTotalPosts = async (token: string | null): Promise<number> => {
             return 0;
         }
     } catch (error) {
-        console.error("Erreur API stats user");
+        console.error(error);
         return 0;
     }
 }

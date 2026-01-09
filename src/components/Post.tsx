@@ -2,7 +2,8 @@ import React, {useEffect, useState} from "react";
 import {Avatar} from "primereact/avatar";
 import {useNavigate} from "react-router";
 import type {PostData, UserData} from "../types/api.ts";
-import {getCurrentUserId, getUser, likePost} from "../services/api.ts";
+import { getUser} from "../services/api.ts";
+import {checkUserLiked, getCountPost,likePost,unlikePost} from "../services/api.ts";
 import PostImages from "./PostImages.tsx";
 import {ProgressSpinner} from "primereact/progressspinner";
 
@@ -15,9 +16,10 @@ interface PostParams {
 }
 const Post:React.FC<PostParams>= ({post}) => {
     const navigate = useNavigate();
-    const currentUserId = getCurrentUserId();
     const [user, setUser] = useState<UserData | null>(null);
     const [localPost, setLocalPost] = useState<PostData>(post);
+    const [countLikePost, setCountLikePost] = useState(0);
+    const [isLikedByMe, setIsLikedByMe] = useState(false);
     const [loading, setLoading] = useState<boolean>(true);
 
 
@@ -39,6 +41,27 @@ const Post:React.FC<PostParams>= ({post}) => {
         getUserPost(post);
     }, []);
 
+    useEffect(() => {
+        if (!post.postId) return;
+
+        const fetchData = async () => {
+            try {
+                const [count, liked] = await Promise.all([
+                    getCountPost(post.postId),
+                    checkUserLiked(post.postId)
+                ]);
+
+                setCountLikePost(count);
+                setIsLikedByMe(liked);
+
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        fetchData();
+    }, [post.postId]);
+
     const handlePostClick = (post: PostData) => {
         if (post.postId) navigate(`/posts/${post.postId}`);
     };
@@ -47,39 +70,31 @@ const Post:React.FC<PostParams>= ({post}) => {
     const handleLike = async (e: React.MouseEvent) => {
         e.stopPropagation();
         if (!localPost.postId) return;
+        const previousLikedState = isLikedByMe;
+        const previousCount = countLikePost;
 
-        const userId = currentUserId || '';
-        const isLiked = localPost.likedBy?.includes(userId);
+        const newLikedState = !isLikedByMe;
+        setIsLikedByMe(newLikedState);
+        setCountLikePost(prev => newLikedState ? prev + 1 : prev - 1);
 
-        // 1. Calculer la nouvelle liste de likes
-        let newLikedBy = localPost.likedBy ? [...localPost.likedBy] : [];
-
-        if (isLiked) {
-            newLikedBy = newLikedBy.filter(id => id !== userId);
-        } else if (userId) {
-            newLikedBy.push(userId);
-        }
-
-        // 2. Mise à jour Optimiste (Update UI immediately)
-        const previousPostState = { ...localPost }; // Sauvegarde en cas d'erreur
-        setLocalPost({ ...localPost, likedBy: newLikedBy });
-
-        // 3. Appel API
         try {
-            await likePost(localPost.postId);
+            if (previousLikedState) {
+                await unlikePost(localPost.postId);
+            } else {
+                await likePost(localPost.postId);
+            }
         } catch (error) {
-            console.error("Erreur like", error);
-            // Si erreur, on remet l'ancien état
-            setLocalPost(previousPostState);
+            console.error("Erreur like/unlike", error);
+            setIsLikedByMe(previousLikedState);
+            setCountLikePost(previousCount);
         }
     };
 
 
-    const isLiked = post.likedBy?.includes(currentUserId || '');
-
     if (loading || !user) {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
+
 
     return (
         <div key={post.postId} onClick={() => handlePostClick(post)} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer">
@@ -101,13 +116,13 @@ const Post:React.FC<PostParams>= ({post}) => {
                         </div>
 
                         <div
-                            className={`flex items-center gap-2 transition group cursor-pointer ${isLiked ? 'text-[#f91880]' : 'hover:text-[#f91880]'}`}
+                            className={`flex items-center gap-2 transition group cursor-pointer ${isLikedByMe ? 'text-[#fd5523]' : 'hover:text-[#fd5523]'}`}
                             onClick={(e) => handleLike(e)}
                         >
                             <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 transition`}>
-                                <i className={`pi ${isLiked ? 'pi-heart-fill' : 'pi-heart'}`}></i>
+                                <i className={`pi ${isLikedByMe ? 'pi-heart-fill' : 'pi-heart'}`}></i>
                             </div>
-                            <span className="text-sm">{post.likedBy?.length || 0}</span>
+                            <span className="text-sm">{countLikePost }</span>
                         </div>
                     </div>
                 </div>
