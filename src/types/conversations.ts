@@ -2,6 +2,7 @@
  * Represent a message
  */
 export interface MessageData {
+    messageId?: string;
     from: string;
     text: string;
     sentAt: string;

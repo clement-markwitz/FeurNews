@@ -101,7 +101,7 @@ export const sendMessage = async (conversationId: string, text: string, userId?:
         throw new Error("Impossible d'envoyer un message a la conversation");}
     return res.json();
 }
-export const getConversationBetween = async (userId1: string | undefined, userId2: string): Promise<null> => {
+export const getConversationBetween = async (userId1: string | undefined, userId2: string): Promise<ConversationData | null> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/messages/conversations/between?userId1=${userId1}&userId2=${userId2}`, {
         method: 'GET',
