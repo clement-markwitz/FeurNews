@@ -160,6 +160,12 @@ const Feed: React.FC = () => {
                     <Post
                         key={post.postId || index}
                         post={post}
+                        onPostDeleted={(postId) => {
+                            setPosts(prev => prev.filter(p => p.postId !== postId));
+                        }}
+                        onPostUpdated={(updatedPost) => {
+                            setPosts(prev => prev.map(p => p.postId === updatedPost.postId ? updatedPost : p));
+                        }}
                     />
                 ))}
             </div>
