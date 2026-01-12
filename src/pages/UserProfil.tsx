@@ -12,7 +12,8 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser, deleteUser
+    unfollowUser, unblockUser, deleteUser,
+    getPosts
 } from '../services';
 
 // PrimeReact
@@ -45,6 +46,7 @@ const UserProfil: React.FC = () => {
     const { id } = useParams();
     const [user, setUser] = useState<UserData | null>(null);
     const [post, setPost] = useState<PostData[] | null>(null);
+    const [likedPosts, setLikedPosts] = useState<PostData[] | null>(null);
     const [followers, setFollowers] = useState<UserData[] | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [loadingPost, setLoadingPost] = useState<boolean>(false);
@@ -137,6 +139,23 @@ const UserProfil: React.FC = () => {
             setFollowing(false);
         }
     }, [currentUser, followers]);
+
+    /**
+     * Loads the liked posts
+     */
+    useEffect(() => {
+        if (currentUser && user && (id === 'me' || currentUser.userId === user.userId)) {
+            getPosts().then((allPosts) => {
+                const myLikes = allPosts.filter(p =>
+                    p.likedBy && p.likedBy.includes(currentUser.userId!)
+                );
+                setLikedPosts(myLikes.reverse());
+            }).catch(err => console.error("Erreur chargement likes", err));
+
+        } else {
+            setLikedPosts(null);
+        }
+    }, [currentUser, user, id]);
 
     /**
      * Follows the user
@@ -614,19 +633,34 @@ const UserProfil: React.FC = () => {
                         </div>
                     </TabPanel>
 
-                    <TabPanel
-                        header="J'aime"
-                        headerClassName="flex-1 flex justify-center hover:bg-gray-100 transition-colors cursor-pointer"
-                        headerTemplate={(options) => (
-                            <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}>
-                                J'aime
-                            </div>
-                        )}
-                    >
-                        <div className="p-8 text-center text-gray-500">
-                            Aucun like.
-                        </div>
-                    </TabPanel>
+                    {isSelf && (
+                        <TabPanel
+                            header="J'aime"
+                            headerClassName="flex-1 flex justify-center hover:bg-gray-100 transition-colors cursor-pointer"
+                            headerTemplate={(options) => (
+                                <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}>
+                                    J'aime
+                                </div>
+                            )}
+                        >
+                            {likedPosts === null ? (
+                                <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px', height: '40px' }} /></div>
+                            ) : likedPosts.length === 0 ? (
+                                <div className="p-8 text-center text-gray-500">
+                                    Vous n'avez aimé aucun post.
+                                </div>
+                            ) : (
+                                <div>
+                                    {likedPosts.map((p, index) => (
+                                        <Post
+                                            key={p.postId || index}
+                                            post={p}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </TabPanel>
+                    )}
                 </TabView>
             </div>
 
