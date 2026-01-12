@@ -1,4 +1,4 @@
-import type { ConversationData } from "../types";
+import type {ConversationData, MessageData} from "../types";
 import { API_URL } from "../utils/constant";
 
 // Conversations / Messages
@@ -48,4 +48,32 @@ export const deleteConversation = async (conversationId: string): Promise<void> 
     if (!res.ok) {
         throw new Error("Impossible de supprimer la conversation");
     }
+}
+
+export const getConversation = async (conversationId: string): Promise<ConversationData> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/messages/conversations/${conversationId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error("Impossible de charger la conversation");
+    return res.json();
+};
+
+export const getMessages = async (conversationId: string): Promise<MessageData[]> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/messages/conversations/${conversationId}/messages`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error("Impossible de charger les messages");
+    return res.json();
+};
+export const sendMessage = async (conversationId: string, text: string, userId?: string | null): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/messages/conversations/${conversationId}/messages?fromUserId=${userId}&text=${encodeURIComponent(text)}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}`}
+    });
+    if (!res.ok) {
+    throw new Error("Impossible de supprimer la conversation");}
+    return res.json();
 }
