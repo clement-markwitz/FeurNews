@@ -43,7 +43,7 @@ const ConversationPage = () => {
             try {
                 const conversationData = await getConversation(id);
                 const user: UserData = await getMe();
-                const otherUser: UserData = await getUser(conversationData.user_id_2);
+                const otherUser: UserData = await getUser(conversationData.user_id_2==user.userId ? conversationData.user_id_1 : conversationData.user_id_2);
                 setUserId(user.userId);
                 setOtherUser(otherUser);
                 setCurrentUser(user);
