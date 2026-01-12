@@ -21,6 +21,10 @@ import Conversations from "./pages/Conversations.tsx";
 import Suggestions from "./components/Suggestions.tsx";
 import Page404 from "./pages/Page404.tsx";
 
+/**
+ * The main component of the application
+ * @returns The main component of the application
+ */
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
 
@@ -74,7 +78,7 @@ function App() {
                             <aside className="hidden lg:block w-[350px] pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar">
                                 <div className="flex flex-col gap-6 pb-10">
                                     <div className="sticky top-0 bg-white/95 backdrop-blur-sm z-10 py-1">
-                                        <SearchBar/>
+                                        <SearchBar />
                                     </div>
 
                                     <div className="w-full">
@@ -86,7 +90,7 @@ function App() {
 
                         </div>
 
-                        {/* Navbar Mobile */}
+                        {/* Mobile Navbar */}
                         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 sm:hidden flex justify-around items-center p-3 z-50 pb-safe">
                             <Button icon="pi pi-home" rounded text severity="secondary" aria-label="Home" />
                             <Button icon="pi pi-search" rounded text severity="secondary" aria-label="Search" />

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Avatar } from 'primereact/avatar';
 import { Button } from 'primereact/button';
 import { useNavigate } from 'react-router';
-import { getUserRecommendations, followUser, getMe } from '../services/api';
-import type { UserData } from '../types/api';
+import { getUserRecommendations, followUser, getMe } from '../services';
+import type { UserData } from '../types';
 
 export default function Suggestions() {
     const navigate = useNavigate();

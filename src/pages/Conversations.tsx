@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { ConversationData, UserData } from "../types/api.ts";
-import { getConversations, getMe, getUser, deleteConversation } from "../services/api.ts";
+import type { ConversationData, UserData } from "../types";
+import { getConversations, getMe, getUser, deleteConversation } from "../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
@@ -9,6 +9,10 @@ import { Menu } from "primereact/menu";
 import { Toast } from "primereact/toast";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 
+/**
+ * The conversations page
+ * @returns {JSX.Element} The conversations page
+ */
 const Conversations: React.FC = () => {
     const [conversations, setConversations] = useState<(ConversationData & { otherUser?: UserData })[]>([]);
     const [loading, setLoading] = useState(true);

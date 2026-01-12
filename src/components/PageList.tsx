@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
-import { getPages } from '../services/api';
-import type { PageData } from '../types/api';
+import { getPages } from '../services';
+import type { PageData } from '../types';
 
 export default function PageList() {
     const navigate = useNavigate();

@@ -2,6 +2,10 @@ import React from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 
+/**
+ * The 404 page component
+ * @returns {JSX.Element} The 404 page component
+ */
 const Page404: React.FC = () => {
     const navigate = useNavigate();
 

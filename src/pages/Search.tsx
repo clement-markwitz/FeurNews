@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useSearchParams, Link } from "react-router";
-import {searchPages, searchPosts, searchUsers} from "../services/api.ts";
-import type {PageData, PostData, UserData} from "../types/api.ts";
+import { searchPages, searchPosts, searchUsers } from "../services";
+import type { PageData, PostData, UserData } from "../types";
 import Post from "../components/Post.tsx";
 
+/**
+ * The search component
+ * @returns {JSX.Element} The search component
+ */
 const Search: React.FC = () => {
     const location = useLocation();
     const [searchParams] = useSearchParams();
@@ -12,7 +16,7 @@ const Search: React.FC = () => {
     const [posts, setPosts] = useState<PostData[]>([]);
     const [pages, setPages] = useState<PageData[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
-    
+
     useEffect(() => {
         (async () => {
             setLoading(true);
@@ -35,50 +39,50 @@ const Search: React.FC = () => {
             }
         })();
     }
-    , [query]);
+        , [query]);
 
     return (
         <div className="max-w-2xl mx-auto">
             <h1 className="px-4 py-3 text-2xl font-bold text-gray-800">Résultats de recherche</h1>
 
-            {/* Message si chargement */}
+            {/* Message if loading */}
             {loading && (
                 <div className="flex justify-center p-4">
                     <i className="pi pi-spin pi-spinner text-2xl text-[#e63946]"></i>
                 </div>
             )}
 
-            {/* Si aucun résultat trouvé */}
+            {/* Message if no results */}
             {!loading && query && users.length === 0 && (
                 <div className="text-center py-8 bg-gray-50 rounded-lg">
                     <p className="text-gray-600">Aucun utilisateur trouvé pour "<strong>{query}</strong>".</p>
                 </div>
             )}
 
-            {/* --- Section Utilisateurs --- */}
+            {/* === Section Users === */}
             {!loading && users.length > 0 && (
                 <div className="mb-5 ">
                     <h2 className="px-4 py-3 text-xl font-bold border-b text-gray-700">Utilisateurs</h2>
                     <ul>
                         {users
                             .slice()
-                            // Recherche les users les plus qui corresponde le plus à la recherche d'abord, ceux a le match le plus tôt dans leur chaine par rapport à la recherche
+                            // Searches for the users who best match the search first, those with the earliest match in their chain relative to the search.
                             .sort((a, b) => {
                                 const lowerQuery = query.toLowerCase();
                                 const nameA = a.name.toLowerCase();
                                 const nameB = b.name.toLowerCase();
 
-                                // On récupère la position de la recherche dans le nom
+                                // Gets the position of the search in the name
                                 const indexA = nameA.indexOf(lowerQuery);
                                 const indexB = nameB.indexOf(lowerQuery);
 
-                                // Si la position est différente, on met celui qui a le match le plus tôt en premier
+                                // If the position is different, puts the one with the earliest match first
                                 if (indexA !== indexB) {
                                     return indexA - indexB;
                                 }
 
-                                // Si la position est identique (ex: tous les deux commencent par "Ch"),
-                                // on les départage par ordre alphabétique classique
+                                // If the position is the same (ex: both start with "Ch"),
+                                // they are distinguished by alphabetical order
                                 return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
                             })
                             .slice(0, 5)
@@ -112,7 +116,7 @@ const Search: React.FC = () => {
                 </div>
             )}
 
-            {/* --- Section Pages --- */}
+            {/* === Section Pages === */}
             {!loading && pages.length > 0 && (
                 <div className="mb-5">
                     <h2 className="px-4 py-3 text-xl font-bold border-b text-gray-700">Pages</h2>
@@ -146,7 +150,7 @@ const Search: React.FC = () => {
                 </div>
             )}
 
-            {/* --- Section Posts --- */}
+            {/* === Section Posts === */}
             {!loading && posts.length > 0 && (
                 <div >
                     {users.length > 0 && <h2 className="px-4 py-3 text-xl font-bold text-gray-800 border-b border-gray-100">Publications</h2>}

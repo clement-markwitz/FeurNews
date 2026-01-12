@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { AutoComplete, type AutoCompleteCompleteEvent } from "primereact/autocomplete";
 import { useNavigate, Link } from "react-router";
-import { searchUsers } from "../services/api";
-import type { UserData } from "../types/api";
+import { searchUsers } from "../services";
+import type { UserData } from "../types";
 
 const SearchBar: React.FC = () => {
 

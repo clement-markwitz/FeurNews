@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Chart } from 'primereact/chart';
-import { getAllStats, getTotalPosts, getTotalUsers, getUserAgeStats } from '../services/api.ts'
-import type {StatsData} from "../types/api.ts";
+import { getAllStats, getTotalPosts, getTotalUsers, getUserAgeStats } from '../services';
+import type { StatsData } from "../types";
 
 interface AdminDashboardProps {
     token: string | null;
 }
 
+/**
+ * The admin dashboard component
+ * @param {AdminDashboardProps} props The props of the component
+ * @returns {JSX.Element} The admin dashboard component
+ */
 export default function AdminDashboard({ token }: AdminDashboardProps) {
     const [chartData, setChartData] = useState({});
     const [chartOptions, setChartOptions] = useState({});
@@ -21,13 +26,12 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
             if (!token) return;
 
             try {
-                const [stats, userCount , postCount , globalStats] = await Promise.all([
+                const [stats, userCount, postCount, globalStats] = await Promise.all([
                     getUserAgeStats(token),
                     getTotalUsers(token),
                     getTotalPosts(token),
                     getAllStats(token)
                 ]);
-                console.log("🔥 RÉPONSE DU BACKEND (STATS) :", globalStats);
 
                 setTotalUsers(userCount);
                 setTotalPosts(postCount);
@@ -138,7 +142,7 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
 
                 </div>
 
-                {/* --- COLONNE DROITE : GRAPHIQUE --- */}
+                {/* === GRAPH === */}
                 <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 flex flex-col items-center w-full h-fit">
                     <h3 className="text-[#1d3557] font-bold mb-4 self-start">Répartition par âge</h3>
                     {loading ? (
