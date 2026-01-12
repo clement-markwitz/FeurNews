@@ -5,8 +5,8 @@ import { Avatar } from 'primereact/avatar';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
 
-import { getPostWithNotes, createNote, getMe, deleteNote, getUserNote } from '../services';
-import type { PostWithNotes, UserData, NoteDTO } from '../types';
+import { getPostWithNotes, createNote, getMe, deleteNote } from '../services';
+import type { PostWithNotes, UserData } from '../types';
 
 const PostDetail: React.FC = () => {
     const { id } = useParams();
@@ -17,7 +17,6 @@ const PostDetail: React.FC = () => {
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [newComment, setNewComment] = useState('');
     const [submitting, setSubmitting] = useState(false);
-    const [userNote, setUserNote] = useState<NoteDTO | null>(null);
 
     useEffect(() => {
         if (id) {
@@ -25,13 +24,6 @@ const PostDetail: React.FC = () => {
             getMe().then(setCurrentUser).catch(console.error);
         }
     }, [id]);
-
-    // Fetch the user's own note for this post (to get the note ID for deletion)
-    useEffect(() => {
-        if (id && currentUser?.userId) {
-            getUserNote(id, currentUser.userId).then(setUserNote).catch(console.error);
-        }
-    }, [id, currentUser]);
 
     const loadPostData = (postId: string) => {
         getPostWithNotes(postId)
@@ -50,17 +42,9 @@ const PostDetail: React.FC = () => {
         setSubmitting(true);
 
         try {
-            const createdNote = await createNote(id, newComment, 5);
-            if (post) {
-                // Add the current user ID to the created note to ensure we can delete it immediately
-                const noteWithUser = { ...createdNote, userId: currentUser?.userId };
-                const updatedNotes = [...(post.notes || []), noteWithUser];
-                setPost({ ...post, notes: updatedNotes });
-            }
-            // Refresh userNote to get the ID of the newly created note
-            if (currentUser?.userId) {
-                getUserNote(id, currentUser.userId).then(setUserNote).catch(console.error);
-            }
+            await createNote(id, newComment, 5);
+            // Reload the post data to get the updated comments with proper IDs
+            loadPostData(id);
             setNewComment('');
             toast.current?.show({ severity: 'success', summary: 'Envoyé', detail: 'Votre réponse a été publiée' });
         } catch (error) {
@@ -72,15 +56,12 @@ const PostDetail: React.FC = () => {
     };
 
     const handleDeleteComment = async (noteId: string) => {
-        if (!id) return;
+        if (!id || !noteId) return;
+
         try {
             await deleteNote(id, noteId);
-            if (post && userNote) {
-                // Filter out the deleted note by matching the comment text
-                const updatedNotes = (post.notes || []).filter(n => n.comment !== userNote.comment);
-                setPost({ ...post, notes: updatedNotes });
-            }
-            setUserNote(null); // Clear the userNote since we just deleted it
+            // Reload the post data to get the updated list of comments
+            loadPostData(id);
             toast.current?.show({ severity: 'success', summary: 'Supprimé', detail: 'Commentaire supprimé' });
         } catch (error) {
             console.error(error);
@@ -163,10 +144,8 @@ const PostDetail: React.FC = () => {
                     </div>
                 ) : (
                     [...commentsToDisplay].reverse().map((note, idx) => {
-                        // Check if this note belongs to current user (match by comment text since backend doesn't return userId in all-notes)
-                        const isOwnNote = userNote && userNote.comment === note.comment;
-                        // Use the ID from userNote since all-notes doesn't return the id
-                        const noteIdForDelete = isOwnNote ? userNote.id : note.id;
+                        // Check if this note belongs to the current user
+                        const isOwnNote = note.userId && currentUser?.userId && note.userId === currentUser.userId;
 
                         return (
                             <div key={note.id || idx} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
@@ -177,14 +156,14 @@ const PostDetail: React.FC = () => {
                                             <span className="font-bold text-sm">
                                                 {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
                                             </span>
-                                            {isOwnNote && noteIdForDelete && (
+                                            {isOwnNote && note.id && (
                                                 <Button
                                                     icon="pi pi-trash"
                                                     rounded
                                                     text
                                                     severity="danger"
                                                     className="h-8 w-8"
-                                                    onClick={() => handleDeleteComment(noteIdForDelete)}
+                                                    onClick={() => handleDeleteComment(note.id!)}
                                                 />
                                             )}
                                         </div>
