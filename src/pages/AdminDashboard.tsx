@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Chart } from 'primereact/chart';
-import {getAllStats, getListBanUsers, getTotalPosts, getTotalUsers, getUserAgeStats, unbanUser} from '../services';
-import type {StatsData, UserData} from "../types";
+import {
+    getAllStats,
+    getListBanUsers,
+    getTotalPosts,
+    getTotalUsers,
+    getUserAgeStats,
+    getUsersUnderAge,
+    unbanUser
+} from '../services';
+import type { StatsData, UserData } from "../types";
 import { Toast } from "primereact/toast";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
@@ -27,7 +35,7 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
     const [totalPosts, setTotalPosts] = useState(0);
 
     // Ban dialog state
-    const [showListBan , setShowListBan] = useState<boolean>(false);
+    const [showListBan, setShowListBan] = useState<boolean>(false);
     const [bannedUsers, setBannedUsers] = useState<UserData[]>([]);
     const [loadingBannedUsers, setLoadingBannedUsers] = useState(false);
 
@@ -39,11 +47,12 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
             if (!token) return;
 
             try {
-                const [stats, userCount, postCount, globalStats] = await Promise.all([
+                const [stats, userCount, postCount, globalStats, under18Count] = await Promise.all([
                     getUserAgeStats(token),
                     getTotalUsers(token),
                     getTotalPosts(token),
-                    getAllStats(token)
+                    getAllStats(token),
+                    getUsersUnderAge(token, 18)
                 ]);
 
                 setTotalUsers(userCount);
@@ -53,13 +62,15 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                 const range40plus = stats.plus40 || 0;
                 const range25_39 = Math.max(0, (stats.plus25 || 0) - (stats.plus40 || 0));
                 const range18_24 = Math.max(0, (stats.plus18 || 0) - (stats.plus25 || 0));
+                const rangeUnder18 = under18Count || 0;
 
                 const data = {
-                    labels: ['18-24 ans', '25-39 ans', '40 ans et +'],
+                    labels: ['-18 ans', '18-24 ans', '25-39 ans', '40 ans et +'],
                     datasets: [{
-                        data: [range18_24, range25_39, range40plus],
-                        backgroundColor: ['#fca311', '#e63946', '#1d3557'],
-                        hoverBackgroundColor: ['#fcbf49', '#ef476f', '#457b9d'],
+                        data: [rangeUnder18, range18_24, range25_39, range40plus],
+                        // Couleurs : Teal, Orange, Rouge, Bleu nuit
+                        backgroundColor: ['#2a9d8f', '#fca311', '#e63946', '#1d3557'],
+                        hoverBackgroundColor: ['#4ecdc4', '#fcbf49', '#ef476f', '#457b9d'],
                         borderColor: '#ffffff',
                         borderWidth: 2
                     }]
@@ -89,9 +100,9 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
         setShowListBan(true);
         setLoadingBannedUsers(true);
         try {
-            const bannedUsers = await getListBanUsers();
-            setBannedUsers(bannedUsers);
-        } catch (error){
+            const bannedUsersList = await getListBanUsers();
+            setBannedUsers(bannedUsersList);
+        } catch (error) {
             console.error("Erreur chargement de la liste des bannissements", error);
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de charger les utilisateurs bannis." });
         } finally {
@@ -175,6 +186,7 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                         </div>
                     </div>
 
+                    {/* Détails Activité */}
                     <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 w-full">
                         <h2 className="text-gray-500 font-bold mb-4 text-sm uppercase tracking-wide">
                             Détails de l'activité
@@ -189,11 +201,13 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                     </div>
                 </div>
 
-                {/* === GRAPH === */}
+                {/* Graphique */}
                 <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 flex flex-col items-center w-full h-fit">
                     <h3 className="text-[#1d3557] font-bold mb-4 self-start">Répartition par âge</h3>
                     {loading ? (
-                        <i className="pi pi-spin pi-spinner text-4xl text-[#e63946]"></i>
+                        <div className="flex justify-center items-center h-[300px]">
+                            <i className="pi pi-spin pi-spinner text-4xl text-[#e63946]"></i>
+                        </div>
                     ) : (
                         <div className="w-full max-w-[300px] h-[300px] relative">
                             <Chart type="doughnut" data={chartData} options={chartOptions} className="w-full h-full" />

@@ -43,6 +43,22 @@ export const getUserAgeStats = async (token: string) => {
     return { plus18, plus25, plus40 };
 };
 
+export const getUsersUnderAge = async (token: string, age: number): Promise<number> => {
+    const res = await fetch(`${API_URL}/stats/users/younger/${age}`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error('Erreur lors de la récupération des stats âge');
+    }
+
+    return res.json();
+};
+
 /**
  * Get the count of likes of a post
  * @param postId The id of the post
