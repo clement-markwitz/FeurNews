@@ -74,19 +74,15 @@ const Post: React.FC<PostParams> = ({ post }) => {
                 setAverageRating(avgRating);
                 setCommentCount(commentsNb);
 
-                // 2. CORRECTION : Récupérer le vrai ID (UUID)
                 let myUserId = getCurrentUserId();
 
-                // Si l'ID ressemble à un pseudo (pas de tirets) ou n'est pas trouvé
-                // On demande au backend "qui suis-je ?" pour avoir l'UUID
                 if (!myUserId || !myUserId.includes('-')) {
                     try {
                         const me = await getMe();
                         if (me && me.userId) {
-                            myUserId = me.userId; // On a enfin le bon ID (ex: ed1a7...)
+                            myUserId = me.userId;
                         }
                     } catch (e) {
-                        // Non connecté
                     }
                 }
 
@@ -107,6 +103,13 @@ const Post: React.FC<PostParams> = ({ post }) => {
 
     const handlePostClick = (post: PostData) => {
         if (post.postId) navigate(`/posts/${post.postId}`);
+    };
+
+    const handleUserClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (user && user.username) {
+            navigate(`/${user.userId}`);
+        }
     };
 
     const handleLike = async (e: React.MouseEvent) => {
@@ -174,11 +177,38 @@ const Post: React.FC<PostParams> = ({ post }) => {
             `}</style>
 
             <div className="flex gap-4">
-                <Avatar image={user.avatarUrl} icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined} />
+                <Avatar
+                    image={user.avatarUrl}
+                    icon="pi pi-user"
+                    size="large"
+                    shape="circle"
+                    className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition cursor-pointer"
+                    label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined}
+                    onClick={handleUserClick}
+                />
+
                 <div className="flex-1 min-w-0">
-                    <div className="gap-2 mb-1 flex items-baseline">
-                        <span className="font-bold text-black hover:underline">{user.username}</span>
-                        <span className="text-gray-500 text-sm py-0.5 bg-gray-100 rounded-full text-xs px-2 ml-2">{post.theme || "Général"}</span>
+                    <div className="mb-1">
+                        <div className="flex items-baseline gap-2">
+                            <span
+                                className="font-bold text-black hover:underline cursor-pointer"
+                                onClick={handleUserClick}
+                            >
+                                {user.username}
+                            </span>
+
+                            {post.theme && post.theme !== "Général" && (
+                                <span className="text-gray-500 text-sm py-0.5 bg-gray-100 rounded-full text-xs px-2 ml-2">
+                                    {post.theme}
+                                </span>
+                            )}
+                        </div>
+                        <div
+                            className="text-gray-500 text-sm cursor-pointer hover:underline"
+                            onClick={handleUserClick}
+                        >
+                            @{user.username}
+                        </div>
                     </div>
                     <p className="text-gray-900 leading-normal mb-3 whitespace-pre-wrap break-words">{post.text}</p>
                     <PostImages images={post.images || []} />
@@ -202,7 +232,6 @@ const Post: React.FC<PostParams> = ({ post }) => {
                             <span className="text-sm">{countLikePost}</span>
                         </div>
 
-                        {/* Section Notation */}
                         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                             {hasRated ? (
                                 <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">

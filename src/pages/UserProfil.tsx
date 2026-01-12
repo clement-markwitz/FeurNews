@@ -12,7 +12,7 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser, deleteUser
+    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation,getPosts
 } from '../services';
 
 // PrimeReact
@@ -30,12 +30,12 @@ import { Dialog } from "primereact/dialog";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Tag } from 'primereact/tag';
 import { Menu } from "primereact/menu";
-import type { MenuItem } from "primereact/menuitem";
+import type { MenuItem, MenuItemOptions } from "primereact/menuitem";
 import Post from "../components/Post.tsx";
 import Page404 from "./Page404.tsx";
 
 // === Types ===
-import type { PostData, UserData } from "../types";
+import type {ConversationData, PostData, UserData} from "../types";
 
 /**
  * The user profil component
@@ -45,6 +45,7 @@ const UserProfil: React.FC = () => {
     const { id } = useParams();
     const [user, setUser] = useState<UserData | null>(null);
     const [post, setPost] = useState<PostData[] | null>(null);
+    const [likedPosts, setLikedPosts] = useState<PostData[] | null>(null);
     const [followers, setFollowers] = useState<UserData[] | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [loadingPost, setLoadingPost] = useState<boolean>(false);
@@ -74,7 +75,7 @@ const UserProfil: React.FC = () => {
     const [editCountry, setEditCountry] = useState("");
     const [editZip, setEditZip] = useState("");
     const [editAvatar, setEditAvatar] = useState<string | null>(null);
-
+    const [conversation, setConversation] = useState<ConversationData | null>(null);
     // Menu - ban - block
     const menuRef = useRef<Menu>(null);
 
@@ -82,6 +83,7 @@ const UserProfil: React.FC = () => {
     const [showBlockedDialog, setShowBlockedDialog] = useState(false);
     const [blockedUsers, setBlockedUsers] = useState<UserData[]>([]);
     const [loadingBlocked, setLoadingBlocked] = useState(false);
+
 
 
     useEffect(() => {
@@ -97,6 +99,15 @@ const UserProfil: React.FC = () => {
                     userData = await getMe();
                 } else {
                     userData = await getUser(id);
+                }
+                if (currentUser && currentUser.userId && id !== 'me' && userData.userId !== currentUser.userId) {
+                    try {
+                        const conv = await getConversationBetween(currentUser.userId, userData.userId);
+                        setConversation(conv);
+                    } catch (err) {
+                        console.log("Pas de conversation existante ou erreur", err);
+                        setConversation(null);
+                    }
                 }
 
                 if (!userData) throw new Error("User not found");
@@ -123,12 +134,10 @@ const UserProfil: React.FC = () => {
 
         fetchProfileData();
 
-    }, [id]);
-
+    }, [id,currentUser]);
     useEffect(() => {
         getMe().then(data => setCurrentUser(data)).catch(() => console.log("Visiteur non connecté"));
     }, []);
-
     useEffect(() => {
         if (currentUser && followers && followers.length > 0) {
             const found = followers.some(f => f.username === currentUser.username);
@@ -137,6 +146,23 @@ const UserProfil: React.FC = () => {
             setFollowing(false);
         }
     }, [currentUser, followers]);
+
+    /**
+     * Loads the liked posts
+     */
+    useEffect(() => {
+        if (currentUser && user && (id === 'me' || currentUser.userId === user.userId)) {
+            getPosts().then((allPosts) => {
+                const myLikes = allPosts.filter(p =>
+                    p.likedBy && p.likedBy.includes(currentUser.userId!)
+                );
+                setLikedPosts(myLikes.reverse());
+            }).catch(err => console.error("Erreur chargement likes", err));
+
+        } else {
+            setLikedPosts(null);
+        }
+    }, [currentUser, user, id]);
 
     /**
      * Follows the user
@@ -233,10 +259,9 @@ const UserProfil: React.FC = () => {
 
             toast.current?.show({ severity: 'success', summary: 'Bloqué', detail: 'L\'utilisateur a été bloqué.' });
 
-            // redirect to the home page after 2 seconds
             setTimeout(() => {
                 navigate('/');
-            }, 2000);
+            }, 500);
 
 
         } catch (e) {
@@ -380,6 +405,28 @@ const UserProfil: React.FC = () => {
     };
 
     /**
+     * Template pour afficher les items "DANGER" en rouge (avec styles forcés)
+     */
+    const dangerItemRenderer = (item: MenuItem, options: MenuItemOptions) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 cursor-pointer p-3 w-full no-underline"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="font-bold !text-red-600 mx-2" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    };
+
+    /**
      * The menu items
      */
     const menuItems: MenuItem[] = [
@@ -390,14 +437,15 @@ const UserProfil: React.FC = () => {
                     label: 'Bloquer',
                     icon: 'pi pi-ban',
                     visible: !isSelf,
-                    command: handleBlock
+                    command: handleBlock,
+                    template: dangerItemRenderer
                 },
                 {
                     label: 'Sanctionner',
                     icon: 'pi pi-exclamation-circle',
-                    className: 'text-red-600 font-bold',
                     visible: isAdmin && !isSelf && !user?.banned,
-                    command: openBanDialog
+                    command: openBanDialog,
+                    template: dangerItemRenderer
                 },
                 {
                     label: 'Débannir',
@@ -407,11 +455,11 @@ const UserProfil: React.FC = () => {
                     command: handleUnban
                 },
                 {
-                    label: 'Supprimer',
+                    label: isSelf ? 'Supprimer mon compte' : 'Supprimer',
                     icon: 'pi pi-trash',
-                    className: 'text-red-600 font-bold',
-                    visible: isAdmin && !isSelf,
-                    command: handleDeleteUser
+                    visible: (isAdmin && !isSelf) || (isSelf && !isAdmin),
+                    command: handleDeleteUser,
+                    template: dangerItemRenderer
                 }
             ]
         }
@@ -444,7 +492,8 @@ const UserProfil: React.FC = () => {
                     <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
                     <span className="text-xs text-gray-500">{post?.length || 0} posts</span>
                 </div>
-                {!isSelf && (
+
+                {!(isSelf && isAdmin) && (
                     <Button
                         icon="pi pi-ellipsis-v"
                         rounded
@@ -478,12 +527,6 @@ const UserProfil: React.FC = () => {
                             {isFollowing ? (
                                 <>
                                     <Button
-                                        label="Abonné"
-                                        icon="pi pi-check"
-                                        className="p-button-outlined !border-gray-300 !text-gray-500 !opacity-100 rounded-full font-bold px-6 cursor-default"
-                                        size="small"
-                                    />
-                                    <Button
                                         label="Se désabonner"
                                         icon="pi pi-times"
                                         loading={followLoading}
@@ -500,6 +543,21 @@ const UserProfil: React.FC = () => {
                                     onClick={handleFollow}
                                     className="!bg-black !border-black !text-white hover:!bg-gray-800 rounded-full font-bold px-6"
                                     size="small"
+                                />
+                            )}
+                            {!isSelf && (
+                                <Button
+                                    label={conversation ? "message" : "creer conversation"}
+                                    icon="pi pi-envelope"
+                                    className="!bg-white !border !border-gray-300 !text-gray-800 !font-bold !rounded-full !px-5 hover:!bg-gray-50 hover:!border-gray-400 hover:shadow-md transition-all duration-200"
+                                    size="small"
+                                    onClick={() => {
+                                        if (conversation) {
+                                            navigate(`/conv/${conversation.dmId}`);
+                                        } else {
+                                            createConversation(currentUser?.userId,id).then((conv)=>{navigate(`/conv/${conv.dmId}`)});
+                                        }
+                                    }}
                                 />
                             )}
                             {isAdmin && (
@@ -533,16 +591,6 @@ const UserProfil: React.FC = () => {
                                 tooltipOptions={{ position: 'bottom' }}
                                 onClick={openBlockedDialog}
                             />
-                            {!isAdmin && (
-                                <Button
-                                    icon="pi pi-trash"
-                                    className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
-                                    outlined
-                                    tooltip="Supprimer mon compte"
-                                    tooltipOptions={{ position: 'bottom' }}
-                                    onClick={handleDeleteUser}
-                                />
-                            )}
                         </div>
                     )}
                 </div>
@@ -614,19 +662,34 @@ const UserProfil: React.FC = () => {
                         </div>
                     </TabPanel>
 
-                    <TabPanel
-                        header="J'aime"
-                        headerClassName="flex-1 flex justify-center hover:bg-gray-100 transition-colors cursor-pointer"
-                        headerTemplate={(options) => (
-                            <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}>
-                                J'aime
-                            </div>
-                        )}
-                    >
-                        <div className="p-8 text-center text-gray-500">
-                            Aucun like.
-                        </div>
-                    </TabPanel>
+                    {isSelf && (
+                        <TabPanel
+                            header="J'aime"
+                            headerClassName="flex-1 flex justify-center hover:bg-gray-100 transition-colors cursor-pointer"
+                            headerTemplate={(options) => (
+                                <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}>
+                                    J'aime
+                                </div>
+                            )}
+                        >
+                            {likedPosts === null ? (
+                                <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px', height: '40px' }} /></div>
+                            ) : likedPosts.length === 0 ? (
+                                <div className="p-8 text-center text-gray-500">
+                                    Vous n'avez aimé aucun post.
+                                </div>
+                            ) : (
+                                <div>
+                                    {likedPosts.map((p, index) => (
+                                        <Post
+                                            key={p.postId || index}
+                                            post={p}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </TabPanel>
+                    )}
                 </TabView>
             </div>
 
@@ -638,7 +701,7 @@ const UserProfil: React.FC = () => {
                 footer={
                     <div className="flex justify-end gap-2">
                         <Button label="Annuler" icon="pi pi-times" onClick={() => setShowBanDialog(false)} className="p-button-text text-gray-600" />
-                        <Button label="Confirmer" onClick={confirmBan} loading={banLoading} autoFocus />
+                        <Button label="Confirmer" severity="danger" onClick={confirmBan} loading={banLoading} autoFocus />
                     </div>
                 }
             >
