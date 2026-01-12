@@ -62,7 +62,7 @@ const Feed: React.FC = () => {
 
     const loadPosts = async () => {
         try {
-            const data = await getPosts();
+            const data = await getPosts(activeTab || undefined);
             setPosts(Array.isArray(data) ? [...data].reverse() : data);
         } catch (error) {
             console.error("Erreur feed :", error);
@@ -77,7 +77,7 @@ const Feed: React.FC = () => {
         const handleRefresh = () => loadPosts();
         window.addEventListener('refreshFeed', handleRefresh);
         return () => window.removeEventListener('refreshFeed', handleRefresh);
-    }, [activeTab]);
+    }, []);
 
     /** 
      * Add images to the post

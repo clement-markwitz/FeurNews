@@ -1,3 +1,4 @@
+// src/components/Post.tsx
 import React, { useEffect, useRef, useState } from "react";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
@@ -301,11 +302,8 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                                 )}
                             </div>
                             <span className="text-gray-500 text-sm">@{user.username}</span>
-                            )}
                         </div>
-                        <div className="text-gray-500 text-sm">
-                            @{user.username}
-                        </div>
+
 
                         {canEdit && (
                             <Button

@@ -8,24 +8,17 @@ import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
 import type {MenuItem, MenuItemOptions} from 'primereact/menuitem';
 import {
-    getPage,
-    joinPage,
-    searchUsers,
-    isUserMemberOfPage,
-    getMe,
-    getUser,
-    getPageMembers,
-    updatePage,
+    getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage, getPosts,
     deletePage, kickMemberFromPage
 } from '../services';
-import type { PageData, UserData } from '../types';
+import type {PageData, PostsData, UserData} from '../types';
 import { ProgressSpinner } from "primereact/progressspinner";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 
 // IMPORTS AJOUTÉS
 import Post from '../components/Post';
-import { getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage, getPosts } from '../services';
-import type { PageData, UserData, PostsData } from '../types';
+
+
 
 /**
  * The page detail component
@@ -390,10 +383,6 @@ export default function PageDetail() {
                             <div key={user.userId} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded cursor-pointer transition-colors hover:shadow-sm" onClick={() => { setShowMembersDialog(false); navigate(`/${user.userId}`); }}>
                                 <Avatar image={user.avatarUrl} label={user.username?.charAt(0).toUpperCase()} shape="circle" size="large" />
                                 <div className="flex flex-col"><span className="font-bold">{user.username}</span>{user.bio && <span className="text-sm text-gray-500 truncate w-48">{user.bio}</span>}</div>
-                                {/* Put a kick button only for admins or creators, and not for themselves */}
-                                {(canEdit && user.userId !== currentUserId) && (
-                                    <Button icon="pi pi-times" rounded text size="small" className="ml-auto !text-red-600 hover:!bg-red-50" onClick={(e) => { e.stopPropagation(); handleKickMember(user.userId); }} />
-                                )}
                             </div>
                         )) : (<div className="text-center text-gray-500">Aucun membre trouvé</div>)}
                     </div>
