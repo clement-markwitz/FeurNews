@@ -14,7 +14,7 @@ export default function PageList() {
         const fetchPages = async () => {
             try {
                 const data = await getPages();
-                setPages(data);
+                setPages(data.reverse());
             } catch (error) {
                 console.error("Erreur chargement pages:", error);
             } finally {

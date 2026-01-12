@@ -1,6 +1,6 @@
 import './App.css'
-import { useState } from "react";
-import { Route, Routes, Navigate } from "react-router";
+import { useState, useEffect, useRef } from "react";
+import { Route, Routes, Navigate,useNavigate } from "react-router";
 import Register from "./components/Register.tsx";
 import Navbar from "./components/NavBar.tsx";
 import Login from "./components/Login.tsx";
@@ -22,6 +22,12 @@ import Conversations from "./pages/Conversations.tsx";
 import Suggestions from "./components/Suggestions.tsx";
 import ConversationPage from "./pages/ConversationPage.tsx";
 import Page404 from "./pages/Page404.tsx";
+import { Toast } from 'primereact/toast';
+import { Avatar } from 'primereact/avatar';
+import SockJSClient from 'sockjs-client';
+import { Client } from "@stomp/stompjs";
+import { getUser, getMe, getConversationBetween } from "./services";
+import type { MessageData, UserData} from "./types";
 
 /**
  * The main component of the application
@@ -29,6 +35,9 @@ import Page404 from "./pages/Page404.tsx";
  */
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
+    const toastBC = useRef<Toast>(null);
+    const navigate = useNavigate();
+    const [currentUser, setCurrentUser] = useState<UserData | null>(null);
 
     const saveToken = (newToken: string | null) => {
         if (newToken) {
@@ -39,8 +48,90 @@ function App() {
         setToken(newToken);
     };
 
+    useEffect(() => {
+        if(token) {
+            getMe().then(setCurrentUser).catch(console.error);
+        }
+    }, [token]);
+
+    useEffect(() => {
+        if (!token || !currentUser) return;
+        // le websocket pour recevoir une notification par tout sur le site
+        // avec stompjs
+        const socket = new SockJSClient('http://localhost:8080/ws');
+        const client = new Client({
+            webSocketFactory: () => socket,
+            connectHeaders: { Authorization: `Bearer ${token}` },
+            onConnect: () => {
+                // permet de sabonner (se cnnecter ) au canal /user est pour l'utilisateur connecté , / queue pour des messages 1 par 1 et /messages pour un discution de type message
+                client.subscribe('/user/queue/messages', async (message) => {
+                    const receivedMsg: MessageData = JSON.parse(message.body);
+
+                    if (receivedMsg.from === currentUser.userId) return;
+
+                    try {
+                        const sender = await getUser(receivedMsg.from);
+                        const conversation = await getConversationBetween(currentUser.userId, sender.userId);
+                        const conversationId = conversation?.dmId;
+                        //permet de recuperer l'url de la page actuelle
+                        const currentPath = window.location.pathname;
+                        // si le user est sur la page de la conversation ou le message a ete envoyer il ne recoit pas le toast
+                        if (conversationId && currentPath.includes(`/conv/${conversationId}`)) {
+                            return;
+                        }
+                        toastBC.current?.show({
+                            sticky: true,
+                            content: () => (
+                                <div className="flex flex-col items-start flex-1 min-w-[250px]">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <Avatar
+                                            image={sender?.avatarUrl}
+                                            label={!sender?.avatarUrl ? sender?.username?.charAt(0).toUpperCase() : undefined}
+                                            shape="circle"
+                                            className="bg-orange-500 text-white"
+                                        />
+                                        <span className="font-bold text-gray-900">{sender?.name || "Nouveau message"}</span>
+                                    </div>
+                                    <div className="font-medium text-lg my-2 text-gray-900 break-words w-full">
+                                        {receivedMsg.text}
+                                    </div>
+                                    <Button
+                                        className="p-button-sm flex mt-2 w-full justify-center"
+                                        label="Répondre"
+                                        severity="warning"
+                                        size="small"
+                                        onClick={() => {
+                                            toastBC.current?.clear();
+                                            if (conversationId) {
+                                                navigate(`/conv/${conversationId}`);
+                                            } else {
+                                                navigate('/messages');
+                                            }
+                                        }}
+                                    />
+                                </div>
+                            )
+                        });
+                    } catch (error) {
+                        console.error("Erreur lors de la préparation de la notification", error);
+                    }
+                });
+            },
+            onStompError: (frame) => {
+                console.error('Erreur STOMP: ' + frame.headers['message']);
+            }
+        });
+        //permet de lancer le client
+        client.activate();
+
+        return () => {
+            client.deactivate();
+        };
+    }, [token, currentUser, navigate]);
+
     return (
         <>
+            <Toast ref={toastBC} position="bottom-right" className="z-[9999]"/>
             <ConfirmDialog />
             <Routes>
                 <Route path="/" element={token ? <Navigate to="/home" /> : <Landing />} />
@@ -76,7 +167,8 @@ function App() {
                                         }
                                         />
                                         <Route path="/:id" element={<UserProfil />} />
-                                        <Route path="/conv/:id" element={<ConversationPage />} />
+                                        <Route path="/conv/new/:userId" element={<ConversationPage />} />
+                                <Route path="/conv/:id" element={<ConversationPage />} />
                                     </Routes>
                                 </main>
 
