@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { ConversationData, UserData } from "../types";
-import { getConversations, getMe, getUser, deleteConversation } from "../services";
+import { getConversations, getMe, getUser, deleteConversation, searchUsers } from "../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
@@ -8,6 +8,8 @@ import { Button } from "primereact/button";
 import { Menu } from "primereact/menu";
 import { Toast } from "primereact/toast";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
+import { Dialog } from "primereact/dialog";
+import { InputText } from "primereact/inputtext";
 
 /**
  * The conversations page
@@ -21,6 +23,13 @@ const Conversations: React.FC = () => {
     const menu = useRef<Menu>(null);
     const toast = useRef<Toast>(null);
     const selectedConvRef = useRef<string | null>(null);
+
+    // New conversation dialog
+    const [showNewDialog, setShowNewDialog] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState<UserData[]>([]);
+    const [searching, setSearching] = useState(false);
+    const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
         const load = async () => {
@@ -45,6 +54,47 @@ const Conversations: React.FC = () => {
         };
         load();
     }, []);
+
+    // Search users with debounce
+    const handleSearch = (query: string) => {
+        setSearchQuery(query);
+
+        if (searchTimeoutRef.current) {
+            clearTimeout(searchTimeoutRef.current);
+        }
+
+        if (!query.trim()) {
+            setSearchResults([]);
+            return;
+        }
+
+        setSearching(true);
+        searchTimeoutRef.current = setTimeout(async () => {
+            try {
+                const results = await searchUsers(query);
+                setSearchResults(results.filter(u => u.userId !== me?.userId));
+            } catch (e) {
+                console.error(e);
+                setSearchResults([]);
+            }
+            setSearching(false);
+        }, 300);
+    };
+
+    // Select user and navigate to new conversation page
+    const handleSelectUser = (user: UserData) => {
+        setShowNewDialog(false);
+        setSearchQuery("");
+        setSearchResults([]);
+        navigate(`/conv/new/${user.userId}`);
+    };
+
+    // Close dialog
+    const handleCloseDialog = () => {
+        setShowNewDialog(false);
+        setSearchQuery("");
+        setSearchResults([]);
+    };
 
     const handleDelete = () => {
         const convId = selectedConvRef.current;
@@ -83,17 +133,90 @@ const Conversations: React.FC = () => {
             <Menu model={menuItems} popup ref={menu} />
 
             {/* Header */}
-            <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
-                <Button icon="pi pi-arrow-left" text rounded className="!text-black hover:!bg-gray-100 !w-9 !h-9" onClick={() => navigate(-1)} />
-                <span className="text-lg font-bold">Messages</span>
+            <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center justify-between border-b border-gray-100">
+                <div className="flex items-center gap-4">
+                    <Button icon="pi pi-arrow-left" text rounded className="!text-black hover:!bg-gray-100 !w-9 !h-9" onClick={() => navigate(-1)} />
+                    <span className="text-lg font-bold">Messages</span>
+                </div>
+                <Button
+                    icon="pi pi-plus"
+                    rounded
+                    className="!bg-[#fc5522] !border-[#fc5522] !w-10 !h-10"
+                    onClick={() => setShowNewDialog(true)}
+                    tooltip="Nouvelle conversation"
+                />
             </div>
 
-            {/* Liste */}
+            {/* New conversation dialog - search only */}
+            <Dialog
+                header="Nouvelle conversation"
+                visible={showNewDialog}
+                onHide={handleCloseDialog}
+                style={{ width: '90vw', maxWidth: '450px' }}
+            >
+                <div className="flex flex-col gap-4">
+                    <div className="relative">
+                        <span className="p-input-icon-left w-full">
+                            <i className="pi pi-search" />
+                            <InputText
+                                value={searchQuery}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                placeholder="Rechercher un utilisateur..."
+                                className="w-full !pl-10"
+                                autoFocus
+                            />
+                        </span>
+                    </div>
+
+                    <div className="max-h-[300px] overflow-y-auto">
+                        {searching ? (
+                            <div className="flex justify-center py-4">
+                                <ProgressSpinner style={{ width: '30px', height: '30px' }} />
+                            </div>
+                        ) : searchQuery && searchResults.length === 0 ? (
+                            <div className="text-center py-4 text-gray-500">
+                                <i className="pi pi-user-minus text-3xl mb-2"></i>
+                                <p className="m-0">Aucun utilisateur trouvé</p>
+                            </div>
+                        ) : (
+                            searchResults.map((user) => (
+                                <div
+                                    key={user.userId}
+                                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
+                                    onClick={() => handleSelectUser(user)}
+                                >
+                                    <Avatar
+                                        image={user.avatarUrl}
+                                        label={user.username?.charAt(0).toUpperCase()}
+                                        size="large"
+                                        shape="circle"
+                                        style={{ backgroundColor: '#fc5522', color: '#fff' }}
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                        <p className="font-bold m-0 truncate">{user.name || user.username}</p>
+                                        <p className="text-gray-500 text-sm m-0 truncate">@{user.username}</p>
+                                    </div>
+                                    <i className="pi pi-chevron-right text-gray-400"></i>
+                                </div>
+                            ))
+                        )}
+
+                        {!searchQuery && (
+                            <div className="text-center py-6 text-gray-400">
+                                <i className="pi pi-search text-4xl mb-3"></i>
+                                <p className="m-0">Recherchez un utilisateur</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </Dialog>
+
+            {/* Conversations list */}
             {conversations.length === 0 ? (
                 <div className="p-8 text-center">
                     <i className="pi pi-comments text-5xl text-gray-300 mb-4"></i>
                     <p className="text-xl font-bold">Aucune conversation</p>
-                    <p className="text-gray-500">Commencez à discuter avec quelqu'un !</p>
+                    <p className="text-gray-500">Cliquez sur + pour commencer !</p>
                 </div>
             ) : (
                 conversations.map((c, index) => (
