@@ -198,3 +198,21 @@ export const deletePage = async (pageId: string): Promise<void> => {
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 };
+
+/**
+ * Kick a member from a page
+ * @param pageId The id of the page
+ * @param userId The id of the user
+ * @throws {Error} If the user is not logged in
+ */
+export const kickMemberFromPage = async (pageId: string, userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
