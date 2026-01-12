@@ -2,8 +2,12 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
-import { createPage } from '../services/api';
+import { createPage } from '../services';
 
+/**
+ * The create page component
+ * @returns {JSX.Element} The create page component
+ */
 export default function CreatePage() {
     const navigate = useNavigate();
     const [theme, setTheme] = useState('');

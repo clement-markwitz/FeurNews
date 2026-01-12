@@ -6,10 +6,14 @@ import { Button } from 'primereact/button';
 import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
 import Post from "../components/Post.tsx";
-import type { PostsData, PostData } from "../types/api.ts";
-import { getPosts, createPost } from "../services/api.ts";
+import type { PostsData, PostData } from "../types";
+import { getPosts, createPost } from "../services";
 
-
+/**
+ * Convert a file to a base64 string
+ * @param {File} file The file to convert
+ * @returns {Promise<string>} The base64 string
+ */
 const fileToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -19,7 +23,10 @@ const fileToBase64 = (file: File): Promise<string> => {
     });
 };
 
-
+/**
+ * The feed page
+ * @returns {JSX.Element} The feed page
+ */
 const Feed: React.FC = () => {
     const [posts, setPosts] = useState<PostsData>([]);
 
@@ -32,19 +39,33 @@ const Feed: React.FC = () => {
     const fileUploadRef = useRef<FileUpload>(null);
     const token = localStorage.getItem('authToken');
 
+    /**
+     * Load posts from the API
+     */
+    const loadPosts = async () => {
+        try {
+            const data = await getPosts();
+            setPosts(Array.isArray(data) ? [...data].reverse() : data);
+        } catch (error) {
+            console.error("Erreur feed :", error);
+        }
+    };
 
     useEffect(() => {
-        (async () => {
-            try {
-                const data = await getPosts();
-                setPosts(Array.isArray(data) ? [...data].reverse() : data);
-            } catch (error) {
-                console.error("Erreur feed :", error);
-            }
-        })();
+        loadPosts();
+        const handleRefresh = () => {
+            loadPosts();
+        };
+        window.addEventListener('refreshFeed', handleRefresh);
+        return () => {
+            window.removeEventListener('refreshFeed', handleRefresh);
+        };
     }, []);
 
-    // Add images
+    /** 
+     * Add images to the post
+     * @param {FileUploadSelectEvent} e The event
+     */
     const onImageSelect = async (e: FileUploadSelectEvent) => {
         if (!e.files?.length) return;
         try {
@@ -58,22 +79,33 @@ const Feed: React.FC = () => {
         }
     };
 
-    // Remove visualization image
+    /**
+     * Remove an image from the post
+     * @param {number} index The index of the image to remove
+     */
     const removeImage = (index: number) => {
         setSelectedImages(prev => prev.filter((_, i) => i !== index));
     };
 
+    /**
+     * Handle the post submission
+     */
     const handlePostSubmit = async () => {
         if (!text.trim() && selectedImages.length === 0) return;
         setLoading(true);
-
-        const newPost: PostData = { text, theme: theme || "Général", images: selectedImages, likedBy: [], userId: ""/** pour l'instant pour eviter les bugs  */,postId:"" };
+        const newPost: PostData = {
+            text,
+            theme: theme || "Général",
+            images: selectedImages,
+            likedBy: [],
+            userId: "",
+            postId: ""
+        };
 
         try {
-            await createPost(newPost, token);
-            setPosts([newPost, ...posts]);
+            const createdPost = await createPost(newPost, token);
+            setPosts([createdPost, ...posts]);
             toast.current?.show({ severity: 'success', summary: 'Publié !' });
-
             setText(''); setTheme(''); setSelectedImages([]);
             fileUploadRef.current?.clear();
         } catch (error) {

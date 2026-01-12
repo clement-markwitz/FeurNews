@@ -12,11 +12,11 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser
-} from '../services/api.ts';
+    unfollowUser, unblockUser, deleteUser
+} from '../services';
 
 // PrimeReact
-import {Link, useNavigate, useParams} from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -27,26 +27,34 @@ import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dialog } from "primereact/dialog";
-import type {PostData, UserData} from "../types/api.ts";
-import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Tag } from 'primereact/tag';
-import {Menu} from "primereact/menu";
-import type {MenuItem} from "primereact/menuitem";
+import { Menu } from "primereact/menu";
+import type { MenuItem } from "primereact/menuitem";
 import Post from "../components/Post.tsx";
+import Page404 from "./Page404.tsx";
 
+// === Types ===
+import type { PostData, UserData } from "../types";
+
+/**
+ * The user profil component
+ * @returns {JSX.Element} The user profil component
+ */
 const UserProfil: React.FC = () => {
     const { id } = useParams();
     const [user, setUser] = useState<UserData | null>(null);
     const [post, setPost] = useState<PostData[] | null>(null);
     const [followers, setFollowers] = useState<UserData[] | null>(null);
-    const [loading, setLoading] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(true);
     const [loadingPost, setLoadingPost] = useState<boolean>(false);
+    const [notFound, setNotFound] = useState<boolean>(false);
+
     const navigate = useNavigate();
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const toast = useRef<Toast>(null);
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
-
 
     // Follow
     const [isFollowing, setFollowing] = useState<boolean>(false);
@@ -81,6 +89,7 @@ const UserProfil: React.FC = () => {
 
         const fetchProfileData = async () => {
             setLoading(true);
+            setNotFound(false);
             try {
                 let userData: UserData;
 
@@ -89,20 +98,24 @@ const UserProfil: React.FC = () => {
                 } else {
                     userData = await getUser(id);
                 }
+
+                if (!userData) throw new Error("User not found");
+
                 setUser(userData);
+
                 if (userData.userId) {
-                    const followersData = await getAbonnement(userData.userId);
-                    setFollowers(followersData);
-                }
-                if (userData.userId) {
+                    getAbonnement(userData.userId).then(setFollowers).catch(console.error);
+
                     setLoadingPost(true);
-                    const postData = await getPostByUser(userData.userId);
-                    setPost(postData);
-                    setLoadingPost(false);
+                    getPostByUser(userData.userId).then((postData) => {
+                        setPost(postData);
+                        setLoadingPost(false);
+                    }).catch(() => setLoadingPost(false));
                 }
 
             } catch (e) {
                 console.error("Erreur chargement profil:", e);
+                setNotFound(true);
             } finally {
                 setLoading(false);
             }
@@ -125,6 +138,9 @@ const UserProfil: React.FC = () => {
         }
     }, [currentUser, followers]);
 
+    /**
+     * Follows the user
+     */
     const handleFollow = async () => {
         if (!user || !user.userId) return;
 
@@ -151,7 +167,9 @@ const UserProfil: React.FC = () => {
         }
     }
 
-
+    /**
+     * Confirms the ban
+     */
     const confirmBan = async () => {
         if (!id) return;
         if (!banReason.trim()) {
@@ -167,13 +185,16 @@ const UserProfil: React.FC = () => {
 
             if (user) setUser({ ...user, banned: true });
         } catch (e) {
-            const error= e as Error;
+            const error = e as Error;
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de bannir." });
         } finally {
             setBanLoading(false);
         }
     };
 
+    /**
+     * Unbans the user
+     */
     const handleUnban = () => {
         if (!user || !user.userId) return;
 
@@ -193,7 +214,7 @@ const UserProfil: React.FC = () => {
                     setUser({ ...user, banned: false });
 
                 } catch (e) {
-                    const error= e as Error;
+                    const error = e as Error;
                     toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de débannir." });
                     console.error("Erreur débannissement :", error);
                 }
@@ -201,6 +222,9 @@ const UserProfil: React.FC = () => {
         });
     };
 
+    /**
+     * Blocks the user
+     */
     const handleBlock = async () => {
         if (!id) return;
 
@@ -216,11 +240,14 @@ const UserProfil: React.FC = () => {
 
 
         } catch (e) {
-            const error= e as Error;
+            const error = e as Error;
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de bloquer." });
         }
     }
 
+    /**
+     * Opens the blocked dialog
+     */
     const openBlockedDialog = async () => {
         setShowBlockedDialog(true);
         setLoadingBlocked(true);
@@ -235,7 +262,9 @@ const UserProfil: React.FC = () => {
         }
     }
 
-
+    /**
+     * Opens the edit dialog
+     */
     const openEditDialog = () => {
         if (user) {
             setEditName(user.name || "");
@@ -248,12 +277,15 @@ const UserProfil: React.FC = () => {
         }
     };
 
+    /**
+     * Saves the profile
+     */
     const handleSaveProfile = async () => {
         if (!user || !user.userId) return;
 
         const updatedData: Partial<UserData> = {
-            userId: user.userId, // Important pour le mapping Java
-            username: user.username, // On garde le username
+            userId: user.userId,
+            username: user.username,
             mail: user.mail,
             name: editName,
             bio: editBio,
@@ -268,7 +300,7 @@ const UserProfil: React.FC = () => {
 
         try {
             const newUser = await updateUser(user.userId, updatedData);
-            setUser(newUser); // Met à jour l'affichage en direct
+            setUser(newUser);
             toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Profil mis à jour !' });
             setShowUpdateDialog(false);
         } catch (error) {
@@ -277,6 +309,9 @@ const UserProfil: React.FC = () => {
         }
     };
 
+    /**
+     * Renders the edit footer
+     */
     const renderEditFooter = () => (
         <div className="flex justify-end gap-2">
             <Button label="Annuler" icon="pi pi-times" text onClick={() => setShowUpdateDialog(false)} className="text-gray-600" />
@@ -284,30 +319,69 @@ const UserProfil: React.FC = () => {
         </div>
     );
 
+    /**
+     * Opens the ban dialog
+     */
     const openBanDialog = () => {
         setBanReason("");
         setBanDuration(24);
         setShowBanDialog(true);
     };
 
-    if (loading || !user) {
-        return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
-    }
-
-
+    /**
+     * Unblocks the user
+     */
     const handleUnblock = async (userId: string) => {
         try {
             await unblockUser(userId);
             setBlockedUsers(prev => prev.filter(u => u.userId !== userId));
             toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur débloqué.' });
         } catch (e) {
-            const error= e as Error;
+            const error = e as Error;
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de débloquer." });
         }
     }
 
+    /**
+     * Deletes the user
+     */
+    const handleDeleteUser = () => {
+        if (!user || !user.userId) return;
 
+        confirmDialog({
+            message: isSelf
+                ? 'Êtes-vous sûr de vouloir supprimer VOTRE compte ? Cette action est irréversible.'
+                : `Êtes-vous sûr de vouloir supprimer le compte de ${user.name} ?`,
+            header: 'Confirmation de suppression',
+            icon: 'pi pi-exclamation-triangle',
+            defaultFocus: 'reject',
+            acceptClassName: 'p-button-danger',
+            acceptLabel: 'Oui, supprimer',
+            rejectLabel: 'Annuler',
+            accept: async () => {
+                try {
+                    await deleteUser(user.userId);
 
+                    if (isSelf) {
+                        localStorage.removeItem('authToken');
+                        toast.current?.show({ severity: 'success', summary: 'Compte supprimé', detail: 'Votre compte a été supprimé avec succès.' });
+                        setTimeout(() => navigate('/login'), 1500);
+                    } else {
+                        toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur supprimé.' });
+                        setTimeout(() => navigate('/'), 1500);
+                    }
+                } catch (e) {
+                    const error = e as Error;
+                    console.error(error);
+                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de supprimer le compte." });
+                }
+            }
+        });
+    };
+
+    /**
+     * The menu items
+     */
     const menuItems: MenuItem[] = [
         {
             label: 'Options utilisateur',
@@ -331,10 +405,25 @@ const UserProfil: React.FC = () => {
                     className: 'text-green-600 font-bold',
                     visible: isAdmin && !isSelf && user?.banned === true,
                     command: handleUnban
+                },
+                {
+                    label: 'Supprimer',
+                    icon: 'pi pi-trash',
+                    className: 'text-red-600 font-bold',
+                    visible: isAdmin && !isSelf,
+                    command: handleDeleteUser
                 }
             ]
         }
     ];
+
+    if (loading) {
+        return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
+    }
+
+    if (notFound || !user) {
+        return <Page404 />;
+    }
 
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
@@ -413,6 +502,16 @@ const UserProfil: React.FC = () => {
                                     size="small"
                                 />
                             )}
+                            {isAdmin && (
+                                <Button
+                                    icon="pi pi-trash"
+                                    className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
+                                    outlined
+                                    tooltip="Supprimer ce compte (Admin)"
+                                    tooltipOptions={{ position: 'bottom' }}
+                                    onClick={handleDeleteUser}
+                                />
+                            )}
                         </div>
                     )}
 
@@ -433,6 +532,14 @@ const UserProfil: React.FC = () => {
                                 tooltip="Utilisateurs bloqués"
                                 tooltipOptions={{ position: 'bottom' }}
                                 onClick={openBlockedDialog}
+                            />
+                            <Button
+                                icon="pi pi-trash"
+                                className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
+                                outlined
+                                tooltip="Supprimer mon compte"
+                                tooltipOptions={{ position: 'bottom' }}
+                                onClick={handleDeleteUser}
                             />
                         </div>
                     )}
@@ -463,16 +570,16 @@ const UserProfil: React.FC = () => {
                         {user.birthDate && (
                             <span className="flex items-center gap-1">
                                 <i className="pi pi-calendar text-gray-400"></i>
-                                Né le {new Date(user.birthDate).toLocaleDateString()}
+                                Né(e) le {new Date(user.birthDate).toLocaleDateString()}
                             </span>
                         )}
                     </div>
 
                     <div className="flex gap-4 mt-3 text-[14px]">
                         <Link to={`/following/${user.userId}`}>
-                        <span className="hover:underline cursor-pointer">
-                            <strong className="text-black">{followers == null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
-                        </span>
+                            <span className="hover:underline cursor-pointer">
+                                <strong className="text-black">{followers == null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
+                            </span>
                         </Link>
                     </div>
                 </div>

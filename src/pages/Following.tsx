@@ -1,37 +1,41 @@
-import React, {useEffect, useState} from "react";
-import type {UserData} from "../types/api.ts";
-import {getAbonnement} from "../services/api.ts";
-import {ProgressSpinner} from "primereact/progressspinner";
-import {Avatar} from "primereact/avatar";
-import {useNavigate, useParams} from "react-router";
-import {Button} from "primereact/button";
+import React, { useEffect, useState } from "react";
+import type { UserData } from "../types";
+import { getAbonnement } from "../services";
+import { ProgressSpinner } from "primereact/progressspinner";
+import { Avatar } from "primereact/avatar";
+import { useNavigate, useParams } from "react-router";
+import { Button } from "primereact/button";
 
-
-const FollowingPage:React.FC = () => {
+/**
+ * The following page component
+ * @returns {JSX.Element} The following page component
+ */
+const FollowingPage: React.FC = () => {
     const [following, setFollowing] = useState<UserData[] | null>(null);
     const [loading, setFollowLoading] = useState<boolean>(false);
     const navigate = useNavigate();
-    const {id} = useParams();
+    const { id } = useParams();
+
     useEffect(() => {
         if (!id) return;
         const fetchData = async () => {
             setFollowLoading(true);
-            try{
-                const following =await getAbonnement(id);
+            try {
+                const following = await getAbonnement(id);
                 setFollowing(following);
-            }catch(e){
+            } catch (e) {
                 console.error("Erreur chargement profil:", e);
             }
             setFollowLoading(false);
         }
-       fetchData();
-    },[id])
+        fetchData();
+    }, [id])
 
-    if (loading )  {
+    if (loading) {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
-    if (!following || following.length === 0  ) {
-        console.log(following);
+
+    if (!following || following.length === 0) {
         return (
             <div className="p-8 text-center">
                 <p className="text-xl font-bold text-black">C'est un peu vide ici.</p>
@@ -39,7 +43,8 @@ const FollowingPage:React.FC = () => {
             </div>
         );
     }
-    console.log(following);
+
+
     return (
         <div className="flex flex-col">
             <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
@@ -59,9 +64,8 @@ const FollowingPage:React.FC = () => {
                 <div
                     key={user.userId}
                     className="flex items-start gap-3 p-4 border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer"
-                    onClick={() => navigate(`/${user.userId}`)} // Navigation vers le profil
+                    onClick={() => navigate(`/${user.userId}`)}
                 >
-                    {/* Avatar */}
                     <Avatar
                         image={user.avatarUrl}
                         icon={!user.avatarUrl ? "pi pi-user" : undefined}
@@ -72,7 +76,6 @@ const FollowingPage:React.FC = () => {
                         label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined}
                     />
 
-                    {/* Infos Utilisateur */}
                     <div className="flex-1 min-w-0 flex flex-col">
                         <div className="flex justify-between items-start">
                             <div className="flex flex-col">
@@ -84,19 +87,17 @@ const FollowingPage:React.FC = () => {
                                 </span>
                             </div>
 
-                            {/* Bouton Voir / Suivre (Décoratif pour l'instant) */}
                             <Button
                                 label="Voir"
                                 size="small"
                                 className="!rounded-full !bg-black !text-white !border-none !px-4 !py-1 !text-sm !font-bold hover:!opacity-80"
                                 onClick={(e) => {
-                                    e.stopPropagation(); // Empêche le clic sur la ligne entière
+                                    e.stopPropagation();
                                     navigate(`/${user.userId}`);
                                 }}
                             />
                         </div>
 
-                        {/* Bio (optionnel) */}
                         {user.bio && (
                             <p className="text-gray-900 text-[14px] mt-1 whitespace-pre-wrap break-words line-clamp-2">
                                 {user.bio}
