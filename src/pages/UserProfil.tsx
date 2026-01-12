@@ -533,14 +533,17 @@ const UserProfil: React.FC = () => {
                                 tooltipOptions={{ position: 'bottom' }}
                                 onClick={openBlockedDialog}
                             />
-                            <Button
-                                icon="pi pi-trash"
-                                className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
-                                outlined
-                                tooltip="Supprimer mon compte"
-                                tooltipOptions={{ position: 'bottom' }}
-                                onClick={handleDeleteUser}
-                            />
+                            {/* Modification ici : on ajoute la condition !isAdmin */}
+                            {!isAdmin && (
+                                <Button
+                                    icon="pi pi-trash"
+                                    className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
+                                    outlined
+                                    tooltip="Supprimer mon compte"
+                                    tooltipOptions={{ position: 'bottom' }}
+                                    onClick={handleDeleteUser}
+                                />
+                            )}
                         </div>
                     )}
                 </div>
