@@ -1,7 +1,7 @@
 import {useNavigate, useParams} from "react-router";
-import type { MessageData, UserData} from "../types/api.ts";
-import {useEffect, useRef, useState} from "react";
-import {getConversation, getMe, getUser} from "../services/api.ts";
+import type { MessageData, UserData} from "../types";
+import { useEffect, useRef, useState} from "react";
+import {getConversation, getMe, getUser, sendMessage} from "../services";
 import SockJSClient from 'sockjs-client';
 import {Client} from "@stomp/stompjs";
 import {ProgressSpinner} from "primereact/progressspinner";
@@ -85,16 +85,10 @@ const ConversationPage = () => {
     const handleSendMessage = () => {
         if (!messageText.trim() || !clientRef.current || !id) return;
 
-        const message = {
-            from: userId,
-            text: messageText,
-            sentAt: new Date().toISOString()
-        };
+        setMessageText(messageText.trim());
 
-        clientRef.current.publish({
-            destination: '/app/chat',
-            body: JSON.stringify(message)
-        });
+        sendMessage(id, messageText, userId).then(r=>console.log(r));
+
 
         setMessageText("");
     };
@@ -115,8 +109,6 @@ const ConversationPage = () => {
     }
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 h-screen bg-white text-black font-sans flex flex-col">
-
-            {/* Header */}
             <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-gray-100">
                 <Button
                     icon="pi pi-arrow-left"
@@ -207,7 +199,7 @@ const ConversationPage = () => {
                         <InputText
                             value={messageText}
                             onChange={(e) => setMessageText(e.target.value)}
-                            onKeyPress={handleKeyPress}
+                            onKeyUp={handleKeyPress}
                             placeholder="Envoyer un message..."
                             className="w-full !rounded-full !bg-gray-100 !border-0 !pl-4 !pr-12 !py-3 focus:!ring-2 focus:!ring-[#1d3557]/20"
                         />
