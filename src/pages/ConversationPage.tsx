@@ -1,26 +1,34 @@
-import {useNavigate, useParams} from "react-router";
-import type { MessageData, UserData} from "../types";
-import { useEffect, useRef, useState} from "react";
-import {getConversation, getMe, getUser, sendMessage} from "../services";
+import { useNavigate, useParams, useLocation } from "react-router";
+import type { MessageData, UserData } from "../types";
+import { useEffect, useRef, useState } from "react";
+import { getConversation, getMe, getUser, sendMessage, createOrGetConversation } from "../services";
 import SockJSClient from 'sockjs-client';
-import {Client} from "@stomp/stompjs";
-import {ProgressSpinner} from "primereact/progressspinner";
-import {Button} from "primereact/button";
-import {InputText} from "primereact/inputtext";
-import {Avatar} from "primereact/avatar";
+import { Client } from "@stomp/stompjs";
+import { ProgressSpinner } from "primereact/progressspinner";
+import { Button } from "primereact/button";
+import { InputText } from "primereact/inputtext";
+import { Avatar } from "primereact/avatar";
+import { Toast } from "primereact/toast";
 
 const ConversationPage = () => {
-    const { id } = useParams();
+    const { id, userId: newUserId } = useParams(); // id = existing conv, newUserId = new conv with user
+    const location = useLocation();
+    const navigate = useNavigate();
+    const toast = useRef<Toast>(null);
+
+    const isNewConversation = location.pathname.includes('/conv/new/'); // check if the conversation is new or existing
+
     const [messages, setMessages] = useState<MessageData[]>([]);
     const [loading, setLoading] = useState(true);
     const messagesEndRef = useRef<HTMLDivElement>(null);
-    const [userId, setUserId] = useState<string | null>(null);
+    const [currentUserId, setCurrentUserId] = useState<string | null>(null);
     const [messageText, setMessageText] = useState("");
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
-    const [otherUser,setOtherUser ] = useState<UserData | null>(null);
+    const [otherUser, setOtherUser] = useState<UserData | null>(null);
+    const [conversationId, setConversationId] = useState<string | null>(id || null);
+    const [sending, setSending] = useState(false);
     const clientRef = useRef<Client | null>(null);
 
-    const navigate = useNavigate();
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
@@ -29,41 +37,56 @@ const ConversationPage = () => {
         scrollToBottom();
     }, [messages]);
 
+    // Load data
     useEffect(() => {
-        if (!id) return;
-        const token = localStorage.getItem('authToken');
-        const socket = new SockJSClient('http://localhost:8080/ws');
-        if (!token) {
-            console.error("Aucun token trouvé, impossible de se connecter au WebSocket");
-            setLoading(false);
-            return;
-        }
-
-        const loadHistory = async () => {
+        const init = async () => {
+            setLoading(true);
             try {
-                const conversationData = await getConversation(id);
-                const user: UserData = await getMe();
-                const otherUser: UserData = await getUser(conversationData.user_id_2==user.userId ? conversationData.user_id_1 : conversationData.user_id_2);
-                setUserId(user.userId);
-                setOtherUser(otherUser);
-                setCurrentUser(user);
-                setMessages(conversationData.messages || []);
+                const me = await getMe();
+                setCurrentUser(me);
+                setCurrentUserId(me.userId);
+
+                if (isNewConversation && newUserId) {
+                    // New conversation - just load the other user
+                    const other = await getUser(newUserId);
+                    setOtherUser(other);
+                    setMessages([]);
+                    setConversationId(null);
+                } else if (id) {
+                    // Existing conversation
+                    const conversationData = await getConversation(id);
+                    const otherId = conversationData.user_id_1 === me.userId
+                        ? conversationData.user_id_2
+                        : conversationData.user_id_1;
+                    const other = await getUser(otherId);
+                    setOtherUser(other);
+                    setMessages(conversationData.messages || []);
+                    setConversationId(id);
+                }
             } catch (e) {
-                console.error("Erreur chargement historique:", e);
+                console.error("Erreur chargement:", e);
+                toast.current?.show({ severity: "error", summary: "Erreur", detail: "Impossible de charger la conversation" });
             } finally {
                 setLoading(false);
             }
         };
-        loadHistory();
+        init();
+    }, [id, newUserId, isNewConversation]);
 
+    // WebSocket connection
+    useEffect(() => {
+        if (!conversationId) return;
+
+        const token = localStorage.getItem('authToken');
+        if (!token) return;
+
+        const socket = new SockJSClient('http://localhost:8080/ws');
         const client = new Client({
             webSocketFactory: () => socket,
             connectHeaders: {
                 Authorization: `Bearer ${token}`
             },
             onConnect: () => {
-                console.log("Connecté au Chat WebSocket");
-
                 client.subscribe('/user/queue/messages', (message) => {
                     const receivedMsg: MessageData = JSON.parse(message.body);
                     setMessages((prev) => [...prev, receivedMsg]);
@@ -80,17 +103,35 @@ const ConversationPage = () => {
         return () => {
             client.deactivate();
         };
-    }, [id]);
+    }, [conversationId]);
 
-    const handleSendMessage = () => {
-        if (!messageText.trim() || !clientRef.current || !id) return;
-
-        setMessageText(messageText.trim());
-
-        sendMessage(id, messageText, userId).then(r=>console.log(r));
-
-
+    /**
+     * Handle sending a message
+     */
+    const handleSendMessage = async () => {
+        if (!messageText.trim() || !currentUserId) return;
+        const text = messageText.trim();
         setMessageText("");
+        setSending(true);
+
+        try {
+            if (isNewConversation && !conversationId && newUserId) {
+                // Create new conversation and send first message
+                const conv = await createOrGetConversation(currentUserId, newUserId);
+                await sendMessage(conv.dmId!, text, currentUserId);
+
+                // Navigate to the real conversation URL
+                navigate(`/conv/${conv.dmId}`, { replace: true });
+                toast.current?.show({ severity: "success", summary: "Envoyé", detail: "Conversation créée !" });
+            } else if (conversationId) {
+                // Send to existing conversation
+                await sendMessage(conversationId, text, currentUserId);
+            }
+        } catch (e) {
+            console.error(e);
+            toast.current?.show({ severity: "error", summary: "Erreur", detail: "Impossible d'envoyer le message" });
+        }
+        setSending(false);
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -107,8 +148,12 @@ const ConversationPage = () => {
             </div>
         );
     }
+
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 h-screen bg-white text-black font-sans flex flex-col">
+            <Toast ref={toast} />
+
+            {/* Header */}
             <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-gray-100">
                 <Button
                     icon="pi pi-arrow-left"
@@ -116,7 +161,7 @@ const ConversationPage = () => {
                     rounded
                     aria-label="Retour"
                     className="!text-black hover:!bg-gray-100 !w-9 !h-9"
-                    onClick={() =>navigate(-1) }
+                    onClick={() => navigate(-1)}
                 />
                 <div className="flex items-center gap-3 flex-1">
                     <Avatar
@@ -132,26 +177,29 @@ const ConversationPage = () => {
                         <span className="text-xs text-gray-500">@{otherUser?.username || "user"}</span>
                     </div>
                 </div>
-                <Button
-                    icon="pi pi-ellipsis-v"
-                    rounded
-                    text
-                    className="!text-black hover:!bg-gray-100"
-                    aria-label="Options"
-                />
+                {isNewConversation && (
+                    <span className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full">Nouveau</span>
+                )}
             </div>
 
+            {/* Messages area */}
             <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2 bg-gray-50/30">
                 {messages.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center px-8">
                         <i className="pi pi-comments text-6xl text-gray-300 mb-4"></i>
-                        <h3 className="text-xl font-bold text-gray-700 mb-2">Aucun message</h3>
-                        <p className="text-gray-500 text-sm">Commencez la conversation en envoyant un message !</p>
+                        <h3 className="text-xl font-bold text-gray-700 mb-2">
+                            {isNewConversation ? "Nouvelle conversation" : "Aucun message"}
+                        </h3>
+                        <p className="text-gray-500 text-sm">
+                            {isNewConversation
+                                ? `Envoyez votre premier message à ${otherUser?.name || otherUser?.username} !`
+                                : "Commencez la conversation en envoyant un message !"
+                            }
+                        </p>
                     </div>
                 ) : (
                     messages.map((msg, idx) => {
-                        const isMe = msg.from === userId;
-                        console.log(isMe)
+                        const isMe = msg.from === currentUserId;
                         return (
                             <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-end gap-2`}>
                                 {!isMe && (
@@ -164,16 +212,15 @@ const ConversationPage = () => {
                                     />
                                 )}
                                 <div
-                                    className={`max-w-[70%] px-4 py-2 rounded-3xl text-[15px] shadow-sm break-words ${
-                                        isMe
-                                            ? 'bg-[#1d3557] text-white rounded-br-md'
-                                            : 'bg-white text-gray-800 border border-gray-100 rounded-bl-md'
-                                    }`}
+                                    className={`max-w-[70%] px-4 py-2 rounded-3xl text-[15px] shadow-sm break-words ${isMe
+                                        ? 'bg-[#1d3557] text-white rounded-br-md'
+                                        : 'bg-white text-gray-800 border border-gray-100 rounded-bl-md'
+                                        }`}
                                 >
                                     <p className="m-0 leading-relaxed">{msg.text}</p>
                                     {msg.sentAt && (
                                         <span className={`text-[10px] block mt-1 ${isMe ? 'text-gray-300' : 'text-gray-400'}`}>
-                                            {new Date(msg.sentAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                            {new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         </span>
                                     )}
                                 </div>
@@ -193,6 +240,7 @@ const ConversationPage = () => {
                 <div ref={messagesEndRef} />
             </div>
 
+            {/* Message input */}
             <div className="sticky bottom-0 bg-white border-t border-gray-100 p-4">
                 <div className="flex items-center gap-2">
                     <div className="flex-1 relative">
@@ -200,20 +248,20 @@ const ConversationPage = () => {
                             value={messageText}
                             onChange={(e) => setMessageText(e.target.value)}
                             onKeyUp={handleKeyPress}
-                            placeholder="Envoyer un message..."
+                            placeholder={isNewConversation ? "Écrivez votre premier message..." : "Envoyer un message..."}
                             className="w-full !rounded-full !bg-gray-100 !border-0 !pl-4 !pr-12 !py-3 focus:!ring-2 focus:!ring-[#1d3557]/20"
                         />
                     </div>
                     <Button
                         icon="pi pi-send"
                         rounded
-                        className={`!w-10 !h-10 ${
-                            messageText.trim()
-                                ? '!bg-[#1d3557] !border-[#1d3557] hover:!bg-[#14283f]'
-                                : '!bg-gray-300 !border-gray-300 cursor-not-allowed'
-                        }`}
+                        loading={sending}
+                        className={`!w-10 !h-10 ${messageText.trim()
+                            ? '!bg-[#1d3557] !border-[#1d3557] hover:!bg-[#14283f]'
+                            : '!bg-gray-300 !border-gray-300 cursor-not-allowed'
+                            }`}
                         onClick={handleSendMessage}
-                        disabled={!messageText.trim()}
+                        disabled={!messageText.trim() || sending}
                         aria-label="Envoyer"
                     />
                 </div>
