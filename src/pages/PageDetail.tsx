@@ -7,9 +7,12 @@ import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
 import type { MenuItem } from 'primereact/menuitem';
-import { getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage } from '../services';
-import type { PageData, UserData } from '../types';
 import { ProgressSpinner } from "primereact/progressspinner";
+
+// IMPORTS AJOUTÉS
+import Post from '../components/Post';
+import { getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage, getPosts } from '../services';
+import type { PageData, UserData, PostsData } from '../types';
 
 /**
  * The page detail component
@@ -24,6 +27,9 @@ export default function PageDetail() {
     const [page, setPage] = useState<PageData | null>(null);
     const [loading, setLoading] = useState(true);
     const [isMember, setIsMember] = useState(false);
+
+    // ÉTAT POUR LES POSTS AJOUTÉ
+    const [posts, setPosts] = useState<PostsData>([]);
 
     const [currentUserId, setCurrentUserId] = useState<string | null>(null);
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
@@ -42,7 +48,7 @@ export default function PageDetail() {
     const [editTheme, setEditTheme] = useState("");
     const [editImage, setEditImage] = useState("");
     const [updating, setUpdating] = useState(false);
-    const [imageError, setImageError] = useState(false); // Gestion erreur image
+    const [imageError, setImageError] = useState(false);
 
     useEffect(() => {
         const loadAllData = async () => {
@@ -50,9 +56,19 @@ export default function PageDetail() {
             setLoading(true);
             setImageError(false);
             try {
+                // 1. Charger les infos de la page
                 const pageData = await getPage(id);
                 setPage(pageData);
 
+                // 2. Charger les posts de cette page (AJOUT)
+                try {
+                    const pagePosts = await getPosts(id); // On passe l'ID de la page
+                    setPosts(Array.isArray(pagePosts) ? [...pagePosts].reverse() : []);
+                } catch (e) {
+                    console.error("Erreur chargement posts page", e);
+                }
+
+                // 3. Charger l'utilisateur courant
                 try {
                     const userData = await getMe();
                     const realUserId = userData.userId;
@@ -78,7 +94,6 @@ export default function PageDetail() {
     }, [id]);
 
     // === Permissions ===
-    // isCreator fonctionnera maintenant que le backend renvoie userId dans le PageDTO
     const isCreator = page?.userId && currentUser?.userId && page.userId === currentUser.userId;
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const canEdit = isCreator || isAdmin;
@@ -163,7 +178,7 @@ export default function PageDetail() {
 
             const newPage = await updatePage(page.pageId, updatedData);
             setPage(newPage);
-            setImageError(false); // Reset de l'erreur d'image si l'URL change
+            setImageError(false);
             toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Page mise à jour !' });
             setShowUpdateDialog(false);
         } catch (e) {
@@ -195,8 +210,6 @@ export default function PageDetail() {
             <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100">
                 <Button icon="pi pi-arrow-left" text rounded onClick={() => navigate('/pages')} className="text-black" />
                 <h1 className="text-xl font-bold capitalize flex-1">{page.theme}</h1>
-
-                {/* 3 petits points (visible seulement si Admin ou Créateur) */}
                 {canEdit && (
                     <Button
                         icon="pi pi-ellipsis-v"
@@ -255,12 +268,25 @@ export default function PageDetail() {
                         <span className="text-gray-500 text-sm italic">Invitation requise pour rejoindre</span>
                     )}
                 </div>
-                <div className="mt-8 border-t border-gray-100 pt-8 text-center text-gray-400">
-                    <i className="pi pi-comments text-3xl mb-2"></i>
-                    <p>Le fil d'actualité de ce thème arrivera bientôt.</p>
+
+                {/* SECTION POSTS : Remplacement du placeholder par la liste des posts */}
+                <div className="mt-8 border-t border-gray-100 pt-8">
+                    {posts.length === 0 ? (
+                        <div className="text-center text-gray-400">
+                            <i className="pi pi-comments text-3xl mb-2"></i>
+                            <p>Aucun post dans cette communauté pour le moment.</p>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col gap-4">
+                            {posts.map((post) => (
+                                <Post key={post.postId} post={post} />
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
 
+            {/* DIALOGUES (Invitation, Membres, Modif) - Inchangés */}
             <Dialog header="Inviter un membre" visible={showInviteDialog} style={{ width: '90%', maxWidth: '500px' }} onHide={() => setShowInviteDialog(false)}>
                 <div className="flex flex-col gap-4 pt-4">
                     <InputText value={searchQuery} onChange={(e) => handleSearch(e.target.value)} placeholder="Rechercher un utilisateur..." className="w-full" autoFocus />
@@ -277,6 +303,7 @@ export default function PageDetail() {
                     </div>
                 </div>
             </Dialog>
+
             <Dialog header={`Membres (${members.length})`} visible={showMembersDialog} style={{ width: '90%', maxWidth: '500px' }} onHide={() => setShowMembersDialog(false)}>
                 {loadingMembers ? (<div className="flex justify-center p-8"><ProgressSpinner style={{ width: '50px', height: '50px' }} /></div>) : (
                     <div className="flex flex-col gap-2 max-h-80 overflow-y-auto pt-2">

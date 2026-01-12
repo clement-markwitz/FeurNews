@@ -6,12 +6,18 @@ import { API_URL } from "../utils/constant";
  * @returns {Promise<PostsData>} The posts
  * @throws {Error} If the user is not logged in
  */
-export const getPosts = async (): Promise<PostsData> => {
+export const getPosts = async (pageId?: string): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
 
     if (!token) throw new Error('No auth token found');
 
-    const res = await fetch(`${API_URL}/posts`, {
+    // Construction de l'URL avec le paramètre
+    let url = `${API_URL}/posts`;
+    if (pageId) {
+        url += `?pageId=${pageId}`;
+    }
+
+    const res = await fetch(url, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',

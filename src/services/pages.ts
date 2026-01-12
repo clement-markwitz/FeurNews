@@ -180,3 +180,19 @@ export const updatePage = async (pageId: string, pageData: Partial<PageData>): P
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
 }
+// Ajoutez cette fonction
+export const getMyFollowedPages = async (): Promise<PageData[]> => { // Assurez-vous d'avoir un type PageData ou PageDTO
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error("Non authentifié");
+
+    const res = await fetch(`${API_URL}/users/me/pages`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`Erreur lors de la récupération des pages (${res.status})`);
+    return res.json();
+}
