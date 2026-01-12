@@ -533,7 +533,6 @@ const UserProfil: React.FC = () => {
                                 tooltipOptions={{ position: 'bottom' }}
                                 onClick={openBlockedDialog}
                             />
-                            {/* Modification ici : on ajoute la condition !isAdmin */}
                             {!isAdmin && (
                                 <Button
                                     icon="pi pi-trash"
