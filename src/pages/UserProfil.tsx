@@ -12,8 +12,7 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser, deleteUser,
-    getPosts
+    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation,getPosts
 } from '../services';
 
 // PrimeReact
@@ -36,7 +35,7 @@ import Post from "../components/Post.tsx";
 import Page404 from "./Page404.tsx";
 
 // === Types ===
-import type { PostData, UserData } from "../types";
+import type {ConversationData, PostData, UserData} from "../types";
 
 /**
  * The user profil component
@@ -76,7 +75,7 @@ const UserProfil: React.FC = () => {
     const [editCountry, setEditCountry] = useState("");
     const [editZip, setEditZip] = useState("");
     const [editAvatar, setEditAvatar] = useState<string | null>(null);
-
+    const [conversation, setConversation] = useState<ConversationData | null>(null);
     // Menu - ban - block
     const menuRef = useRef<Menu>(null);
 
@@ -84,6 +83,7 @@ const UserProfil: React.FC = () => {
     const [showBlockedDialog, setShowBlockedDialog] = useState(false);
     const [blockedUsers, setBlockedUsers] = useState<UserData[]>([]);
     const [loadingBlocked, setLoadingBlocked] = useState(false);
+
 
 
     useEffect(() => {
@@ -99,6 +99,15 @@ const UserProfil: React.FC = () => {
                     userData = await getMe();
                 } else {
                     userData = await getUser(id);
+                }
+                if (currentUser && currentUser.userId && id !== 'me' && userData.userId !== currentUser.userId) {
+                    try {
+                        const conv = await getConversationBetween(currentUser.userId, userData.userId);
+                        setConversation(conv);
+                    } catch (err) {
+                        console.log("Pas de conversation existante ou erreur", err);
+                        setConversation(null);
+                    }
                 }
 
                 if (!userData) throw new Error("User not found");
@@ -125,12 +134,10 @@ const UserProfil: React.FC = () => {
 
         fetchProfileData();
 
-    }, [id]);
-
+    }, [id,currentUser]);
     useEffect(() => {
         getMe().then(data => setCurrentUser(data)).catch(() => console.log("Visiteur non connecté"));
     }, []);
-
     useEffect(() => {
         if (currentUser && followers && followers.length > 0) {
             const found = followers.some(f => f.username === currentUser.username);
@@ -520,12 +527,6 @@ const UserProfil: React.FC = () => {
                             {isFollowing ? (
                                 <>
                                     <Button
-                                        label="Abonné"
-                                        icon="pi pi-check"
-                                        className="p-button-outlined !border-gray-300 !text-gray-500 !opacity-100 rounded-full font-bold px-6 cursor-default"
-                                        size="small"
-                                    />
-                                    <Button
                                         label="Se désabonner"
                                         icon="pi pi-times"
                                         loading={followLoading}
@@ -542,6 +543,31 @@ const UserProfil: React.FC = () => {
                                     onClick={handleFollow}
                                     className="!bg-black !border-black !text-white hover:!bg-gray-800 rounded-full font-bold px-6"
                                     size="small"
+                                />
+                            )}
+                            {!isSelf && (
+                                <Button
+                                    label={conversation ? "message" : "creer conversation"}
+                                    icon="pi pi-envelope"
+                                    className="!bg-white !border !border-gray-300 !text-gray-800 !font-bold !rounded-full !px-5 hover:!bg-gray-50 hover:!border-gray-400 hover:shadow-md transition-all duration-200"
+                                    size="small"
+                                    onClick={() => {
+                                        if (conversation) {
+                                            navigate(`/conv/${conversation.dmId}`);
+                                        } else {
+                                            createConversation(currentUser?.userId,id).then((conv)=>{navigate(`/conv/${conv.dmId}`)});
+                                        }
+                                    }}
+                                />
+                            )}
+                            {isAdmin && (
+                                <Button
+                                    icon="pi pi-trash"
+                                    className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
+                                    outlined
+                                    tooltip="Supprimer ce compte (Admin)"
+                                    tooltipOptions={{ position: 'bottom' }}
+                                    onClick={handleDeleteUser}
                                 />
                             )}
                         </div>
