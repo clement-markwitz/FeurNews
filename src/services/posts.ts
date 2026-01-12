@@ -132,20 +132,19 @@ export const createNote = async (postId: string, comment: string, score: number 
  * @returns {Promise<void>}
  * @throws {Error} If the user is not logged in or authorized
  */
-export const deleteNote = async (postId: string, noteId: string): Promise<boolean> => {
-    try {
-        const response = await fetch(`${API_URL}/posts/${postId}/notes/${noteId}`, {
-            method: 'DELETE',
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`, // Récupération du token
-                'Content-Type': 'application/json'
-            }
-        });
+export const deleteNote = async (postId: string, noteId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
 
-        return response.status === 204; // No Content signifie que la suppression a réussi
-    } catch (error) {
-        console.error("Erreur lors de la suppression du commentaire:", error);
-        return false;
+    const res = await fetch(`${API_URL}/posts/${postId}/notes/${noteId}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la suppression du commentaire: ${res.status}`);
     }
 };
 

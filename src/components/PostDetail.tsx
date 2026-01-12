@@ -42,15 +42,9 @@ const PostDetail: React.FC = () => {
         setSubmitting(true);
 
         try {
-            const createdNote = await createNote(id, newComment, 5);
-            // Add the new comment to local state instead of reloading from server
-            // to avoid bringing back comments that were "deleted" locally but still in DB
-            if (post) {
-                setPost({
-                    ...post,
-                    notes: [...post.notes, createdNote]
-                });
-            }
+            await createNote(id, newComment, 5);
+            // Reload data from server to get updated comments
+            loadPostData(id);
             setNewComment('');
             toast.current?.show({ severity: 'success', summary: 'Envoyé', detail: 'Votre réponse a été publiée' });
         } catch (error) {
@@ -66,14 +60,8 @@ const PostDetail: React.FC = () => {
 
         try {
             await deleteNote(id, noteId);
-            // Optimistic update: remove the comment from local state immediately
-            // instead of reloading from server (which might still have the comment if backend didn't delete)
-            if (post) {
-                setPost({
-                    ...post,
-                    notes: post.notes.filter(note => note.id !== noteId)
-                });
-            }
+            // Reload data from server - backend now properly deletes from MongoDB
+            loadPostData(id);
             toast.current?.show({ severity: 'success', summary: 'Supprimé', detail: 'Commentaire supprimé' });
         } catch (error) {
             console.error(error);
