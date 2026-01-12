@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -6,10 +6,21 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
-import type { MenuItem } from 'primereact/menuitem';
-import { getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage } from '../services';
+import type {MenuItem, MenuItemOptions} from 'primereact/menuitem';
+import {
+    getPage,
+    joinPage,
+    searchUsers,
+    isUserMemberOfPage,
+    getMe,
+    getUser,
+    getPageMembers,
+    updatePage,
+    deletePage
+} from '../services';
 import type { PageData, UserData } from '../types';
 import { ProgressSpinner } from "primereact/progressspinner";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 
 /**
  * The page detail component
@@ -77,11 +88,56 @@ export default function PageDetail() {
         loadAllData();
     }, [id]);
 
-    // === Permissions ===
-    // isCreator fonctionnera maintenant que le backend renvoie userId dans le PageDTO
+
     const isCreator = page?.userId && currentUser?.userId && page.userId === currentUser.userId;
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const canEdit = isCreator || isAdmin;
+
+    const dangerItemRenderer = (item: MenuItem, options: MenuItemOptions) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 cursor-pointer p-3 w-full no-underline"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="font-bold !text-red-600 mx-2" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    };
+
+    const handleDeletePage = async () => {
+        if (!page) return;
+
+        try {
+            await deletePage(page.pageId);
+            toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Page supprimée' });
+            setTimeout(() => {
+                navigate('/pages');
+            }, 1000);
+        } catch (error) {
+            console.error(error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible de supprimer la page.' });
+        }
+    }
+
+    const confirmDelete = () => {
+        confirmDialog({
+            message: 'Êtes-vous sûr de vouloir supprimer cette page ? Cette action est irréversible.',
+            header: 'Confirmation de suppression',
+            icon: 'pi pi-exclamation-triangle',
+            acceptLabel: 'Oui, supprimer',
+            rejectLabel: 'Annuler',
+            acceptClassName: 'p-button-danger',
+            accept: handleDeletePage
+        });
+    };
 
     const menuItems: MenuItem[] = [
         {
@@ -90,16 +146,14 @@ export default function PageDetail() {
                 {
                     label: 'Modifier',
                     icon: 'pi pi-pencil',
-                    command: () => openEditDialog()
+                    command: () => openEditDialog(),
                 },
                 {
                     label: 'Supprimer',
                     icon: 'pi pi-trash',
                     className: 'text-red-600',
-                    command: () => {
-                        console.log("Supprimer cliqué");
-                        toast.current?.show({ severity: 'info', summary: 'Info', detail: 'Suppression gérée ailleurs' });
-                    }
+                    command: confirmDelete,
+                    template: dangerItemRenderer
                 }
             ]
         }
@@ -190,13 +244,13 @@ export default function PageDetail() {
     return (
         <div className="min-h-screen bg-white pb-20">
             <Toast ref={toast} />
+            <ConfirmDialog />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_page" />
 
             <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100">
                 <Button icon="pi pi-arrow-left" text rounded onClick={() => navigate('/pages')} className="text-black" />
                 <h1 className="text-xl font-bold capitalize flex-1">{page.theme}</h1>
 
-                {/* 3 petits points (visible seulement si Admin ou Créateur) */}
                 {canEdit && (
                     <Button
                         icon="pi pi-ellipsis-v"
