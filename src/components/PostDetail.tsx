@@ -5,8 +5,8 @@ import { Avatar } from 'primereact/avatar';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
 
-import {getPostWithNotes, createNote} from '../services/api';
-import type {PostWithNotes} from '../types/api';
+import { getPostWithNotes, createNote } from '../services';
+import type { PostWithNotes } from '../types';
 
 const PostDetail: React.FC = () => {
     const { id } = useParams();

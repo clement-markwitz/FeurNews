@@ -1,4 +1,3 @@
-
 const PostImages = ({ images }: { images: string[] }) => {
     const count = images.length;
     if (count === 0) return null;
@@ -49,6 +48,7 @@ const PostImages = ({ images }: { images: string[] }) => {
                 </div>
             ))}
         </div>
-    );}
+    );
+}
 
 export default PostImages;
