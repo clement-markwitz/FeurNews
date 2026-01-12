@@ -74,6 +74,36 @@ export const sendMessage = async (conversationId: string, text: string, userId?:
         headers: { 'Authorization': `Bearer ${token}`}
     });
     if (!res.ok) {
-    throw new Error("Impossible de supprimer la conversation");}
+    throw new Error("Impossible d'envoyer un message a la conversation");}
+    return res.json();
+}
+export const getConversationBetween = async (userId1: string | undefined, userId2: string): Promise<null> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/messages/conversations/between?userId1=${userId1}&userId2=${userId2}`, {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${token}`}
+    });
+    if (res.status === 404) {
+        return null;
+    }
+    if (!res.ok) {
+        throw new Error("Impossible de recuperer la conversation");
+    }
+    return res.json();
+}
+export const createConversation = async (userId1: string | undefined, userId2: string | undefined): Promise<ConversationData> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/messages/conversations?userId1=${userId1}&userId2=${userId2}`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error("Impossible de créer ou récupérer la conversation");
+    }
+
     return res.json();
 }
