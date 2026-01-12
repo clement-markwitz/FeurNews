@@ -84,9 +84,7 @@ const UserProfil: React.FC = () => {
     const [blockedUsers, setBlockedUsers] = useState<UserData[]>([]);
     const [loadingBlocked, setLoadingBlocked] = useState(false);
 
-    useEffect(() => {
-        getMe().then(data => setCurrentUser(data)).catch(() => console.log("Visiteur non connecté"));
-    }, []);
+
 
     useEffect(() => {
         if (!id) return;
@@ -136,7 +134,9 @@ const UserProfil: React.FC = () => {
         fetchProfileData();
 
     }, [id,currentUser]);
-
+    useEffect(() => {
+        getMe().then(data => setCurrentUser(data)).catch(() => console.log("Visiteur non connecté"));
+    }, []);
     useEffect(() => {
         if (currentUser && followers && followers.length > 0) {
             const found = followers.some(f => f.username === currentUser.username);
@@ -521,6 +521,21 @@ const UserProfil: React.FC = () => {
                                     size="small"
                                 />
                             )}
+                            {!isSelf && (
+                                <Button
+                                    label={conversation ? "message" : "creer conversation"}
+                                    icon="pi pi-envelope"
+                                    className="!bg-white !border !border-gray-300 !text-gray-800 !font-bold !rounded-full !px-5 hover:!bg-gray-50 hover:!border-gray-400 hover:shadow-md transition-all duration-200"
+                                    size="small"
+                                    onClick={() => {
+                                        if (conversation) {
+                                            navigate(`/conv/${conversation.dmId}`);
+                                        } else {
+                                            createConversation(currentUser?.userId,id).then((conv)=>{navigate(`/conv/${conv.dmId}`)});
+                                        }
+                                    }}
+                                />
+                            )}
                             {isAdmin && (
                                 <Button
                                     icon="pi pi-trash"
@@ -533,6 +548,7 @@ const UserProfil: React.FC = () => {
                             )}
                         </div>
                     )}
+
 
                     {isSelf && (
                         <div className="mt-3 flex gap-2">
@@ -661,6 +677,8 @@ const UserProfil: React.FC = () => {
                             )}
                         </TabPanel>
                     )}
+
+
                 </TabView>
             </div>
 
