@@ -98,7 +98,7 @@ export interface MessageData {
 }
 
 export interface ConversationData{
-    user1Id: string;
-    user2Id: string;
+    user_id_1: string;
+    user_id_2: string;
     messages?: MessageData[];
 }
