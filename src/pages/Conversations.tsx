@@ -60,7 +60,7 @@ const Conversations: React.FC = () => {
             accept: async () => {
                 try {
                     await deleteConversation(convId);
-                    setConversations(prev => prev.filter(c => c.id !== convId));
+                    setConversations(prev => prev.filter(c => c.dm_id !== convId));
                     toast.current?.show({ severity: "success", summary: "Supprimé", detail: "Conversation supprimée" });
                 } catch (e) {
                     console.error(e);
@@ -97,8 +97,8 @@ const Conversations: React.FC = () => {
                 </div>
             ) : (
                 conversations.map((c, index) => (
-                    <div key={c.id || index} className="flex items-center gap-3 p-4 border-b border-gray-100 hover:bg-gray-50">
-                        <div className="flex-1 flex items-center gap-3 cursor-pointer" onClick={() => navigate(`/messages/${c.id}`)}>
+                    <div key={c.dm_id || index} className="flex items-center gap-3 p-4 border-b border-gray-100 hover:bg-gray-50">
+                        <div className="flex-1 flex items-center gap-3 cursor-pointer" onClick={() => navigate(`/conv/${c.dm_id}`)}>
                             <Avatar
                                 image={c.otherUser?.avatarUrl}
                                 label={c.otherUser?.username?.charAt(0).toUpperCase()}
@@ -124,7 +124,7 @@ const Conversations: React.FC = () => {
                             rounded
                             className="!text-gray-500 hover:!bg-gray-100"
                             onClick={(e) => {
-                                selectedConvRef.current = c.id || null;
+                                selectedConvRef.current = c.dm_id || null;
                                 menu.current?.toggle(e);
                             }}
                         />
