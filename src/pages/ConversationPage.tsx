@@ -42,7 +42,6 @@ const ConversationPage = () => {
         const init = async () => {
             setLoading(true);
             try {
-<<<<<<< HEAD
                 const me = await getMe();
                 setCurrentUser(me);
                 setCurrentUserId(me.userId);
@@ -64,15 +63,6 @@ const ConversationPage = () => {
                     setMessages(conversationData.messages || []);
                     setConversationId(id);
                 }
-=======
-                const conversationData = await getConversation(id);
-                const user: UserData = await getMe();
-                const otherUser: UserData = await getUser(conversationData.user_id_2==user.userId ? conversationData.user_id_1 : conversationData.user_id_2);
-                setUserId(user.userId);
-                setOtherUser(otherUser);
-                setCurrentUser(user);
-                setMessages(conversationData.messages || []);
->>>>>>> dev
             } catch (e) {
                 console.error("Erreur chargement:", e);
                 toast.current?.show({ severity: "error", summary: "Erreur", detail: "Impossible de charger la conversation" });
