@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -6,8 +6,21 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
-import type { MenuItem } from 'primereact/menuitem';
+import type {MenuItem, MenuItemOptions} from 'primereact/menuitem';
+import {
+    getPage,
+    joinPage,
+    searchUsers,
+    isUserMemberOfPage,
+    getMe,
+    getUser,
+    getPageMembers,
+    updatePage,
+    deletePage, kickMemberFromPage
+} from '../services';
+import type { PageData, UserData } from '../types';
 import { ProgressSpinner } from "primereact/progressspinner";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 
 // IMPORTS AJOUTÉS
 import Post from '../components/Post';
@@ -56,7 +69,6 @@ export default function PageDetail() {
             setLoading(true);
             setImageError(false);
             try {
-                // 1. Charger les infos de la page
                 const pageData = await getPage(id);
                 setPage(pageData);
 
@@ -94,9 +106,78 @@ export default function PageDetail() {
     }, [id]);
 
     // === Permissions ===
+    // isCreator fonctionnera maintenant que le backend renvoie userId dans le PageDTO
     const isCreator = page?.userId && currentUser?.userId && page.userId === currentUser.userId;
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const canEdit = isCreator || isAdmin;
+
+    const dangerItemRenderer = (item: MenuItem, options: MenuItemOptions) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 cursor-pointer p-3 w-full no-underline"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="font-bold !text-red-600 mx-2" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    };
+
+    const handleDeletePage = async () => {
+        if (!page) return;
+
+        try {
+            await deletePage(page.pageId);
+            toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Page supprimée' });
+            setTimeout(() => {
+                navigate('/pages');
+            }, 1000);
+        } catch (error) {
+            console.error(error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible de supprimer la page.' });
+        }
+    }
+
+    const confirmDelete = () => {
+        confirmDialog({
+            message: 'Êtes-vous sûr de vouloir supprimer cette page ? Cette action est irréversible.',
+            header: 'Confirmation de suppression',
+            icon: 'pi pi-exclamation-triangle',
+            acceptLabel: 'Oui, supprimer',
+            rejectLabel: 'Annuler',
+            acceptClassName: 'p-button-danger',
+            accept: handleDeletePage
+        });
+    };
+
+    const handleKickMember = (userId: string) => {
+        confirmDialog({
+            message: 'Êtes-vous sûr de vouloir expulser ce membre de la page ?',
+            header: 'Confirmation d\'expulsion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptLabel: 'Oui, expulser',
+            rejectLabel: 'Annuler',
+            acceptClassName: 'p-button-danger',
+            accept: async () => {
+                if (!page) return;
+                try {
+                    await kickMemberFromPage(page.pageId, userId);
+                    toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Membre expulsé.' });
+                    setMembers(prevMembers => prevMembers.filter(member => member.userId !== userId));
+                } catch (error) {
+                    console.error(error);
+                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible d\'expulser le membre.' });
+                }
+            }
+        });
+    }
 
     const menuItems: MenuItem[] = [
         {
@@ -105,16 +186,14 @@ export default function PageDetail() {
                 {
                     label: 'Modifier',
                     icon: 'pi pi-pencil',
-                    command: () => openEditDialog()
+                    command: () => openEditDialog(),
                 },
                 {
                     label: 'Supprimer',
                     icon: 'pi pi-trash',
                     className: 'text-red-600',
-                    command: () => {
-                        console.log("Supprimer cliqué");
-                        toast.current?.show({ severity: 'info', summary: 'Info', detail: 'Suppression gérée ailleurs' });
-                    }
+                    command: confirmDelete,
+                    template: dangerItemRenderer
                 }
             ]
         }
@@ -205,11 +284,13 @@ export default function PageDetail() {
     return (
         <div className="min-h-screen bg-white pb-20">
             <Toast ref={toast} />
+            <ConfirmDialog />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_page" />
 
             <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100">
                 <Button icon="pi pi-arrow-left" text rounded onClick={() => navigate('/pages')} className="text-black" />
                 <h1 className="text-xl font-bold capitalize flex-1">{page.theme}</h1>
+
                 {canEdit && (
                     <Button
                         icon="pi pi-ellipsis-v"
@@ -286,7 +367,6 @@ export default function PageDetail() {
                 </div>
             </div>
 
-            {/* DIALOGUES (Invitation, Membres, Modif) - Inchangés */}
             <Dialog header="Inviter un membre" visible={showInviteDialog} style={{ width: '90%', maxWidth: '500px' }} onHide={() => setShowInviteDialog(false)}>
                 <div className="flex flex-col gap-4 pt-4">
                     <InputText value={searchQuery} onChange={(e) => handleSearch(e.target.value)} placeholder="Rechercher un utilisateur..." className="w-full" autoFocus />
@@ -303,7 +383,6 @@ export default function PageDetail() {
                     </div>
                 </div>
             </Dialog>
-
             <Dialog header={`Membres (${members.length})`} visible={showMembersDialog} style={{ width: '90%', maxWidth: '500px' }} onHide={() => setShowMembersDialog(false)}>
                 {loadingMembers ? (<div className="flex justify-center p-8"><ProgressSpinner style={{ width: '50px', height: '50px' }} /></div>) : (
                     <div className="flex flex-col gap-2 max-h-80 overflow-y-auto pt-2">
@@ -311,6 +390,10 @@ export default function PageDetail() {
                             <div key={user.userId} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded cursor-pointer transition-colors hover:shadow-sm" onClick={() => { setShowMembersDialog(false); navigate(`/${user.userId}`); }}>
                                 <Avatar image={user.avatarUrl} label={user.username?.charAt(0).toUpperCase()} shape="circle" size="large" />
                                 <div className="flex flex-col"><span className="font-bold">{user.username}</span>{user.bio && <span className="text-sm text-gray-500 truncate w-48">{user.bio}</span>}</div>
+                                {/* Put a kick button only for admins or creators, and not for themselves */}
+                                {(canEdit && user.userId !== currentUserId) && (
+                                    <Button icon="pi pi-times" rounded text size="small" className="ml-auto !text-red-600 hover:!bg-red-50" onClick={(e) => { e.stopPropagation(); handleKickMember(user.userId); }} />
+                                )}
                             </div>
                         )) : (<div className="text-center text-gray-500">Aucun membre trouvé</div>)}
                     </div>

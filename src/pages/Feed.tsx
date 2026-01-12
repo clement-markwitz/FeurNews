@@ -5,12 +5,16 @@ import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
-// SUPPRESSION des imports TabView inutiles
 import Post from "../components/Post.tsx";
 import { getMyFollowedPages } from "../services/pages";
 import type { PostsData, PostData } from "../types";
 import { getPosts, createPost } from "../services";
 
+/**
+ * Convert a file to a base64 string
+ * @param {File} file The file to convert
+ * @returns {Promise<string>} The base64 string
+ */
 const fileToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -58,7 +62,7 @@ const Feed: React.FC = () => {
 
     const loadPosts = async () => {
         try {
-            const data = await getPosts(activeTab || undefined);
+            const data = await getPosts();
             setPosts(Array.isArray(data) ? [...data].reverse() : data);
         } catch (error) {
             console.error("Erreur feed :", error);
@@ -75,6 +79,10 @@ const Feed: React.FC = () => {
         return () => window.removeEventListener('refreshFeed', handleRefresh);
     }, [activeTab]);
 
+    /** 
+     * Add images to the post
+     * @param {FileUploadSelectEvent} e The event
+     */
     const onImageSelect = async (e: FileUploadSelectEvent) => {
         if (!e.files?.length) return;
         try {
@@ -88,14 +96,20 @@ const Feed: React.FC = () => {
         }
     };
 
+    /**
+     * Remove an image from the post
+     * @param {number} index The index of the image to remove
+     */
     const removeImage = (index: number) => {
         setSelectedImages(prev => prev.filter((_, i) => i !== index));
     };
 
+    /**
+     * Handle the post submission
+     */
     const handlePostSubmit = async () => {
         if (!text.trim() && selectedImages.length === 0) return;
         setLoading(true);
-
         const newPost: PostData = {
             text,
             theme: theme || "Général",
@@ -103,14 +117,12 @@ const Feed: React.FC = () => {
             likedBy: [],
             userId: "",
             postId: "",
-            // Maintenant que le type est corrigé dans posts.ts, ceci ne fera plus d'erreur
             pageId: activeTab || undefined
         };
 
         try {
             const createdPost = await createPost(newPost, token);
             setPosts([createdPost, ...posts]);
-
             toast.current?.show({ severity: 'success', summary: 'Publié !' });
             setText(''); setTheme(''); setSelectedImages([]);
             fileUploadRef.current?.clear();
@@ -197,6 +209,12 @@ const Feed: React.FC = () => {
                         <Post
                             key={post.postId || index}
                             post={post}
+                            onPostDeleted={(postId) => {
+                                setPosts(prev => prev.filter(p => p.postId !== postId));
+                            }}
+                            onPostUpdated={(updatedPost) => {
+                                setPosts(prev => prev.map(p => p.postId === updatedPost.postId ? updatedPost : p));
+                            }}
                         />
                     ))
                 )}

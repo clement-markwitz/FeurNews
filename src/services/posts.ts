@@ -197,3 +197,31 @@ export const getUserNote = async (postId: string, userId: string): Promise<NoteD
     return res.json();
 }
 
+// src/services/posts.ts
+
+export const updatePost = async (postId: string, data: Partial<PostData>): Promise<PostData> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}`, {
+        method: 'PUT', // ou PATCH selon votre backend
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (!res.ok) throw new Error("Erreur modification post");
+    return res.json();
+};
+
+export const deletePost = async (postId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/${postId}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error("Erreur suppression post");
+};
