@@ -203,10 +203,7 @@ const Post: React.FC<PostParams> = ({ post }) => {
                                 </span>
                             )}
                         </div>
-                        <div
-                            className="text-gray-500 text-sm cursor-pointer hover:underline"
-                            onClick={handleUserClick}
-                        >
+                        <div className="text-gray-500 text-sm">
                             @{user.username}
                         </div>
                     </div>
