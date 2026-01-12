@@ -1,24 +1,37 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Chart } from 'primereact/chart';
-import { getAllStats, getTotalPosts, getTotalUsers, getUserAgeStats } from '../services';
-import type { StatsData } from "../types";
+import {getAllStats, getListBanUsers, getTotalPosts, getTotalUsers, getUserAgeStats, unbanUser} from '../services';
+import type {StatsData, UserData} from "../types";
+import { Toast } from "primereact/toast";
+import { Dialog } from "primereact/dialog";
+import { Button } from "primereact/button";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
+import { Avatar } from "primereact/avatar";
+import { ProgressSpinner } from 'primereact/progressspinner';
 
 interface AdminDashboardProps {
     token: string | null;
 }
 
-/**
- * The admin dashboard component
- * @param {AdminDashboardProps} props The props of the component
- * @returns {JSX.Element} The admin dashboard component
- */
 export default function AdminDashboard({ token }: AdminDashboardProps) {
+
+    const toast = React.useRef<Toast>(null);
+
+    // Chart state
     const [chartData, setChartData] = useState({});
     const [chartOptions, setChartOptions] = useState({});
+
+    // Loading state
     const [loading, setLoading] = useState(true);
     const [totalUsers, setTotalUsers] = useState(0);
     const [totalPosts, setTotalPosts] = useState(0);
 
+    // Ban dialog state
+    const [showListBan , setShowListBan] = useState<boolean>(false);
+    const [bannedUsers, setBannedUsers] = useState<UserData[]>([]);
+    const [loadingBannedUsers, setLoadingBannedUsers] = useState(false);
+
+    // All stats state
     const [allStats, setAllStats] = useState<StatsData | null>(null);
 
     useEffect(() => {
@@ -43,33 +56,20 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
 
                 const data = {
                     labels: ['18-24 ans', '25-39 ans', '40 ans et +'],
-                    datasets: [
-                        {
-                            data: [range18_24, range25_39, range40plus],
-                            backgroundColor: ['#fca311', '#e63946', '#1d3557'],
-                            hoverBackgroundColor: ['#fcbf49', '#ef476f', '#457b9d'],
-                            borderColor: '#ffffff',
-                            borderWidth: 2
-                        }
-                    ]
+                    datasets: [{
+                        data: [range18_24, range25_39, range40plus],
+                        backgroundColor: ['#fca311', '#e63946', '#1d3557'],
+                        hoverBackgroundColor: ['#fcbf49', '#ef476f', '#457b9d'],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
                 };
 
                 const options = {
                     cutout: '60%',
                     plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: '#495057',
-                                usePointStyle: true,
-                                font: { weight: 'bold' }
-                            }
-                        },
-                        title: {
-                            display: true,
-                            text: 'Répartition par Âge',
-                            font: { size: 16 }
-                        }
+                        legend: { position: 'bottom', labels: { color: '#495057', usePointStyle: true, font: { weight: 'bold' } } },
+                        title: { display: true, text: 'Répartition par Âge', font: { size: 16 } }
                     }
                 };
 
@@ -85,6 +85,43 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
         fetchData();
     }, [token]);
 
+    const openBanDialog = async () => {
+        setShowListBan(true);
+        setLoadingBannedUsers(true);
+        try {
+            const bannedUsers = await getListBanUsers();
+            setBannedUsers(bannedUsers);
+        } catch (error){
+            console.error("Erreur chargement de la liste des bannissements", error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de charger les utilisateurs bannis." });
+        } finally {
+            setLoadingBannedUsers(false);
+        }
+    }
+
+    const handleUnbanUser = (targetUser: UserData) => {
+        confirmDialog({
+            message: `Voulez-vous vraiment débannir ${targetUser.name} ?`,
+            header: 'Débannir',
+            icon: 'pi pi-refresh',
+            acceptLabel: 'Oui, débannir',
+            rejectLabel: 'Annuler',
+            acceptClassName: 'p-button-success',
+            accept: async () => {
+                if (!targetUser.userId) return;
+
+                try {
+                    await unbanUser(targetUser.userId);
+                    setBannedUsers(prev => prev.filter(u => u.userId !== targetUser.userId));
+                    toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur débanni.' });
+                } catch (e) {
+                    console.error(e);
+                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de débannir." });
+                }
+            }
+        });
+    }
+
     const StatRow = ({ label, value, icon, color }: any) => (
         <div className="flex items-center justify-between p-3 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors rounded-lg">
             <div className="flex items-center gap-3">
@@ -97,13 +134,26 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
 
     return (
         <div className="p-4 md:p-10 w-full min-h-screen bg-gray-50">
-            <h1 className="text-3xl font-black text-[#1d3557] mb-2">Dashboard</h1>
-            <p className="text-gray-500 mb-8">Vue d'ensemble</p>
+            <Toast ref={toast} />
+            <ConfirmDialog />
+
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 className="text-3xl font-black text-[#1d3557] mb-1">Dashboard</h1>
+                    <p className="text-gray-500">Vue d'ensemble</p>
+                </div>
+
+                <Button
+                    label="Utilisateurs bannis"
+                    icon="pi pi-ban"
+                    className="!rounded-full !border-gray-300 !text-red-600 hover:!bg-red-50 !bg-white px-4 py-2 shadow-sm"
+                    outlined
+                    onClick={openBanDialog}
+                />
+            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-
                 <div className="flex flex-col gap-6 w-full">
-
                     <div className="flex flex-row gap-6 w-full">
                         <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center w-full">
                             <div className="mb-3 p-3 bg-blue-50 rounded-full">
@@ -114,7 +164,6 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                                 {loading ? '...' : totalUsers}
                             </p>
                         </div>
-
                         <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center w-full">
                             <div className="mb-3 p-3 bg-orange-50 rounded-full">
                                 <i className="pi pi-file text-2xl text-orange-600"></i>
@@ -130,7 +179,6 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                         <h2 className="text-gray-500 font-bold mb-4 text-sm uppercase tracking-wide">
                             Détails de l'activité
                         </h2>
-
                         <div className="flex flex-col gap-1">
                             <StatRow label="Pages créées" value={allStats?.nbPages || 0} icon="pi-book" color="purple" />
                             <StatRow label="Abonnements (Follows)" value={allStats?.nbFollows || 0} icon="pi-user-plus" color="pink" />
@@ -139,7 +187,6 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                             <StatRow label="Commentaires" value={allStats?.nbComments || 0} icon="pi-comments" color="green" />
                         </div>
                     </div>
-
                 </div>
 
                 {/* === GRAPH === */}
@@ -156,8 +203,53 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                         </div>
                     )}
                 </div>
-
             </div>
+
+            <Dialog
+                header="Utilisateurs bannis"
+                visible={showListBan}
+                style={{ width: '90%', maxWidth: '500px' }}
+                onHide={() => setShowListBan(false)}
+            >
+                {loadingBannedUsers ? (
+                    <div className="flex justify-center p-4">
+                        <ProgressSpinner style={{ width: '40px', height: '40px' }} />
+                    </div>
+                ) : bannedUsers.length === 0 ? (
+                    <div className="p-4 text-center text-gray-500">
+                        <i className="pi pi-check-circle text-green-500 text-2xl mb-2"></i>
+                        <p>Aucun utilisateur banni.</p>
+                    </div>
+                ) : (
+                    <div className="flex flex-col gap-2">
+                        {bannedUsers.map((user) => (
+                            <div key={user.userId} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+                                <div className="flex items-center gap-3">
+                                    <Avatar
+                                        image={user.avatarUrl}
+                                        size="normal"
+                                        shape="circle"
+                                        className="flex-shrink-0"
+                                        style={{ backgroundColor: !user.avatarUrl ? '#fc5522' : undefined, color: '#ffffff' }}
+                                        label={!user.avatarUrl ? user.username?.charAt(0).toUpperCase() : undefined}
+                                    />
+                                    <div>
+                                        <p className="font-semibold text-black m-0">{user.name}</p>
+                                        <p className="text-gray-500 text-sm m-0">@{user.username}</p>
+                                    </div>
+                                </div>
+                                <Button
+                                    label="Débannir"
+                                    icon="pi pi-refresh"
+                                    size="small"
+                                    className="!rounded-full !bg-red-500 !border-red-500 !text-white hover:!bg-red-600"
+                                    onClick={() => handleUnbanUser(user)}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </Dialog>
         </div>
     );
 }
