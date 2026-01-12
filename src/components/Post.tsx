@@ -1,9 +1,9 @@
-import React, {useEffect, useState} from "react";
-import {Avatar} from "primereact/avatar";
-import {useNavigate} from "react-router";
-import {Rating} from "primereact/rating";
-import type {PostData, UserData} from "../types/api.ts";
-import {getMe, getUser} from "../services/api.ts";
+import React, { useEffect, useState } from "react";
+import { Avatar } from "primereact/avatar";
+import { useNavigate } from "react-router";
+import { Rating } from "primereact/rating";
+import type { PostData, UserData } from "../types";
+import { getMe, getUser } from "../services";
 import {
     checkUserLiked,
     getCountPost,
@@ -14,15 +14,15 @@ import {
     getUserNote,
     getCurrentUserId,
     getCommentCount
-} from "../services/api.ts";
+} from "../services";
 import PostImages from "./PostImages.tsx";
-import {ProgressSpinner} from "primereact/progressspinner";
+import { ProgressSpinner } from "primereact/progressspinner";
 
 interface PostParams {
     post: PostData;
 }
 
-const Post:React.FC<PostParams>= ({post}) => {
+const Post: React.FC<PostParams> = ({ post }) => {
     const navigate = useNavigate();
     const [user, setUser] = useState<UserData | null>(null);
     const [localPost, setLocalPost] = useState<PostData>(post);
@@ -44,10 +44,10 @@ const Post:React.FC<PostParams>= ({post}) => {
     const getUserPost = async (post: PostData) => {
         setLoading(true);
         try {
-            const userPost= await getUser(post.userId);
+            const userPost = await getUser(post.userId);
             setUser(userPost)
         }
-        catch (e){
+        catch (e) {
             throw new Error("Unable to get user");
         }
         setLoading(false);
@@ -174,7 +174,7 @@ const Post:React.FC<PostParams>= ({post}) => {
             `}</style>
 
             <div className="flex gap-4">
-                <Avatar image={user.avatarUrl} icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined}/>
+                <Avatar image={user.avatarUrl} icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition" label={!user.avatarUrl ? user.username.charAt(0).toUpperCase() : undefined} />
                 <div className="flex-1 min-w-0">
                     <div className="gap-2 mb-1 flex items-baseline">
                         <span className="font-bold text-black hover:underline">{user.username}</span>

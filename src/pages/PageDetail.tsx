@@ -5,10 +5,14 @@ import { Avatar } from 'primereact/avatar';
 import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
-import {getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers} from '../services/api'; // Ajoutez getMe ici
-import type { PageData, UserData } from '../types/api';
-import {ProgressSpinner} from "primereact/progressspinner";
+import { getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers } from '../services';
+import type { PageData, UserData } from '../types';
+import { ProgressSpinner } from "primereact/progressspinner";
 
+/**
+ * The page detail component
+ * @returns {JSX.Element} The page detail component
+ */
 export default function PageDetail() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -59,6 +63,10 @@ export default function PageDetail() {
         loadAllData();
     }, [id]);
 
+    /**
+     * Handle the search input
+     * @param query The search query
+     */
     const handleSearch = async (query: string) => {
         setSearchQuery(query);
         if (query.length > 1) {
@@ -73,6 +81,10 @@ export default function PageDetail() {
         }
     };
 
+    /**
+     * Handle the invite button
+     * @param targetUserId The user id to invite
+     */
     const handleInvite = async (targetUserId: string) => {
         if (!page) return;
         setInvitingUser(targetUserId);
@@ -102,6 +114,9 @@ export default function PageDetail() {
         }
     }
 
+    /**
+     * Handle the view members button
+     */
     const handleViewMembers = async () => {
         if (!page) return;
         setShowMembersDialog(true);
@@ -116,7 +131,7 @@ export default function PageDetail() {
 
         } catch (e) {
             console.error(e);
-            toast.current?.show({severity:'error', summary:'Erreur', detail:'Impossible de charger les membres'});
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible de charger les membres' });
         } finally {
             setLoadingMembers(false);
         }
@@ -265,7 +280,7 @@ export default function PageDetail() {
             >
                 {loadingMembers ? (
                     <div className="flex justify-center p-8">
-                        <ProgressSpinner style={{width: '50px', height: '50px'}} />
+                        <ProgressSpinner style={{ width: '50px', height: '50px' }} />
                     </div>
                 ) : (
                     <div className="flex flex-col gap-2 max-h-80 overflow-y-auto pt-2">

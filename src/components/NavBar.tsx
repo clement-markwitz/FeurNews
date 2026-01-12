@@ -9,7 +9,7 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { FileUpload } from 'primereact/fileupload';
-import { createPost } from "../services/api";
+import { createPost } from "../services";
 import type { MenuItem } from "primereact/menuitem";
 import { API_URL } from "../utils/constant";
 import { Tag } from 'primereact/tag';

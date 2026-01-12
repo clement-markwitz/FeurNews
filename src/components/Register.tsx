@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
 import { useRef, useState } from "react";
-import { register } from "./../services/api.ts";
+import { register } from "./../services";
 import { Toast } from 'primereact/toast';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';

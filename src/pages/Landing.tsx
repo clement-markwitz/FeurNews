@@ -1,6 +1,10 @@
 import { useNavigate } from "react-router";
 import logo from "../assets/Logo.png";
 
+/**
+ * The landing page component
+ * @returns {JSX.Element} The landing page component
+ */
 const Landing = () => {
     const navigate = useNavigate();
 

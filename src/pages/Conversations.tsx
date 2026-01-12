@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { ConversationData, UserData } from "../types/api.ts";
-import { getConversations, getMe, getUser, deleteConversation } from "../services/api.ts";
+import type { ConversationData, UserData } from "../types";
+import { getConversations, getMe, getUser, deleteConversation } from "../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
@@ -9,6 +9,10 @@ import { Menu } from "primereact/menu";
 import { Toast } from "primereact/toast";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 
+/**
+ * The conversations page
+ * @returns {JSX.Element} The conversations page
+ */
 const Conversations: React.FC = () => {
     const [conversations, setConversations] = useState<(ConversationData & { otherUser?: UserData })[]>([]);
     const [loading, setLoading] = useState(true);
@@ -56,7 +60,7 @@ const Conversations: React.FC = () => {
             accept: async () => {
                 try {
                     await deleteConversation(convId);
-                    setConversations(prev => prev.filter(c => c.id !== convId));
+                    setConversations(prev => prev.filter(c => c.dmId !== convId));
                     toast.current?.show({ severity: "success", summary: "Supprimé", detail: "Conversation supprimée" });
                 } catch (e) {
                     console.error(e);
@@ -93,8 +97,8 @@ const Conversations: React.FC = () => {
                 </div>
             ) : (
                 conversations.map((c, index) => (
-                    <div key={c.id || index} className="flex items-center gap-3 p-4 border-b border-gray-100 hover:bg-gray-50">
-                        <div className="flex-1 flex items-center gap-3 cursor-pointer" onClick={() => navigate(`/messages/${c.id}`)}>
+                    <div key={c.dmId || index} className="flex items-center gap-3 p-4 border-b border-gray-100 hover:bg-gray-50">
+                        <div className="flex-1 flex items-center gap-3 cursor-pointer" onClick={() => navigate(`/conv/${c.dmId}`)}>
                             <Avatar
                                 image={c.otherUser?.avatarUrl}
                                 label={c.otherUser?.username?.charAt(0).toUpperCase()}
@@ -120,7 +124,7 @@ const Conversations: React.FC = () => {
                             rounded
                             className="!text-gray-500 hover:!bg-gray-100"
                             onClick={(e) => {
-                                selectedConvRef.current = c.id || null;
+                                selectedConvRef.current = c.dmId || null;
                                 menu.current?.toggle(e);
                             }}
                         />
