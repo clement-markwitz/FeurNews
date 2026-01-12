@@ -30,7 +30,7 @@ import { Dialog } from "primereact/dialog";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Tag } from 'primereact/tag';
 import { Menu } from "primereact/menu";
-import type { MenuItem } from "primereact/menuitem";
+import type { MenuItem, MenuItemOptions } from "primereact/menuitem";
 import Post from "../components/Post.tsx";
 import Page404 from "./Page404.tsx";
 
@@ -94,6 +94,7 @@ const UserProfil: React.FC = () => {
             setNotFound(false);
             try {
                 let userData: UserData;
+
                 if (id === 'me') {
                     userData = await getMe();
                 } else {
@@ -258,10 +259,9 @@ const UserProfil: React.FC = () => {
 
             toast.current?.show({ severity: 'success', summary: 'Bloqué', detail: 'L\'utilisateur a été bloqué.' });
 
-            // redirect to the home page after 2 seconds
             setTimeout(() => {
                 navigate('/');
-            }, 2000);
+            }, 500);
 
 
         } catch (e) {
@@ -405,6 +405,28 @@ const UserProfil: React.FC = () => {
     };
 
     /**
+     * Template pour afficher les items "DANGER" en rouge (avec styles forcés)
+     */
+    const dangerItemRenderer = (item: MenuItem, options: MenuItemOptions) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 cursor-pointer p-3 w-full no-underline"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="font-bold !text-red-600 mx-2" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    };
+
+    /**
      * The menu items
      */
     const menuItems: MenuItem[] = [
@@ -415,14 +437,15 @@ const UserProfil: React.FC = () => {
                     label: 'Bloquer',
                     icon: 'pi pi-ban',
                     visible: !isSelf,
-                    command: handleBlock
+                    command: handleBlock,
+                    template: dangerItemRenderer
                 },
                 {
                     label: 'Sanctionner',
                     icon: 'pi pi-exclamation-circle',
-                    className: 'text-red-600 font-bold',
                     visible: isAdmin && !isSelf && !user?.banned,
-                    command: openBanDialog
+                    command: openBanDialog,
+                    template: dangerItemRenderer
                 },
                 {
                     label: 'Débannir',
@@ -432,17 +455,17 @@ const UserProfil: React.FC = () => {
                     command: handleUnban
                 },
                 {
-                    label: 'Supprimer',
+                    label: isSelf ? 'Supprimer mon compte' : 'Supprimer',
                     icon: 'pi pi-trash',
-                    className: 'text-red-600 font-bold',
-                    visible: isAdmin && !isSelf,
-                    command: handleDeleteUser
+                    visible: (isAdmin && !isSelf) || (isSelf && !isAdmin),
+                    command: handleDeleteUser,
+                    template: dangerItemRenderer
                 }
             ]
         }
     ];
 
-    if (loading || !currentUser) {
+    if (loading) {
         return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
     }
 
@@ -469,7 +492,8 @@ const UserProfil: React.FC = () => {
                     <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
                     <span className="text-xs text-gray-500">{post?.length || 0} posts</span>
                 </div>
-                {!isSelf && (
+
+                {!(isSelf && isAdmin) && (
                     <Button
                         icon="pi pi-ellipsis-v"
                         rounded
@@ -549,7 +573,6 @@ const UserProfil: React.FC = () => {
                         </div>
                     )}
 
-
                     {isSelf && (
                         <div className="mt-3 flex gap-2">
                             <Button
@@ -568,16 +591,6 @@ const UserProfil: React.FC = () => {
                                 tooltipOptions={{ position: 'bottom' }}
                                 onClick={openBlockedDialog}
                             />
-                            {!isAdmin && (
-                                <Button
-                                    icon="pi pi-trash"
-                                    className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
-                                    outlined
-                                    tooltip="Supprimer mon compte"
-                                    tooltipOptions={{ position: 'bottom' }}
-                                    onClick={handleDeleteUser}
-                                />
-                            )}
                         </div>
                     )}
                 </div>
@@ -677,8 +690,6 @@ const UserProfil: React.FC = () => {
                             )}
                         </TabPanel>
                     )}
-
-
                 </TabView>
             </div>
 
@@ -690,7 +701,7 @@ const UserProfil: React.FC = () => {
                 footer={
                     <div className="flex justify-end gap-2">
                         <Button label="Annuler" icon="pi pi-times" onClick={() => setShowBanDialog(false)} className="p-button-text text-gray-600" />
-                        <Button label="Confirmer" onClick={confirmBan} loading={banLoading} autoFocus />
+                        <Button label="Confirmer" severity="danger" onClick={confirmBan} loading={banLoading} autoFocus />
                     </div>
                 }
             >
