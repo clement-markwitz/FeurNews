@@ -213,7 +213,7 @@ export default function PageDetail() {
             <div className="relative h-48 bg-gradient-to-r from-indigo-100 to-purple-50">
                 {showImage && (
                     <img
-                        key={imageUrl} // Important pour le rafraichissement
+                        key={imageUrl}
                         src={imageUrl}
                         alt={page.theme}
                         className="w-full h-full object-cover opacity-60"
@@ -261,7 +261,6 @@ export default function PageDetail() {
                 </div>
             </div>
 
-            {/* Dialog Invite */}
             <Dialog header="Inviter un membre" visible={showInviteDialog} style={{ width: '90%', maxWidth: '500px' }} onHide={() => setShowInviteDialog(false)}>
                 <div className="flex flex-col gap-4 pt-4">
                     <InputText value={searchQuery} onChange={(e) => handleSearch(e.target.value)} placeholder="Rechercher un utilisateur..." className="w-full" autoFocus />
@@ -278,8 +277,6 @@ export default function PageDetail() {
                     </div>
                 </div>
             </Dialog>
-
-            {/* Dialog Membres */}
             <Dialog header={`Membres (${members.length})`} visible={showMembersDialog} style={{ width: '90%', maxWidth: '500px' }} onHide={() => setShowMembersDialog(false)}>
                 {loadingMembers ? (<div className="flex justify-center p-8"><ProgressSpinner style={{ width: '50px', height: '50px' }} /></div>) : (
                     <div className="flex flex-col gap-2 max-h-80 overflow-y-auto pt-2">
@@ -293,7 +290,6 @@ export default function PageDetail() {
                 )}
             </Dialog>
 
-            {/* Dialog Modifier */}
             <Dialog header="Modifier la page" visible={showUpdateDialog} style={{ width: '90%', maxWidth: '500px' }} onHide={() => setShowUpdateDialog(false)} footer={renderEditFooter()} className="p-fluid">
                 <div className="flex flex-col gap-6 pt-2">
                     <div className="flex flex-col gap-2">
