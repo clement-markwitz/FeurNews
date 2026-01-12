@@ -19,6 +19,7 @@ import Feed from "./pages/Feed.tsx";
 import Following from "./pages/Following.tsx";
 import Conversations from "./pages/Conversations.tsx";
 import Suggestions from "./components/Suggestions.tsx";
+import ConversationPage from "./pages/ConversationPage.tsx";
 import Page404 from "./pages/Page404.tsx";
 
 /**
@@ -70,10 +71,11 @@ function App() {
                                             <AdminDashboard token={token} />
                                         </AdminRoute>
                                     }
-                                    />
-                                    <Route path="/:id" element={<UserProfil />} />
-                                </Routes>
-                            </main>
+                                />
+                                <Route path="/:id" element={<UserProfil />} />
+                                <Route path="/conv/:id" element={<ConversationPage />} />
+                            </Routes>
+                        </main>
 
                             <aside className="hidden lg:block w-[350px] pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar">
                                 <div className="flex flex-col gap-6 pb-10">
