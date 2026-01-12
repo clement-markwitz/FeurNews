@@ -5,8 +5,8 @@ import { Avatar } from 'primereact/avatar';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
 
-import { getPostWithNotes, createNote } from '../services';
-import type { PostWithNotes } from '../types';
+import { getPostWithNotes, createNote, getMe, deleteNote, getUserNote } from '../services';
+import type { PostWithNotes, UserData, NoteDTO } from '../types';
 
 const PostDetail: React.FC = () => {
     const { id } = useParams();
@@ -14,15 +14,24 @@ const PostDetail: React.FC = () => {
     const toast = useRef<Toast>(null);
     const [post, setPost] = useState<PostWithNotes | null>(null);
     const [loading, setLoading] = useState(true);
-
+    const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [newComment, setNewComment] = useState('');
     const [submitting, setSubmitting] = useState(false);
+    const [userNote, setUserNote] = useState<NoteDTO | null>(null);
 
     useEffect(() => {
         if (id) {
             loadPostData(id);
+            getMe().then(setCurrentUser).catch(console.error);
         }
     }, [id]);
+
+    // Fetch the user's own note for this post (to get the note ID for deletion)
+    useEffect(() => {
+        if (id && currentUser?.userId) {
+            getUserNote(id, currentUser.userId).then(setUserNote).catch(console.error);
+        }
+    }, [id, currentUser]);
 
     const loadPostData = (postId: string) => {
         getPostWithNotes(postId)
@@ -43,10 +52,15 @@ const PostDetail: React.FC = () => {
         try {
             const createdNote = await createNote(id, newComment, 5);
             if (post) {
-                const updatedNotes = [...(post.notes || []), createdNote];
+                // Add the current user ID to the created note to ensure we can delete it immediately
+                const noteWithUser = { ...createdNote, userId: currentUser?.userId };
+                const updatedNotes = [...(post.notes || []), noteWithUser];
                 setPost({ ...post, notes: updatedNotes });
             }
-
+            // Refresh userNote to get the ID of the newly created note
+            if (currentUser?.userId) {
+                getUserNote(id, currentUser.userId).then(setUserNote).catch(console.error);
+            }
             setNewComment('');
             toast.current?.show({ severity: 'success', summary: 'Envoyé', detail: 'Votre réponse a été publiée' });
         } catch (error) {
@@ -57,8 +71,26 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    const handleDeleteComment = async (noteId: string) => {
+        if (!id) return;
+        try {
+            await deleteNote(id, noteId);
+            if (post && userNote) {
+                // Filter out the deleted note by matching the comment text
+                const updatedNotes = (post.notes || []).filter(n => n.comment !== userNote.comment);
+                setPost({ ...post, notes: updatedNotes });
+            }
+            setUserNote(null); // Clear the userNote since we just deleted it
+            toast.current?.show({ severity: 'success', summary: 'Supprimé', detail: 'Commentaire supprimé' });
+        } catch (error) {
+            console.error(error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de supprimer le commentaire" });
+        }
+    };
+
     if (loading) return <div className="flex justify-center p-8"><i className="pi pi-spin pi-spinner text-2xl"></i></div>;
     if (!post) return <div className="text-center p-8">Post introuvable</div>;
+
     const commentsToDisplay = (post.notes || []).filter(note => note.comment && note.comment.trim() !== "");
 
     return (
@@ -111,7 +143,7 @@ const PostDetail: React.FC = () => {
                             autoResize
                             rows={1}
                         />
-                        <div className="flex justify-end">
+                        <div className="flex justify-end gap-2">
                             <Button
                                 label="Répondre"
                                 className="bg-[#1da1f2] border-none px-4 py-1.5 font-bold rounded-full text-sm hover:bg-[#1a91da]"
@@ -130,21 +162,41 @@ const PostDetail: React.FC = () => {
                         Aucun commentaire pour le moment.
                     </div>
                 ) : (
-                    [...commentsToDisplay].reverse().map((note, idx) => (
-                        <div key={idx} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
-                            <div className="flex gap-3">
-                                <Avatar icon="pi pi-user" shape="circle" className="bg-gray-100 text-gray-400" />
-                                <div className="flex-1">
-                                    <div className="flex justify-between items-start">
-                                        <span className="font-bold text-sm">Anonyme</span>
+                    [...commentsToDisplay].reverse().map((note, idx) => {
+                        // Check if this note belongs to current user (match by comment text since backend doesn't return userId in all-notes)
+                        const isOwnNote = userNote && userNote.comment === note.comment;
+                        // Use the ID from userNote since all-notes doesn't return the id
+                        const noteIdForDelete = isOwnNote ? userNote.id : note.id;
+
+                        return (
+                            <div key={note.id || idx} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
+                                <div className="flex gap-3">
+                                    <Avatar icon="pi pi-user" shape="circle" className="bg-gray-100 text-gray-400" />
+                                    <div className="flex-1">
+                                        <div className="flex justify-between items-start">
+                                            <span className="font-bold text-sm">
+                                                {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
+                                            </span>
+                                            {isOwnNote && noteIdForDelete && (
+                                                <Button
+                                                    icon="pi pi-trash"
+                                                    rounded
+                                                    text
+                                                    severity="danger"
+                                                    className="h-8 w-8"
+                                                    onClick={() => handleDeleteComment(noteIdForDelete)}
+                                                />
+                                            )}
+                                        </div>
+                                        <div className="text-gray-800 mt-1 whitespace-pre-wrap">{note.comment}</div>
                                     </div>
-                                    <div className="text-gray-800 mt-1 whitespace-pre-wrap">{note.comment}</div>
                                 </div>
                             </div>
-                        </div>
-                    ))
+                        );
+                    })
                 )}
             </div>
+
         </div>
     );
 };
