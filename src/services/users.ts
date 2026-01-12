@@ -170,6 +170,24 @@ export const unbanUser = async (userId: string): Promise<void> => {
     }
 };
 
+/**
+ * List banned users
+ * @returns {Promise<UserData[]>} The banned users
+ * @throws {Error} If the user is not logged in
+ */
+export const getListBanUsers = async (): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) return [];
+    const res = await fetch(`${API_URL}/users/banned`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
 
 
 // === Like / Unlike ===
