@@ -1,7 +1,7 @@
-import {useParams} from "react-router";
-import type {MessageData, UserData} from "../types/api.ts";
+import {useNavigate, useParams} from "react-router";
+import type { MessageData, UserData} from "../types/api.ts";
 import {useEffect, useRef, useState} from "react";
-import { getMe, getMessages} from "../services/api.ts";
+import {getConversation, getMe, getUser} from "../services/api.ts";
 import SockJSClient from 'sockjs-client';
 import {Client} from "@stomp/stompjs";
 import {ProgressSpinner} from "primereact/progressspinner";
@@ -10,16 +10,17 @@ import {InputText} from "primereact/inputtext";
 import {Avatar} from "primereact/avatar";
 
 const ConversationPage = () => {
-    const { id} = useParams();
+    const { id } = useParams();
     const [messages, setMessages] = useState<MessageData[]>([]);
     const [loading, setLoading] = useState(true);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const [userId, setUserId] = useState<string | null>(null);
     const [messageText, setMessageText] = useState("");
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
-    const [otherUser, ] = useState<UserData | null>(null);
+    const [otherUser,setOtherUser ] = useState<UserData | null>(null);
     const clientRef = useRef<Client | null>(null);
 
+    const navigate = useNavigate();
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
@@ -40,17 +41,13 @@ const ConversationPage = () => {
 
         const loadHistory = async () => {
             try {
-                const history = await getMessages(id);
+                const conversationData = await getConversation(id);
                 const user: UserData = await getMe();
+                const otherUser: UserData = await getUser(conversationData.user_id_2);
                 setUserId(user.userId);
+                setOtherUser(otherUser);
                 setCurrentUser(user);
-                setMessages(history);
-
-                // Déterminer l'autre utilisateur
-                if (history.length > 0) {
-                    // Simuler les données de l'autre utilisateur (à adapter selon votre API)
-
-                }
+                setMessages(conversationData.messages || []);
             } catch (e) {
                 console.error("Erreur chargement historique:", e);
             } finally {
@@ -89,7 +86,7 @@ const ConversationPage = () => {
         if (!messageText.trim() || !clientRef.current || !id) return;
 
         const message = {
-            to: id,
+            from: userId,
             text: messageText,
             sentAt: new Date().toISOString()
         };
@@ -116,7 +113,6 @@ const ConversationPage = () => {
             </div>
         );
     }
-
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 h-screen bg-white text-black font-sans flex flex-col">
 
@@ -128,7 +124,7 @@ const ConversationPage = () => {
                     rounded
                     aria-label="Retour"
                     className="!text-black hover:!bg-gray-100 !w-9 !h-9"
-                    onClick={() => window.history.back()}
+                    onClick={() =>navigate(-1) }
                 />
                 <div className="flex items-center gap-3 flex-1">
                     <Avatar
@@ -153,7 +149,6 @@ const ConversationPage = () => {
                 />
             </div>
 
-            {/* Liste des messages */}
             <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2 bg-gray-50/30">
                 {messages.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center px-8">
@@ -164,7 +159,7 @@ const ConversationPage = () => {
                 ) : (
                     messages.map((msg, idx) => {
                         const isMe = msg.from === userId;
-
+                        console.log(isMe)
                         return (
                             <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-end gap-2`}>
                                 {!isMe && (
@@ -206,16 +201,8 @@ const ConversationPage = () => {
                 <div ref={messagesEndRef} />
             </div>
 
-            {/* Input message */}
             <div className="sticky bottom-0 bg-white border-t border-gray-100 p-4">
                 <div className="flex items-center gap-2">
-                    <Button
-                        icon="pi pi-image"
-                        rounded
-                        text
-                        className="!text-[#1d3557] hover:!bg-gray-100"
-                        aria-label="Ajouter une image"
-                    />
                     <div className="flex-1 relative">
                         <InputText
                             value={messageText}
