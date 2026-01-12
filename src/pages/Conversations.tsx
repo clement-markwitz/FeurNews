@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { ConversationData, UserData } from "../types";
-import { getConversations, getMe, getUser, deleteConversation, searchUsers, createOrGetConversation, sendMessage } from "../services";
+import { getConversations, getMe, getUser, deleteConversation, searchUsers } from "../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
@@ -13,6 +13,7 @@ import { InputText } from "primereact/inputtext";
 
 /**
  * The conversations page
+ * @returns {JSX.Element} The conversations page
  */
 const Conversations: React.FC = () => {
     const [conversations, setConversations] = useState<(ConversationData & { otherUser?: UserData })[]>([]);
@@ -29,11 +30,6 @@ const Conversations: React.FC = () => {
     const [searchResults, setSearchResults] = useState<UserData[]>([]);
     const [searching, setSearching] = useState(false);
     const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-    // Selected user for new conversation
-    const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
-    const [newMessage, setNewMessage] = useState("");
-    const [sending, setSending] = useState(false);
 
     useEffect(() => {
         const load = async () => {
@@ -85,45 +81,19 @@ const Conversations: React.FC = () => {
         }, 300);
     };
 
-    // Select user to compose message
+    // Select user and navigate to new conversation page
     const handleSelectUser = (user: UserData) => {
-        setSelectedUser(user);
+        setShowNewDialog(false);
         setSearchQuery("");
         setSearchResults([]);
+        navigate(`/conv/new/${user.userId}`);
     };
 
-    // Send first message and create conversation
-    const handleSendFirstMessage = async () => {
-        if (!newMessage.trim() || !me || !selectedUser) return;
-
-        setSending(true);
-        try {
-            // Create or get conversation
-            const conv = await createOrGetConversation(me.userId, selectedUser.userId);
-            // Send the first message
-            await sendMessage(conv.dmId!, newMessage.trim(), me.userId);
-
-            // Close dialog and navigate to conversation
-            setShowNewDialog(false);
-            setSelectedUser(null);
-            setNewMessage("");
-            navigate(`/conv/${conv.dmId}`);
-
-            toast.current?.show({ severity: "success", summary: "Envoyé", detail: "Conversation créée !" });
-        } catch (e) {
-            console.error(e);
-            toast.current?.show({ severity: "error", summary: "Erreur", detail: "Impossible d'envoyer le message" });
-        }
-        setSending(false);
-    };
-
-    // Reset dialog
+    // Close dialog
     const handleCloseDialog = () => {
         setShowNewDialog(false);
         setSearchQuery("");
         setSearchResults([]);
-        setSelectedUser(null);
-        setNewMessage("");
     };
 
     const handleDelete = () => {
@@ -177,122 +147,68 @@ const Conversations: React.FC = () => {
                 />
             </div>
 
-            {/* New conversation dialog */}
+            {/* New conversation dialog - search only */}
             <Dialog
-                header={selectedUser ? `Message à ${selectedUser.name || selectedUser.username}` : "Nouvelle conversation"}
+                header="Nouvelle conversation"
                 visible={showNewDialog}
                 onHide={handleCloseDialog}
                 style={{ width: '90vw', maxWidth: '450px' }}
             >
-                {!selectedUser ? (
-                    // Search mode
-                    <div className="flex flex-col gap-4">
-                        <div className="relative">
-                            <span className="p-input-icon-left w-full">
-                                <i className="pi pi-search" />
-                                <InputText
-                                    value={searchQuery}
-                                    onChange={(e) => handleSearch(e.target.value)}
-                                    placeholder="Rechercher un utilisateur..."
-                                    className="w-full !pl-10"
-                                    autoFocus
-                                />
-                            </span>
-                        </div>
-
-                        <div className="max-h-[300px] overflow-y-auto">
-                            {searching ? (
-                                <div className="flex justify-center py-4">
-                                    <ProgressSpinner style={{ width: '30px', height: '30px' }} />
-                                </div>
-                            ) : searchQuery && searchResults.length === 0 ? (
-                                <div className="text-center py-4 text-gray-500">
-                                    <i className="pi pi-user-minus text-3xl mb-2"></i>
-                                    <p className="m-0">Aucun utilisateur trouvé</p>
-                                </div>
-                            ) : (
-                                searchResults.map((user) => (
-                                    <div
-                                        key={user.userId}
-                                        className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
-                                        onClick={() => handleSelectUser(user)}
-                                    >
-                                        <Avatar
-                                            image={user.avatarUrl}
-                                            label={user.username?.charAt(0).toUpperCase()}
-                                            size="large"
-                                            shape="circle"
-                                            style={{ backgroundColor: '#fc5522', color: '#fff' }}
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                            <p className="font-bold m-0 truncate">{user.name || user.username}</p>
-                                            <p className="text-gray-500 text-sm m-0 truncate">@{user.username}</p>
-                                        </div>
-                                        <i className="pi pi-chevron-right text-gray-400"></i>
-                                    </div>
-                                ))
-                            )}
-
-                            {!searchQuery && (
-                                <div className="text-center py-6 text-gray-400">
-                                    <i className="pi pi-search text-4xl mb-3"></i>
-                                    <p className="m-0">Recherchez un utilisateur</p>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                ) : (
-                    // Compose message mode
-                    <div className="flex flex-col gap-4">
-                        {/* Selected user header */}
-                        <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                            <Avatar
-                                image={selectedUser.avatarUrl}
-                                label={selectedUser.username?.charAt(0).toUpperCase()}
-                                size="large"
-                                shape="circle"
-                                style={{ backgroundColor: '#fc5522', color: '#fff' }}
-                            />
-                            <div className="flex-1 min-w-0">
-                                <p className="font-bold m-0 truncate">{selectedUser.name || selectedUser.username}</p>
-                                <p className="text-gray-500 text-sm m-0 truncate">@{selectedUser.username}</p>
-                            </div>
-                            <Button
-                                icon="pi pi-times"
-                                text
-                                rounded
-                                className="!text-gray-500"
-                                onClick={() => setSelectedUser(null)}
-                            />
-                        </div>
-
-                        {/* Message input */}
-                        <div className="flex flex-col gap-3">
-                            <label className="font-medium">Votre message</label>
+                <div className="flex flex-col gap-4">
+                    <div className="relative">
+                        <span className="p-input-icon-left w-full">
+                            <i className="pi pi-search" />
                             <InputText
-                                value={newMessage}
-                                onChange={(e) => setNewMessage(e.target.value)}
-                                placeholder="Écrivez votre premier message..."
-                                className="w-full"
-                                onKeyUp={(e) => e.key === 'Enter' && handleSendFirstMessage()}
+                                value={searchQuery}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                placeholder="Rechercher un utilisateur..."
+                                className="w-full !pl-10"
                                 autoFocus
                             />
-                        </div>
-
-                        {/* Send button */}
-                        <div className="flex justify-end gap-2">
-                            <Button label="Annuler" text onClick={handleCloseDialog} />
-                            <Button
-                                label="Envoyer"
-                                icon="pi pi-send"
-                                loading={sending}
-                                onClick={handleSendFirstMessage}
-                                className="!bg-[#fc5522] !border-[#fc5522]"
-                                disabled={!newMessage.trim()}
-                            />
-                        </div>
+                        </span>
                     </div>
-                )}
+
+                    <div className="max-h-[300px] overflow-y-auto">
+                        {searching ? (
+                            <div className="flex justify-center py-4">
+                                <ProgressSpinner style={{ width: '30px', height: '30px' }} />
+                            </div>
+                        ) : searchQuery && searchResults.length === 0 ? (
+                            <div className="text-center py-4 text-gray-500">
+                                <i className="pi pi-user-minus text-3xl mb-2"></i>
+                                <p className="m-0">Aucun utilisateur trouvé</p>
+                            </div>
+                        ) : (
+                            searchResults.map((user) => (
+                                <div
+                                    key={user.userId}
+                                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
+                                    onClick={() => handleSelectUser(user)}
+                                >
+                                    <Avatar
+                                        image={user.avatarUrl}
+                                        label={user.username?.charAt(0).toUpperCase()}
+                                        size="large"
+                                        shape="circle"
+                                        style={{ backgroundColor: '#fc5522', color: '#fff' }}
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                        <p className="font-bold m-0 truncate">{user.name || user.username}</p>
+                                        <p className="text-gray-500 text-sm m-0 truncate">@{user.username}</p>
+                                    </div>
+                                    <i className="pi pi-chevron-right text-gray-400"></i>
+                                </div>
+                            ))
+                        )}
+
+                        {!searchQuery && (
+                            <div className="text-center py-6 text-gray-400">
+                                <i className="pi pi-search text-4xl mb-3"></i>
+                                <p className="m-0">Recherchez un utilisateur</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
             </Dialog>
 
             {/* Conversations list */}
