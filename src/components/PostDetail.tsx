@@ -254,6 +254,7 @@ const PostDetail: React.FC = () => {
                 />
                 <h2 className="text-xl font-bold">Post</h2>
             </div>
+
             <div className="p-4 border-b border-gray-100">
                 <div className="flex gap-3 mb-3">
                     <Avatar
