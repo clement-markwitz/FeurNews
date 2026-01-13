@@ -6,7 +6,7 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
-import type {MenuItem, MenuItemOptions} from 'primereact/menuitem';
+import type { MenuItem, MenuItemOptions } from 'primereact/menuitem';
 import {
     getPage,
     joinPage,
@@ -20,7 +20,7 @@ import {
 } from '../services';
 import type { PageData, UserData } from '../types';
 import { ProgressSpinner } from "primereact/progressspinner";
-import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
+import { confirmDialog } from "primereact/confirmdialog";
 
 /**
  * The page detail component
@@ -266,7 +266,6 @@ export default function PageDetail() {
     return (
         <div className="min-h-screen bg-white pb-20">
             <Toast ref={toast} />
-            <ConfirmDialog />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_page" />
 
             <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100">
