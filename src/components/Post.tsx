@@ -71,11 +71,9 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         const init = async () => {
             setLoading(true);
             try {
-                // 1. Récupérer l'auteur
                 const author = await getUser(post.userId);
                 setUser(author);
 
-                // 2. Récupérer l'utilisateur courant
                 try {
                     const me = await getMe();
                     setCurrentUser(me);
@@ -84,7 +82,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                     console.error(error);
                 }
 
-                // 3. Stats
                 if (post.postId) {
                     const [likesCount, liked, avgRating, commentsNb] = await Promise.all([
                         getCountPost(post.postId),
@@ -107,7 +104,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         init();
     }, [post.postId, post.userId]);
 
-    // --- LOGIQUE MENU ---
     const canEdit = currentUser && (currentUser.userId === post.userId || currentUser.role === 'ROLE_ADMIN');
 
     const menuItems = [
@@ -129,7 +125,11 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         }
     ];
 
-    // Helper pour convertir file en base64
+    /**
+     * Convertit un fichier en base64
+     *
+     * @param file Le fichier à convertir
+     */
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -139,6 +139,11 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         });
     };
 
+    /**
+     * Gestion de la sélection d'images lors de l'édition
+     *
+     * @param e L'événement de sélection de fichiers
+     */
     const onEditImageSelect = async (e: FileUploadSelectEvent) => {
         if (!e.files?.length) return;
         try {
@@ -178,7 +183,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     };
 
     const confirmDelete = () => {
-        // Cette fonction marche tant que <ConfirmDialog /> est dans App.tsx
         confirmDialog({
             message: 'Voulez-vous vraiment supprimer ce post ?',
             header: 'Confirmation',
@@ -188,7 +192,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                 try {
                     if (localPost.postId) {
                         await deletePost(localPost.postId);
-                        // On n'affiche pas de toast ici si le composant est démonté juste après
                         if (onPostDeleted) onPostDeleted(localPost.postId);
                     }
                 } catch (e) {
@@ -199,7 +202,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         });
     };
 
-    // --- EVENEMENTS ---
     const handlePostClick = (p: PostData) => {
         if (p.postId) navigate(`/posts/${p.postId}`);
     };
@@ -246,11 +248,11 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     }
 
     return (
-        <div className="p-4 border-b border-gray-100 hover:bg-gray-50 transition bg-white cursor-pointer" onClick={() => handlePostClick(localPost)}>
+        <div
+            className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition bg-white dark:bg-gray-900 cursor-pointer"
+            onClick={() => handlePostClick(localPost)}
+        >
             <Toast ref={toast} />
-
-            {/* IMPORTANT: J'ai retiré <ConfirmDialog /> d'ici. Assurez-vous qu'il est dans App.tsx ! */}
-
             <Menu model={menuItems} popup ref={menuRef} id={`popup_menu_${localPost.postId}`} />
 
             <style>{`
@@ -264,7 +266,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                     icon="pi pi-user"
                     size="large"
                     shape="circle"
-                    className="flex-shrink-0 bg-gray-200 text-gray-500 hover:brightness-90 transition"
+                    className="flex-shrink-0 bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-300 hover:brightness-90 transition"
                     label={!user.avatarUrl ? user.username?.charAt(0).toUpperCase() : undefined}
                     onClick={handleUserClick}
                 />
@@ -273,21 +275,20 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                     <div className="flex justify-between items-start">
                         <div className="flex flex-col">
                             <div className="flex items-center gap-2">
-                                <span className="font-bold text-black hover:underline" onClick={handleUserClick}>
+                                <span className="font-bold text-black dark:text-white hover:underline" onClick={handleUserClick}>
                                     {user.username}
                                 </span>
-                                <span className="text-gray-500 text-sm">
+                                <span className="text-gray-500 dark:text-gray-400 text-sm">
                                     · {postDate.toLocaleDateString()}
                                 </span>
                                 {localPost.theme && localPost.theme !== "Général" && (
-                                    <span className="text-gray-500 bg-gray-100 rounded-full text-xs px-2 py-0.5">
+                                    <span className="text-gray-500 bg-gray-100 dark:bg-gray-800 dark:text-gray-300 rounded-full text-xs px-2 py-0.5">
                                         {localPost.theme}
                                     </span>
                                 )}
                             </div>
-                            <span className="text-gray-500 text-sm">@{user.username}</span>
+                            <span className="text-gray-500 dark:text-gray-400 text-sm">@{user.username}</span>
                         </div>
-
 
                         {canEdit && (
                             <Button
@@ -295,7 +296,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                                 rounded
                                 text
                                 severity="secondary"
-                                className="!w-8 !h-8"
+                                className="!w-8 !h-8 dark:text-white"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     menuRef.current?.toggle(e);
@@ -304,15 +305,15 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                         )}
                     </div>
 
-                    <p className="text-gray-900 leading-normal my-2 whitespace-pre-wrap break-words">
+                    <p className="text-gray-900 dark:text-gray-200 leading-normal my-2 whitespace-pre-wrap break-words">
                         {localPost.text}
                     </p>
                     <PostImages images={localPost.images || []} />
 
-                    <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-8 mt-3 text-gray-500">
+                    <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-8 mt-3 text-gray-500 dark:text-gray-400">
                         {/* Commentaires */}
                         <div className="flex items-center gap-2 hover:text-[#1da1f2] transition group">
-                            <div className="p-2 rounded-full group-hover:bg-[#1da1f2]/10 transition">
+                            <div className="p-2 rounded-full group-hover:bg-[#1da1f2]/10 dark:group-hover:bg-[#1da1f2]/20 transition">
                                 <i className="pi pi-comment"></i>
                             </div>
                             <span className="text-sm">{commentCount > 0 ? commentCount : ""}</span>
@@ -323,7 +324,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                             className={`flex items-center gap-2 transition group ${isLikedByMe ? 'text-[#fd5523]' : 'hover:text-[#fd5523]'}`}
                             onClick={handleLike}
                         >
-                            <div className="p-2 rounded-full group-hover:bg-[#f91880]/10 transition">
+                            <div className="p-2 rounded-full group-hover:bg-[#f91880]/10 dark:group-hover:bg-[#f91880]/20 transition">
                                 <i className={`pi ${isLikedByMe ? 'pi-heart-fill' : 'pi-heart'}`}></i>
                             </div>
                             <span className="text-sm">{countLikePost}</span>
@@ -335,7 +336,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                                 <div className="flex items-center gap-1 text-[#eab308] font-semibold">
                                     <i className="pi pi-star-fill"></i>
                                     <span>{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
-                                    <span className="text-gray-400 text-xs font-normal">/5</span>
+                                    <span className="text-gray-400 dark:text-gray-500 text-xs font-normal">/5</span>
                                 </div>
 
                         </div>
@@ -349,41 +350,40 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                 style={{ width: '90%', maxWidth: '600px' }}
                 onHide={() => setShowEditDialog(false)}
                 onClick={(e) => e.stopPropagation()}
+                contentClassName="dark:bg-gray-900"
+                headerClassName="dark:bg-gray-900 dark:text-white"
                 footer={
-                    <div>
-                        <Button label="Annuler" icon="pi pi-times" onClick={() => setShowEditDialog(false)} className="p-button-text" />
+                    <div className="dark:bg-gray-900">
+                        <Button label="Annuler" icon="pi pi-times" onClick={() => setShowEditDialog(false)} className="p-button-text dark:text-white" />
                         <Button label="Enregistrer" icon="pi pi-check" onClick={handleUpdate} loading={saving} autoFocus />
                     </div>
                 }
             >
                 <div className="flex flex-col gap-4 pt-2">
-                    {/* Thème */}
                     <div className="flex items-center gap-2">
                         <i className="pi pi-tag text-gray-400"></i>
                         <InputText
                             value={editedTheme}
                             onChange={(e) => setEditedTheme(e.target.value)}
                             placeholder="Thème"
-                            className="flex-1"
+                            className="flex-1 dark:bg-gray-800 dark:text-white dark:border-gray-700"
                         />
                     </div>
 
-                    {/* Texte */}
                     <InputTextarea
                         value={editedText}
                         onChange={(e) => setEditedText(e.target.value)}
                         rows={5}
                         autoResize
                         placeholder="Contenu du post..."
-                        className="w-full"
+                        className="w-full dark:bg-gray-800 dark:text-white dark:border-gray-700"
                     />
 
-                    {/* Images existantes */}
                     {editedImages.length > 0 && (
                         <div className="flex gap-2 flex-wrap">
                             {editedImages.map((img, i) => (
                                 <div key={i} className="relative w-20 h-20">
-                                    <img src={img} className="w-full h-full object-cover rounded-lg border border-gray-200" alt="" />
+                                    <img src={img} className="w-full h-full object-cover rounded-lg border border-gray-200 dark:border-gray-700" alt="" />
                                     <button
                                         type="button"
                                         onClick={() => removeEditImage(i)}
@@ -396,7 +396,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                         </div>
                     )}
 
-                    {/* Ajouter des images */}
                     <FileUpload
                         mode="basic"
                         ref={fileUploadRef}
@@ -407,7 +406,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                         auto={false}
                         onSelect={onEditImageSelect}
                         chooseLabel="Ajouter des images"
-                        chooseOptions={{ icon: 'pi pi-image', className: 'p-button-outlined p-button-secondary' }}
+                        chooseOptions={{ icon: 'pi pi-image', className: 'p-button-outlined p-button-secondary dark:text-white' }}
                     />
                 </div>
             </Dialog>

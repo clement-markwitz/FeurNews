@@ -20,7 +20,6 @@ const AdminRoute = ({ token, children }: AdminRouteProps) => {
 
         const verifyRole = async () => {
             try {
-                // On appelle la route validée par ton test Java
                 const res = await fetch(`${API_URL}/users/me`, {
                     method: "GET",
                     headers: {
@@ -31,14 +30,7 @@ const AdminRoute = ({ token, children }: AdminRouteProps) => {
 
                 if (res.ok) {
                     const userData = await res.json();
-
-                    // 🛑 REGARDE TA CONSOLE (F12) ICI 🛑
-                    console.log("🔥 RÉPONSE DU BACKEND :", userData);
-
-                    // On cherche le rôle partout où il pourrait se cacher
                     const role = userData.role || userData.roles?.[0] || userData.authorities?.[0]?.authority;
-
-                    console.log("🕵️ Rôle trouvé :", role);
 
                     if (role === "ROLE_ADMIN") {
                         setIsAdmin(true);
@@ -46,11 +38,11 @@ const AdminRoute = ({ token, children }: AdminRouteProps) => {
                         setIsAdmin(false);
                     }
                 } else {
-                    console.error("❌ Erreur API (Status) :", res.status);
+                    console.error("Erreur API (Status) :", res.status);
                     setIsAdmin(false);
                 }
             } catch (error) {
-                console.error("❌ Erreur Fetch :", error);
+                console.error("Erreur Fetch :", error);
                 setIsAdmin(false);
             } finally {
                 setIsLoading(false);
@@ -64,8 +56,8 @@ const AdminRoute = ({ token, children }: AdminRouteProps) => {
 
     if (isLoading) {
         return (
-            <div className="flex justify-center items-center h-screen bg-gray-50">
-                <i className="pi pi-spin pi-spinner text-4xl text-[#e63946]"></i>
+            <div className="flex justify-center items-center h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+                <i className="pi pi-spin pi-spinner text-4xl text-[#e63946] dark:text-white"></i>
             </div>
         );
     }

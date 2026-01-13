@@ -35,7 +35,7 @@ import Post from "../components/Post.tsx";
 import Page404 from "./Page404.tsx";
 
 // === Types ===
-import type {ConversationData, PostData, UserData} from "../types";
+import type { ConversationData, PostData, UserData } from "../types";
 
 /**
  * The user profil component
@@ -88,8 +88,6 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     const [blockedUsers, setBlockedUsers] = useState<UserData[]>([]);
     const [loadingBlocked, setLoadingBlocked] = useState(false);
 
-
-
     useEffect(() => {
         if (!id) return;
 
@@ -138,10 +136,12 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
 
         fetchProfileData();
 
-    }, [id,currentUser]);
+    }, [id, currentUser]);
+
     useEffect(() => {
         getMe().then(data => setCurrentUser(data)).catch(() => console.log("Visiteur non connecté"));
     }, []);
+
     useEffect(() => {
         if (currentUser && followers && followers.length > 0) {
             const found = followers.some(f => f.username === currentUser.username);
@@ -342,8 +342,8 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
      * Renders the edit footer
      */
     const renderEditFooter = () => (
-        <div className="flex justify-end gap-2">
-            <Button label="Annuler" icon="pi pi-times" text onClick={() => setShowUpdateDialog(false)} className="text-gray-600" />
+        <div className="flex justify-end gap-2 dark:bg-gray-900">
+            <Button label="Annuler" icon="pi pi-times" text onClick={() => setShowUpdateDialog(false)} className="text-gray-600 dark:text-gray-400" />
             <Button label="Enregistrer" icon="pi pi-check" onClick={handleSaveProfile} autoFocus />
         </div>
     );
@@ -434,8 +434,9 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
         };
 
         return (
+            // AJOUT: dark:hover:!bg-red-900/20 pour le survol sombre
             <a
-                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 cursor-pointer p-3 w-full no-underline"
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline"
                 onClick={handleClick}
                 style={{ color: '#dc2626' }}
             >
@@ -513,7 +514,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     ];
 
     if (loading) {
-        return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
+        return <div className="flex justify-center items-center h-screen bg-white dark:bg-gray-900"><ProgressSpinner /></div>;
     }
 
     if (notFound || !user) {
@@ -521,22 +522,23 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     }
 
     return (
-        <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
+        // AJOUT: dark:bg-gray-900 dark:text-white dark:border-gray-800
+        <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 dark:border-gray-800 min-h-screen bg-white dark:bg-gray-900 text-black dark:text-white font-sans transition-colors duration-300">
             <Toast ref={toast} />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
             <Menu model={menuItemsAdmin} popup ref={menuRef} id="popup_menu_left_admin" />
-            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
+            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:bg-gray-900/85  dark:border-gray-800 transition-colors">
                 <Button
                     icon="pi pi-arrow-left"
                     text
                     rounded
                     aria-label="Retour"
-                    className="!text-black hover:!bg-gray-100 !w-9 !h-9"
+                    className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800 !w-9 !h-9"
                     onClick={() => { navigate(-1); }}
                 />
                 <div className="flex flex-col">
                     <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
-                    <span className="text-xs text-gray-500">{post?.length || 0} posts</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">{post?.length || 0} posts</span>
                 </div>
 
                 {!(isSelf && isAdmin) && (
@@ -544,7 +546,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                         icon="pi pi-ellipsis-v"
                         rounded
                         text
-                        className="ml-auto !text-black hover:!bg-gray-100"
+                        className="ml-auto !text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
                         onClick={(event) => menuRef.current?.toggle(event)}
                         aria-controls="popup_menu_left"
                         aria-haspopup
@@ -564,12 +566,13 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
 
             </div>
 
-            <div className="h-48 bg-gray-200 w-full relative"></div>
+            {/* Banner */}
+            <div className="h-48 bg-gray-200 dark:bg-gray-700 w-full relative transition-colors"></div>
 
             <div className="px-4 pb-4">
                 <div className="flex justify-between items-start flex-wrap">
                     <div className="-mt-[15%] relative">
-                        <div className="p-1 bg-white rounded-full inline-block">
+                        <div className="p-1 bg-white dark:bg-gray-900 rounded-full inline-block transition-colors">
                             <Avatar
                                 image={user.avatarUrl}
                                 size="xlarge"
@@ -599,7 +602,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                                     icon="pi pi-plus"
                                     loading={followLoading}
                                     onClick={handleFollow}
-                                    className="!bg-black !border-black !text-white hover:!bg-gray-800 rounded-full font-bold px-6"
+                                    className="!bg-black dark:!bg-white !border-black dark:!border-white !text-white dark:!text-black hover:!bg-gray-800 dark:hover:!bg-gray-200 rounded-full font-bold px-6"
                                     size="small"
                                 />
                             )}
@@ -607,7 +610,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                                 <Button
                                     label={conversation ? "message" : "creer conversation"}
                                     icon="pi pi-envelope"
-                                    className="!bg-white !border !border-gray-300 !text-gray-800 !font-bold !rounded-full !px-5 hover:!bg-gray-50 hover:!border-gray-400 hover:shadow-md transition-all duration-200"
+                                    className="!bg-white dark:!bg-gray-800 !border !border-gray-300 dark:!border-gray-600 !text-gray-800 dark:!text-white !font-bold !rounded-full !px-5 hover:!bg-gray-50 dark:hover:!bg-gray-700 hover:!border-gray-400 hover:shadow-md transition-all duration-200"
                                     size="small"
                                     onClick={() => {
                                         if (conversation) {
@@ -621,7 +624,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                             {isAdmin && (
                                 <Button
                                     icon="pi pi-trash"
-                                    className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 !bg-white !w-10 !h-10"
+                                    className="!rounded-full !border-red-200 !text-red-500 hover:!bg-red-50 dark:hover:!bg-red-900/20 !bg-white dark:!bg-gray-800 !w-10 !h-10"
                                     outlined
                                     tooltip="Supprimer ce compte (Admin)"
                                     tooltipOptions={{ position: 'bottom' }}
@@ -635,7 +638,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                         <div className="mt-3 flex gap-2">
                             <Button
                                 label="Modifier profil"
-                                className="!rounded-full !border-gray-300 !text-black !font-bold hover:!bg-gray-100 !bg-white !px-4 !py-2"
+                                className="!rounded-full !border-gray-300 dark:!border-gray-600 !text-black dark:!text-white !font-bold hover:!bg-gray-100 dark:hover:!bg-gray-700 !bg-white dark:!bg-gray-800 !px-4 !py-2"
                                 outlined
                                 onClick={() => {
                                     openEditDialog();
@@ -643,7 +646,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                             />
                             <Button
                                 icon="pi pi-ban"
-                                className="!rounded-full !border-gray-300 !text-black hover:!bg-gray-100 !bg-white !w-10 !h-10"
+                                className="!rounded-full !border-gray-300 dark:!border-gray-600 !text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-700 !bg-white dark:!bg-gray-800 !w-10 !h-10"
                                 outlined
                                 tooltip="Utilisateurs bloqués"
                                 tooltipOptions={{ position: 'bottom' }}
@@ -655,29 +658,29 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
 
                 <div className="mt-3">
                     <div className="flex items-center gap-2">
-                        <h1 className="text-xl font-extrabold m-0 leading-none text-black">{user.name}</h1>
+                        <h1 className="text-xl font-extrabold m-0 leading-none text-black dark:text-white">{user.name}</h1>
                         {user.role === 'ROLE_ADMIN' ? (
                             <Tag severity="secondary" value="Admin" rounded></Tag>
                         ) : (
                             <Tag value="Utilisateur" rounded severity="danger" />
                         )}
                     </div>
-                    <p className="text-gray-500 m-0">@{user.username}</p>
+                    <p className="text-gray-500 dark:text-gray-400 m-0">@{user.username}</p>
 
-                    <p className="mt-3 whitespace-pre-line text-[15px] text-gray-900 leading-snug">
+                    <p className="mt-3 whitespace-pre-line text-[15px] text-gray-900 dark:text-gray-200 leading-snug">
                         {user.bio || "Aucune biographie."}
                     </p>
 
-                    <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-gray-500 text-[14px]">
+                    <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-gray-500 dark:text-gray-400 text-[14px]">
                         {user.address?.country && (
                             <span className="flex items-center gap-1">
-                                <i className="pi pi-map-marker text-gray-400"></i>
+                                <i className="pi pi-map-marker text-gray-400 dark:text-gray-500"></i>
                                 {user.address.city}, {user.address.zip}
                             </span>
                         )}
                         {user.birthDate && (
                             <span className="flex items-center gap-1">
-                                <i className="pi pi-calendar text-gray-400"></i>
+                                <i className="pi pi-calendar text-gray-400 dark:text-gray-500"></i>
                                 Né(e) le {new Date(user.birthDate).toLocaleDateString()}
                             </span>
                         )}
@@ -686,30 +689,30 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     <div className="flex gap-4 mt-3 text-[14px]">
                         <Link to={`/following/${user.userId}`}>
                             <span className="hover:underline cursor-pointer">
-                                <strong className="text-black">{followers == null ? 0 : followers.length}</strong> <span className="text-gray-500">abonnés</span>
+                                <strong className="text-black dark:text-white">{followers == null ? 0 : followers.length}</strong> <span className="text-gray-500 dark:text-gray-400">abonnés</span>
                             </span>
                         </Link>
                     </div>
                 </div>
             </div>
 
-            <div className="mt-2 border-t border-gray-100">
+            <div className="mt-2 border-t border-gray-100 dark:border-gray-800">
                 <TabView
                     pt={{
-                        nav: { className: 'flex border-b border-gray-200' },
+                        nav: { className: 'flex border-b border-gray-200 dark:border-gray-800' },
                         inkbar: { className: 'bg-primary h-1' }
                     }}
                 >
                     <TabPanel
                         header="Posts"
-                        headerClassName="flex-1 flex justify-center hover:bg-gray-100 transition-colors cursor-pointer"
+                        headerClassName="flex-1 flex justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                         headerTemplate={(options) => (
-                            <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}>
+                            <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
                                 Posts
                             </div>
                         )}
                     >
-                        {loadingPost ? <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px', height: '40px' }} /></div> : post?.length === 0 ? <div className="p-8 text-center text-gray-500">Aucun post pour le moment.</div> : ""}
+                        {loadingPost ? <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px', height: '40px' }} /></div> : post?.length === 0 ? <div className="p-8 text-center text-gray-500 dark:text-gray-400">Aucun post pour le moment.</div> : ""}
                         <div>
                             {post?.map((post, index) => (
                                 <Post
@@ -723,9 +726,9 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     {isSelf && (
                         <TabPanel
                             header="J'aime"
-                            headerClassName="flex-1 flex justify-center hover:bg-gray-100 transition-colors cursor-pointer"
+                            headerClassName="flex-1 flex justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                             headerTemplate={(options) => (
-                                <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black' : 'text-gray-500'}`}>
+                                <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
                                     J'aime
                                 </div>
                             )}
@@ -733,7 +736,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                             {likedPosts === null ? (
                                 <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px', height: '40px' }} /></div>
                             ) : likedPosts.length === 0 ? (
-                                <div className="p-8 text-center text-gray-500">
+                                <div className="p-8 text-center text-gray-500 dark:text-gray-400">
                                     Vous n'avez aimé aucun post.
                                 </div>
                             ) : (
@@ -756,27 +759,29 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                 visible={showBanDialog}
                 style={{ width: '90%', maxWidth: '400px' }}
                 onHide={() => setShowBanDialog(false)}
+                contentClassName="dark:bg-gray-900"
+                headerClassName="dark:bg-gray-900 dark:text-white"
                 footer={
-                    <div className="flex justify-end gap-2">
-                        <Button label="Annuler" icon="pi pi-times" onClick={() => setShowBanDialog(false)} className="p-button-text text-gray-600" />
+                    <div className="flex justify-end gap-2 dark:bg-gray-900">
+                        <Button label="Annuler" icon="pi pi-times" onClick={() => setShowBanDialog(false)} className="p-button-text text-gray-600 dark:text-gray-400" />
                         <Button label="Confirmer" severity="danger" onClick={confirmBan} loading={banLoading} autoFocus />
                     </div>
                 }
             >
                 <div className="flex flex-col gap-4 pt-2">
                     <div className="flex flex-col gap-2">
-                        <label htmlFor="reason" className="font-bold text-gray-700">Raison du bannissement</label>
+                        <label htmlFor="reason" className="font-bold text-gray-700 dark:text-gray-300">Raison du bannissement</label>
                         <InputText
                             id="reason"
                             value={banReason}
                             onChange={(e) => setBanReason(e.target.value)}
                             placeholder="Ex: Spam, Comportement toxique..."
-                            className="w-full"
+                            className="w-full dark:bg-gray-800 dark:text-white dark:border-gray-700"
                         />
                     </div>
 
                     <div className="flex flex-col gap-2">
-                        <label htmlFor="duration" className="font-bold text-gray-700">Durée (en heures)</label>
+                        <label htmlFor="duration" className="font-bold text-gray-700 dark:text-gray-300">Durée (en heures)</label>
                         <InputNumber
                             id="duration"
                             value={banDuration}
@@ -786,8 +791,9 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                             max={8760}
                             suffix=" h"
                             className="w-full"
+                            inputClassName="dark:bg-gray-800 dark:text-white dark:border-gray-700"
                         />
-                        <small className="text-gray-500">Mettez 8760 pour 1 an.</small>
+                        <small className="text-gray-500 dark:text-gray-400">Mettez 8760 pour 1 an.</small>
                     </div>
                 </div>
             </Dialog>
@@ -799,34 +805,36 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                 onHide={() => setShowUpdateDialog(false)}
                 footer={renderEditFooter()}
                 className="p-fluid"
+                contentClassName="dark:bg-gray-900"
+                headerClassName="dark:bg-gray-900 dark:text-white"
             >
                 <div className="flex flex-col gap-6 pt-2">
 
                     <div className="flex flex-col gap-2">
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="editName" className="font-bold text-gray-700">Avatar Url</label>
-                            <InputText id="editName" value={editAvatar} onChange={(e) => setEditAvatar(e.target.value)} />
+                            <label htmlFor="editName" className="font-bold text-gray-700 dark:text-gray-300">Avatar Url</label>
+                            <InputText id="editName" value={editAvatar} onChange={(e) => setEditAvatar(e.target.value)} className="dark:bg-gray-800 dark:text-white dark:border-gray-700" />
                         </div>
 
                     </div>
 
                     <div className="flex flex-col gap-4">
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="editName" className="font-bold text-gray-700">Nom d'affichage</label>
-                            <InputText id="editName" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                            <label htmlFor="editName" className="font-bold text-gray-700 dark:text-gray-300">Nom d'affichage</label>
+                            <InputText id="editName" value={editName} onChange={(e) => setEditName(e.target.value)} className="dark:bg-gray-800 dark:text-white dark:border-gray-700" />
                         </div>
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="editBio" className="font-bold text-gray-700">Bio</label>
-                            <InputTextarea id="editBio" value={editBio} onChange={(e) => setEditBio(e.target.value)} rows={3} autoResize />
+                            <label htmlFor="editBio" className="font-bold text-gray-700 dark:text-gray-300">Bio</label>
+                            <InputTextarea id="editBio" value={editBio} onChange={(e) => setEditBio(e.target.value)} rows={3} autoResize className="dark:bg-gray-800 dark:text-white dark:border-gray-700" />
                         </div>
                     </div>
 
                     <div className="flex flex-col gap-2">
-                        <label className="font-bold text-gray-700">Localisation</label>
+                        <label className="font-bold text-gray-700 dark:text-gray-300">Localisation</label>
                         <div className="grid grid-cols-2 gap-3">
-                            <InputText placeholder="Ville" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
-                            <InputText placeholder="Code Postal" value={editZip} onChange={(e) => setEditZip(e.target.value)} />
-                            <InputText placeholder="Pays" className="col-span-2" value={editCountry} onChange={(e) => setEditCountry(e.target.value)} />
+                            <InputText placeholder="Ville" value={editCity} onChange={(e) => setEditCity(e.target.value)} className="dark:bg-gray-800 dark:text-white dark:border-gray-700" />
+                            <InputText placeholder="Code Postal" value={editZip} onChange={(e) => setEditZip(e.target.value)} className="dark:bg-gray-800 dark:text-white dark:border-gray-700" />
+                            <InputText placeholder="Pays" className="col-span-2 dark:bg-gray-800 dark:text-white dark:border-gray-700" value={editCountry} onChange={(e) => setEditCountry(e.target.value)} />
                         </div>
                     </div>
                 </div>
@@ -837,20 +845,22 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                 visible={showBlockedDialog}
                 style={{ width: '90%', maxWidth: '500px' }}
                 onHide={() => setShowBlockedDialog(false)}
+                contentClassName="dark:bg-gray-900"
+                headerClassName="dark:bg-gray-900 dark:text-white"
             >
                 {loadingBlocked ? (
                     <div className="flex justify-center p-4">
                         <ProgressSpinner style={{ width: '40px', height: '40px' }} />
                     </div>
                 ) : blockedUsers.length === 0 ? (
-                    <div className="p-4 text-center text-gray-500">
+                    <div className="p-4 text-center text-gray-500 dark:text-gray-400">
                         <i className="pi pi-check-circle text-green-500 text-2xl mb-2"></i>
                         <p>Vous n'avez bloqué aucun utilisateur.</p>
                     </div>
                 ) : (
                     <div className="flex flex-col gap-2">
                         {blockedUsers.map((blockedUser) => (
-                            <div key={blockedUser.userId} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+                            <div key={blockedUser.userId} className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
                                 <div className="flex items-center gap-3">
                                     <Avatar
                                         image={blockedUser.avatarUrl}
@@ -861,8 +871,8 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                                         label={!blockedUser.avatarUrl ? blockedUser.username?.charAt(0).toUpperCase() : undefined}
                                     />
                                     <div>
-                                        <p className="font-semibold text-black m-0">{blockedUser.name}</p>
-                                        <p className="text-gray-500 text-sm m-0">@{blockedUser.username}</p>
+                                        <p className="font-semibold text-black dark:text-white m-0">{blockedUser.name}</p>
+                                        <p className="text-gray-500 dark:text-gray-400 text-sm m-0">@{blockedUser.username}</p>
                                     </div>
                                 </div>
                                 <Button

@@ -34,7 +34,7 @@ export default function MobileNavbar() {
     };
 
     return (
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-t border-gray-100 sm:hidden pb-safe">
+        <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 sm:hidden pb-safe transition-colors duration-300">
             <div className="flex justify-around items-center px-2 py-3">
                 {navItems.map((item) => {
                     const active = isActive(item.path);
@@ -49,8 +49,8 @@ export default function MobileNavbar() {
                                 className={classNames(
                                     "p-ripple transition-all duration-300 w-12 h-12 flex items-center justify-center",
                                     {
-                                        'bg-red-50 text-[#e63946]': active,
-                                        'text-gray-500 hover:bg-gray-100': !active
+                                        'bg-red-50 dark:bg-gray-800 text-[#e63946]': active,
+                                        'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800': !active
                                     }
                                 )}
                                 onClick={() => navigate(item.path)}
