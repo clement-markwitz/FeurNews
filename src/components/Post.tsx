@@ -325,7 +325,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                     </p>
                     <PostImages images={localPost.images || []} />
 
-                    <div className="flex items-center gap-8 mt-3 text-gray-500">
+                    <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-8 mt-3 text-gray-500">
                         {/* Commentaires */}
                         <div className="flex items-center gap-2 hover:text-[#1da1f2] transition group">
                             <div className="p-2 rounded-full group-hover:bg-[#1da1f2]/10 transition">
@@ -354,7 +354,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                                     <span className="text-gray-400 text-xs font-normal">/5</span>
                                 </div>
                             ) : showRateInput ? (
-                                <Rating value={0} onChange={handleRate} cancel={false} stars={5} className="scale-75 origin-left custom-yellow-rating" />
+                                <Rating value={0} onChange={handleRate} cancel={false} stars={5} className="scale-75 origin-left custom-yellow-rating max-w-[120px]" />
                             ) : (
                                 <div
                                     onClick={() => setShowRateInput(true)}
