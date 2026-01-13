@@ -229,8 +229,14 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         ? new Date((localPost as any).createdAt)
         : new Date();
 
-    if (loading || !user) {
+    // Show spinner while loading
+    if (loading) {
         return <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px' }} /></div>;
+    }
+
+    // Don't render if author couldn't be loaded (blocked user, etc.)
+    if (!user) {
+        return null;
     }
 
     return (
