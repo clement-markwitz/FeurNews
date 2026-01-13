@@ -31,8 +31,9 @@ interface Community {
 
 const Feed: React.FC = () => {
     const [posts, setPosts] = useState<PostsData>([]);
+    const [activeTab, setActiveTab] = useState<string | null>(null);
+    const [myCommunities, setMyCommunities] = useState<Community[]>([]);
     const [blockedUserIds, setBlockedUserIds] = useState<string[]>([]);
-
     const [text, setText] = useState('');
     const [theme, setTheme] = useState('');
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
@@ -42,24 +43,24 @@ const Feed: React.FC = () => {
     const fileUploadRef = useRef<FileUpload>(null);
     const token = localStorage.getItem('authToken');
 
-    /**
-     * Load blocked users list
-     */
-    const loadBlockedUsers = async () => {
-        try {
-            const blockedUsers = await getBlockedUsers();
-            setBlockedUserIds(blockedUsers.map(u => u.userId));
-        } catch (error) {
-            console.log("Could not load blocked users", error);
-        }
-    };
+    useEffect(() => {
+        const fetchCommunities = async () => {
+            try {
+                const pages = await getMyFollowedPages();
+                setMyCommunities(pages.map((p: any) => ({
+                    id: p.pageId,
+                    name: p.theme
+                })));
+            } catch (error) {
+                console.error("Impossible de charger les communautés", error);
+            }
+        };
+        fetchCommunities();
+    }, []);
 
-    /**
-     * Load posts from the API
-     */
     const loadPosts = async () => {
         try {
-            const data = await getPosts();
+            const data = await getPosts(activeTab || undefined);
             const postsArray = Array.isArray(data) ? [...data].reverse() : data;
             // Filter out posts from blocked users
             const filteredPosts = postsArray.filter(post => !blockedUserIds.includes(post.userId || ''));
@@ -69,21 +70,28 @@ const Feed: React.FC = () => {
         }
     };
 
+    // Load blocked users on mount
     useEffect(() => {
+        const loadBlockedUsers = async () => {
+            try {
+                const blockedUsers = await getBlockedUsers();
+                setBlockedUserIds(blockedUsers.map(u => u.userId));
+            } catch (error) {
+                console.log("Could not load blocked users", error);
+            }
+        };
         loadBlockedUsers();
     }, []);
 
     useEffect(() => {
         loadPosts();
-    }, [activeTab]);
+    }, [activeTab, blockedUserIds]);
 
     useEffect(() => {
         const handleRefresh = () => loadPosts();
         window.addEventListener('refreshFeed', handleRefresh);
-        return () => {
-            window.removeEventListener('refreshFeed', handleRefresh);
-        };
-    }, [blockedUserIds]);
+        return () => window.removeEventListener('refreshFeed', handleRefresh);
+    }, []);
 
     /** 
      * Add images to the post
