@@ -14,7 +14,7 @@ import {
     likePost,
     unlikePost,
     getAverageRating,
-    getCurrentUserId, checkUserLiked, getCountPost, getUserNote
+    getCurrentUserId, checkUserLiked, getCountPost, getUserNote, getUser
 } from '../services';
 import type { PostWithNotes, UserData } from '../types';
 
@@ -146,16 +146,13 @@ const PostDetail: React.FC = () => {
     const handleSendComment = async () => {
         if (!newComment.trim() || !id) return;
         setSubmitting(true);
-
         try {
-            await createNote(id, newComment, 5);
-            // Reload data from server to get updated comments
-            loadPostData(id);
             const createdNote = await createNote(id, newComment, 5);
             if (post) {
                 const updatedNotes = [...(post.notes || []), createdNote];
                 setPost({ ...post, notes: updatedNotes });
             }
+            loadPostData(id);
             setNewComment('');
             toast.current?.show({ severity: 'success', summary: 'Envoyé', detail: 'Votre réponse a été publiée' });
         } catch (error) {
@@ -348,7 +345,6 @@ const PostDetail: React.FC = () => {
                                                     rounded
                                                     text
                                                     severity="danger"
-                                                    className="h-8 w-8"
                                                     onClick={() => handleDeleteComment(note.id!)}
                                                 />
                                             )}
