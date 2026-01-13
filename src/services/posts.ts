@@ -126,6 +126,29 @@ export const createNote = async (postId: string, comment: string, score: number 
 }
 
 /**
+ * Delete a note
+ * @param postId The id of the post
+ * @param noteId The id of the note
+ * @returns {Promise<void>}
+ * @throws {Error} If the user is not logged in or authorized
+ */
+export const deleteNote = async (postId: string, noteId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/posts/${postId}/notes/${noteId}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la suppression du commentaire: ${res.status}`);
+    }
+};
+
+/**
  * Get the average rating of a post
  * @param postId The id of the post
  * @returns {Promise<number>} The average rating of the post
