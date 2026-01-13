@@ -116,9 +116,47 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         init();
     }, [post.postId, post.userId]);
 
-    // --- LOGIQUE MENU ---
+
     const canEdit = currentUser && (currentUser.userId === post.userId || currentUser.role === 'ROLE_ADMIN');
 
+
+    const normalItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 text-gray-700 hover:bg-gray-100 cursor-pointer p-3 w-full no-underline rounded-t-xl transition-all"
+                onClick={handleClick}
+            >
+                <span className={`${item.icon} text-gray-600`}></span>
+                <span className="text-gray-700 font-medium">{item.label}</span>
+            </a>
+        );
+    };
+
+
+    const redItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 cursor-pointer p-3 w-full no-underline rounded-b-xl transition-all"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="!text-red-600" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    };
     const menuItems = [
         {
             label: 'Modifier',
@@ -128,13 +166,15 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                 setEditedTheme(localPost.theme || "");
                 setEditedImages(localPost.images || []);
                 setShowEditDialog(true);
-            }
+            },
+            template: normalItemTemplate
         },
         {
             label: 'Supprimer',
             icon: 'pi pi-trash',
             className: 'text-red-600',
-            command: () => confirmDelete()
+            command: () => confirmDelete(),
+            template: redItemTemplate
         }
     ];
 
@@ -251,6 +291,8 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         }
     };
 
+
+
     // Gestion de la date sécurisée (Correction du bug createdAt)
     // On force le type 'any' si la propriété n'est pas dans l'interface, ou on utilise une date par défaut
     const postDate = (localPost as any).createdAt
@@ -265,9 +307,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         <div className="p-4 border-b border-gray-100 hover:bg-gray-50 transition bg-white cursor-pointer" onClick={() => handlePostClick(localPost)}>
             <Toast ref={toast} />
 
-            {/* IMPORTANT: J'ai retiré <ConfirmDialog /> d'ici. Assurez-vous qu'il est dans App.tsx ! */}
-
-            <Menu model={menuItems} popup ref={menuRef} id={`popup_menu_${localPost.postId}`} />
+            <Menu model={menuItems} popup ref={menuRef} id={`popup_menu_${localPost.postId}`} style={{ borderRadius: '30px', padding: 0, overflow: 'hidden' }}/>
 
             <style>{`
                 .custom-yellow-rating .p-rating-item.p-rating-item-active .p-rating-icon { color: #eab308 !important; }

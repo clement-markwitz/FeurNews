@@ -281,7 +281,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                     onClick={() => isConnected ? setVisible(true) : navigate('/login')}
                     className={`mt-4 hidden xl:block ${primaryBtnClass}`}
                 >
-                    Post
+                    Poster
                 </button>
             </div>
 
