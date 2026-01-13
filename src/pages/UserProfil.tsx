@@ -119,7 +119,7 @@ const UserProfil: React.FC = () => {
 
                     setLoadingPost(true);
                     getPostByUser(userData.userId).then((postData) => {
-                        setPost(postData);
+                        setPost(postData.reverse());
                         setLoadingPost(false);
                     }).catch(() => setLoadingPost(false));
                 }
