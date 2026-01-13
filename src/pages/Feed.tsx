@@ -46,12 +46,9 @@ const Feed: React.FC = () => {
         const fetchCommunities = async () => {
             try {
                 const pages = await getMyFollowedPages();
-                // CORRECTION ICI : On utilise p.theme car vos pages n'ont pas de 'name'
-                // On cast en 'any' si le type PageData du front n'est pas encore tout à fait aligné,
-                // sinon utilisez p.theme directement.
                 setMyCommunities(pages.map((p: any) => ({
                     id: p.pageId,
-                    name: p.theme // <--- Utilisation du champ 'theme' comme nom
+                    name: p.theme
                 })));
             } catch (error) {
                 console.error("Impossible de charger les communautés", error);
@@ -138,15 +135,11 @@ const Feed: React.FC = () => {
         <div>
             <Toast ref={toast} />
 
-            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-gray-100">
-                <div className="flex items-center p-4 pb-0 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-                    <h2 className="text-xl font-bold text-black mb-4 mr-6">Accueil</h2>
-                </div>
-
-                <div className="flex overflow-x-auto no-scrollbar px-4 gap-6 font-semibold text-gray-500">
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-gray-100 pt-2">
+                <div className="flex overflow-x-auto no-scrollbar px-4 pt-2 gap-6 font-bold text-gray-500">
                     <button
                         onClick={() => setActiveTab(null)}
-                        className={`pb-3 whitespace-nowrap transition-colors border-b-4 ${activeTab === null ? 'text-black border-[#e63946]' : 'border-transparent hover:bg-gray-50'}`}
+                        className={`pb-3 whitespace-nowrap text-xl cursor-pointer transition-colors border-b-4 ${activeTab === null ? 'text-black border-[#e63946]' : 'border-transparent hover:bg-gray-50'}`}
                     >
                         Pour vous
                     </button>
@@ -155,7 +148,7 @@ const Feed: React.FC = () => {
                         <button
                             key={commu.id}
                             onClick={() => setActiveTab(commu.id)}
-                            className={`pb-3 whitespace-nowrap transition-colors border-b-4 ${activeTab === commu.id ? 'text-black border-[#e63946]' : 'border-transparent hover:bg-gray-50'}`}
+                            className={`pb-3 whitespace-nowrap text-xl cursor-pointer transition-colors border-b-4 ${activeTab === commu.id ? 'text-black border-[#e63946]' : 'border-transparent hover:bg-gray-50'}`}
                         >
                             {commu.name}
                         </button>
