@@ -57,7 +57,7 @@ const FollowingPage: React.FC = () => {
                     onClick={() => { navigate(-1); }}
                 />
                 <div className="flex flex-col">
-                    <span className="text-lg font-bold leading-tight m-0">les abonnés</span>
+                    <span className="text-lg font-bold leading-tight m-0">Les abonnés</span>
                 </div>
             </div>
             {following.map((user) => (
