@@ -6,21 +6,19 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
-import type {MenuItem, MenuItemOptions} from 'primereact/menuitem';
+import type { MenuItem, MenuItemOptions } from 'primereact/menuitem';
 import {
-    getPage,
-    joinPage,
-    searchUsers,
-    isUserMemberOfPage,
-    getMe,
-    getUser,
-    getPageMembers,
-    updatePage,
+    getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage, getPosts,
     deletePage, kickMemberFromPage
 } from '../services';
-import type { PageData, UserData } from '../types';
+import type {PageData, PostsData, UserData} from '../types';
 import { ProgressSpinner } from "primereact/progressspinner";
-import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
+import { confirmDialog } from "primereact/confirmdialog";
+
+// IMPORTS AJOUTÉS
+import Post from '../components/Post';
+
+
 
 /**
  * The page detail component
@@ -35,6 +33,9 @@ export default function PageDetail() {
     const [page, setPage] = useState<PageData | null>(null);
     const [loading, setLoading] = useState(true);
     const [isMember, setIsMember] = useState(false);
+
+    // ÉTAT POUR LES POSTS AJOUTÉ
+    const [posts, setPosts] = useState<PostsData>([]);
 
     const [currentUserId, setCurrentUserId] = useState<string | null>(null);
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
@@ -53,7 +54,7 @@ export default function PageDetail() {
     const [editTheme, setEditTheme] = useState("");
     const [editImage, setEditImage] = useState("");
     const [updating, setUpdating] = useState(false);
-    const [imageError, setImageError] = useState(false); // Gestion erreur image
+    const [imageError, setImageError] = useState(false);
 
     useEffect(() => {
         const loadAllData = async () => {
@@ -64,6 +65,15 @@ export default function PageDetail() {
                 const pageData = await getPage(id);
                 setPage(pageData);
 
+                // 2. Charger les posts de cette page (AJOUT)
+                try {
+                    const pagePosts = await getPosts(id); // On passe l'ID de la page
+                    setPosts(Array.isArray(pagePosts) ? [...pagePosts].reverse() : []);
+                } catch (e) {
+                    console.error("Erreur chargement posts page", e);
+                }
+
+                // 3. Charger l'utilisateur courant
                 try {
                     const userData = await getMe();
                     const realUserId = userData.userId;
@@ -88,7 +98,8 @@ export default function PageDetail() {
         loadAllData();
     }, [id]);
 
-
+    // === Permissions ===
+    // isCreator fonctionnera maintenant que le backend renvoie userId dans le PageDTO
     const isCreator = page?.userId && currentUser?.userId && page.userId === currentUser.userId;
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const canEdit = isCreator || isAdmin;
@@ -239,7 +250,7 @@ export default function PageDetail() {
 
             const newPage = await updatePage(page.pageId, updatedData);
             setPage(newPage);
-            setImageError(false); // Reset de l'erreur d'image si l'URL change
+            setImageError(false);
             toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Page mise à jour !' });
             setShowUpdateDialog(false);
         } catch (e) {
@@ -266,7 +277,6 @@ export default function PageDetail() {
     return (
         <div className="min-h-screen bg-white pb-20">
             <Toast ref={toast} />
-            <ConfirmDialog />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_page" />
 
             <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100">
@@ -325,15 +335,27 @@ export default function PageDetail() {
                     {isMember ? (
                         <div className="flex gap-2">
                             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 text-green-600 text-sm font-medium border border-green-100"><i className="pi pi-check"></i> Membre</span>
-                            <Button label="Inviter" icon="pi pi-user-plus" size="small" outlined onClick={() => setShowInviteDialog(true)} />
+                            <Button label="Ajouter" icon="pi pi-user-plus" size="small" outlined onClick={() => setShowInviteDialog(true)} />
                         </div>
                     ) : (
                         <span className="text-gray-500 text-sm italic">Invitation requise pour rejoindre</span>
                     )}
                 </div>
-                <div className="mt-8 border-t border-gray-100 pt-8 text-center text-gray-400">
-                    <i className="pi pi-comments text-3xl mb-2"></i>
-                    <p>Le fil d'actualité de ce thème arrivera bientôt.</p>
+
+                {/* SECTION POSTS : Remplacement du placeholder par la liste des posts */}
+                <div className="mt-8 border-t border-gray-100 pt-8">
+                    {posts.length === 0 ? (
+                        <div className="text-center text-gray-400">
+                            <i className="pi pi-comments text-3xl mb-2"></i>
+                            <p>Aucun post dans cette communauté pour le moment.</p>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col gap-4">
+                            {posts.map((post) => (
+                                <Post key={post.postId} post={post} />
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -360,10 +382,6 @@ export default function PageDetail() {
                             <div key={user.userId} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded cursor-pointer transition-colors hover:shadow-sm" onClick={() => { setShowMembersDialog(false); navigate(`/${user.userId}`); }}>
                                 <Avatar image={user.avatarUrl} label={user.username?.charAt(0).toUpperCase()} shape="circle" size="large" />
                                 <div className="flex flex-col"><span className="font-bold">{user.username}</span>{user.bio && <span className="text-sm text-gray-500 truncate w-48">{user.bio}</span>}</div>
-                                {/* Put a kick button only for admins or creators, and not for themselves */}
-                                {(canEdit && user.userId !== currentUserId) && (
-                                    <Button icon="pi pi-times" rounded text size="small" className="ml-auto !text-red-600 hover:!bg-red-50" onClick={(e) => { e.stopPropagation(); handleKickMember(user.userId); }} />
-                                )}
                             </div>
                         )) : (<div className="text-center text-gray-500">Aucun membre trouvé</div>)}
                     </div>
