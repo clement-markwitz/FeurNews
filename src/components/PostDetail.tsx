@@ -13,7 +13,6 @@ import { getPostWithNotes, createNote, getMe, deleteNote, updateNote,
     getCurrentUserId, checkUserLiked, getCountPost, getUserNote, getUser } from '../services';
 import type { PostWithNotes, UserData, NoteDTO } from '../types';
 
-// Star Rating Component
 const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }) => {
     return (
         <div className="flex gap-1">
@@ -25,13 +24,13 @@ const StarRating: React.FC<{ value: number; onChange: (value: number) => void; r
                     onClick={() => !readonly && onChange(star)}
                     className={`text-xl ${readonly ? 'cursor-default' : 'cursor-pointer hover:scale-110'} transition-transform`}
                 >
-                    <i className={`pi ${star <= value ? 'pi-star-fill text-yellow-400' : 'pi-star text-gray-300'}`} />
+                    <i className={`pi ${star <= value ? 'pi-star-fill text-yellow-400' : 'pi-star text-gray-300 dark:text-gray-600'}`} />
                 </button>
             ))}
         </div>
-    )
-        ;
+    );
 };
+
 const PostDetail: React.FC = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -104,7 +103,10 @@ const PostDetail: React.FC = () => {
                     if (me && me.userId) {
                         myUserId = me.userId;
                     }
-                } catch (e) {  }
+                } catch (e) {
+                    console.error("Erreur récupération utilisateur courant", e);
+                    return null
+                }
             }
 
             if (myUserId) {
@@ -189,7 +191,6 @@ const PostDetail: React.FC = () => {
 
         try {
             await deleteNote(id, noteId);
-            // Reload data from server - backend now properly deletes from MongoDB
             loadPostData(id);
             toast.current?.show({ severity: 'success', summary: 'Supprimé', detail: 'Commentaire supprimé' });
         } catch (error) {
@@ -229,13 +230,13 @@ const PostDetail: React.FC = () => {
         }
     };
 
-    if (loading) return <div className="flex justify-center p-8"><i className="pi pi-spin pi-spinner text-2xl"></i></div>;
-    if (!post) return <div className="text-center p-8">Post introuvable</div>;
+    if (loading) return <div className="flex justify-center p-8"><i className="pi pi-spin pi-spinner text-2xl dark:text-white"></i></div>;
+    if (!post) return <div className="text-center p-8 dark:text-white">Post introuvable</div>;
 
     const commentsToDisplay = (post.notes || []).filter(note => note.comment && note.comment.trim() !== "");
 
     return (
-        <div className="bg-white min-h-screen pb-20">
+        <div className="bg-white dark:bg-gray-900 min-h-screen pb-20 transition-colors duration-300">
             <style>{`
                 .custom-yellow-rating .p-rating-item.p-rating-item-active .p-rating-icon {
                     color: #eab308 !important; 
@@ -245,23 +246,26 @@ const PostDetail: React.FC = () => {
                 }
             `}</style>
             <Toast ref={toast} />
-            <div className="sticky top-0 z-10 bg-white/90 backdrop-blur-md border-b border-gray-100 p-3 flex items-center gap-4">
+
+            <div className="sticky top-0 z-10 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 p-3 flex items-center gap-4 transition-colors">
                 <Button
                     icon="pi pi-arrow-left"
                     rounded text severity="secondary"
                     onClick={() => navigate(-1)}
                     aria-label="Retour"
+                    className="dark:text-white"
                 />
-                <h2 className="text-xl font-bold">Post</h2>
+                <h2 className="text-xl font-bold text-black dark:text-white">Post</h2>
             </div>
-            <div className="p-4 border-b border-gray-100">
+
+            <div className="p-4 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex gap-3 mb-3">
                     <Avatar
                         image={author?.avatarUrl}
                         icon="pi pi-user"
                         size="large"
                         shape="circle"
-                        className="bg-gray-200 text-gray-500 flex-shrink-0 cursor-pointer hover:brightness-90 transition"
+                        className="bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-300 flex-shrink-0 cursor-pointer hover:brightness-90 transition"
                         label={!author?.avatarUrl && author?.username ? author.username.charAt(0).toUpperCase() : undefined}
                         onClick={handleUserClick}
                     />
@@ -269,44 +273,44 @@ const PostDetail: React.FC = () => {
                     <div className="flex flex-col justify-center">
                         <div className="flex items-center gap-2">
                             <span
-                                className="font-bold text-black hover:underline cursor-pointer"
+                                className="font-bold text-black dark:text-white hover:underline cursor-pointer"
                                 onClick={handleUserClick}
                             >
                                 {author?.name || author?.username || 'Utilisateur'}
                             </span>
 
-                            {/* Badge Thème (caché si "Général") */}
+                            {/* Badge Thème */}
                             {post.theme && post.theme !== 'Général' && (
-                                <span className="bg-gray-100 text-gray-500 text-xs px-2 py-0.5 rounded-full">
+                                <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300 text-xs px-2 py-0.5 rounded-full">
                                     {post.theme}
                                 </span>
                             )}
                         </div>
 
-                        <span className="text-gray-500 text-sm">
+                        <span className="text-gray-500 dark:text-gray-400 text-sm">
                             @{author?.username || '...'}
                         </span>
                     </div>
                 </div>
 
-                <div className="text-xl text-gray-900 leading-normal whitespace-pre-wrap mb-4">
+                <div className="text-xl text-gray-900 dark:text-gray-100 leading-normal whitespace-pre-wrap mb-4">
                     {post.text}
                 </div>
 
                 {post.images && post.images.length > 0 && (
                     <div className="flex flex-col gap-2 mb-4">
                         {post.images.map((img, idx) => (
-                            <img key={idx} src={img} alt="Post content" className="w-full rounded-xl border border-gray-100" />
+                            <img key={idx} src={img} alt="Post content" className="w-full rounded-xl border border-gray-100 dark:border-gray-800" />
                         ))}
                     </div>
                 )}
 
-                <div className="flex items-center gap-8 mt-4 mb-2 pt-2 text-gray-500">
+                <div className="flex items-center gap-8 mt-4 mb-2 pt-2 text-gray-500 dark:text-gray-400">
                     <div
                         className={`flex items-center gap-2 transition group cursor-pointer ${isLikedByMe ? 'text-[#fd5523]' : 'hover:text-[#fd5523]'}`}
                         onClick={handleLike}
                     >
-                        <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 transition`}>
+                        <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 dark:group-hover:bg-[#f91880]/20 transition`}>
                             <i className={`pi ${isLikedByMe ? 'pi-heart-fill' : 'pi-heart'} text-xl`}></i>
                         </div>
                         <span className="text-lg">{countLikePost}</span>
@@ -317,7 +321,7 @@ const PostDetail: React.FC = () => {
                             <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">
                                 <i className="pi pi-star-fill text-xl"></i>
                                 <span className="text-lg">{averageRating !== null ? averageRating.toFixed(1) : "-"}</span>
-                                <span className="text-gray-400 text-sm font-normal">/5</span>
+                                <span className="text-gray-400 dark:text-gray-500 text-sm font-normal">/5</span>
                             </div>
                         ) : showRateInput ? (
                             <Rating
@@ -332,7 +336,7 @@ const PostDetail: React.FC = () => {
                                 onClick={() => setShowRateInput(true)}
                                 className="flex items-center gap-2 transition group cursor-pointer hover:text-[#eab308]"
                             >
-                                <div className="p-2 rounded-full group-hover:bg-[#eab308]/10 transition">
+                                <div className="p-2 rounded-full group-hover:bg-[#eab308]/10 dark:group-hover:bg-[#eab308]/20 transition">
                                     <i className="pi pi-star text-xl"></i>
                                 </div>
                                 <span className="text-sm font-medium">Noter</span>
@@ -341,20 +345,21 @@ const PostDetail: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="text-gray-500 text-sm py-3 border-t border-gray-100 mt-2">
+                <div className="text-gray-500 dark:text-gray-400 text-sm py-3 border-t border-gray-100 dark:border-gray-800 mt-2">
                     {commentsToDisplay.length} commentaire{commentsToDisplay.length > 1 ? 's' : ''}
                 </div>
             </div>
 
-            <div className="p-4 border-b border-gray-100 bg-gray-50/30">
+            {/* Zone de commentaire */}
+            <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-gray-800/30">
                 <div className="flex gap-3">
-                    <Avatar icon="pi pi-user" shape="circle" className="bg-gray-200 text-gray-500 mt-1" />
+                    <Avatar icon="pi pi-user" shape="circle" className="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300 mt-1" />
                     <div className="flex-1">
                         <InputTextarea
                             value={newComment}
                             onChange={(e) => setNewComment(e.target.value)}
                             placeholder="Commenter ce post..."
-                            className="w-full border-none shadow-none bg-transparent text-lg p-0 focus:ring-0 mb-2"
+                            className="w-full border-none shadow-none bg-transparent text-lg p-0 focus:ring-0 mb-2 dark:text-white dark:placeholder-gray-500"
                             autoResize
                             rows={1}
                         />
@@ -371,28 +376,27 @@ const PostDetail: React.FC = () => {
                 </div>
             </div>
 
+            {/* Liste des commentaires */}
             <div>
                 {commentsToDisplay.length === 0 ? (
-                    <div className="p-8 text-center text-gray-500">
+                    <div className="p-8 text-center text-gray-500 dark:text-gray-400">
                         Aucun commentaire pour le moment.
                     </div>
                 ) : (
                     [...commentsToDisplay].reverse().map((note, idx) => {
-                        // Check if this note belongs to the current user
                         const isOwnNote = note.userId && currentUser?.userId && note.userId === currentUser.userId;
                         const isEditing = editingNoteId === note.id;
 
                         return (
-                            <div key={note.id || idx} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
+                            <div key={note.id || idx} className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
                                 <div className="flex gap-3">
-                                    <Avatar icon="pi pi-user" shape="circle" className="bg-gray-100 text-gray-400" />
+                                    <Avatar icon="pi pi-user" shape="circle" className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300" />
                                     <div className="flex-1">
                                         <div className="flex justify-between items-start">
                                             <div className="flex items-center gap-2">
-                                                <span className="font-bold text-sm">
+                                                <span className="font-bold text-sm text-black dark:text-white">
                                                     {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
                                                 </span>
-                                                {/* Display stars for this note */}
                                                 {!isEditing && note.score && (
                                                     <StarRating value={note.score} onChange={() => { }} readonly />
                                                 )}
@@ -404,7 +408,7 @@ const PostDetail: React.FC = () => {
                                                         rounded
                                                         text
                                                         severity="secondary"
-                                                        className="h-8 w-8"
+                                                        className="h-8 w-8 dark:text-white"
                                                         onClick={() => handleStartEdit(note)}
                                                     />
                                                     <Button
@@ -424,13 +428,13 @@ const PostDetail: React.FC = () => {
                                                 <InputTextarea
                                                     value={editComment}
                                                     onChange={(e) => setEditComment(e.target.value)}
-                                                    className="w-full mb-2"
+                                                    className="w-full mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-700"
                                                     autoResize
                                                     rows={2}
                                                 />
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-sm text-gray-600">Note :</span>
+                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Note :</span>
                                                         <StarRating value={editScore} onChange={setEditScore} />
                                                     </div>
                                                     <div className="flex gap-2">
@@ -439,6 +443,7 @@ const PostDetail: React.FC = () => {
                                                             text
                                                             severity="secondary"
                                                             size="small"
+                                                            className="dark:text-white"
                                                             onClick={handleCancelEdit}
                                                         />
                                                         <Button
@@ -453,7 +458,7 @@ const PostDetail: React.FC = () => {
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="text-gray-800 mt-1 whitespace-pre-wrap">{note.comment}</div>
+                                            <div className="text-gray-800 dark:text-gray-200 mt-1 whitespace-pre-wrap">{note.comment}</div>
                                         )}
                                     </div>
                                 </div>
