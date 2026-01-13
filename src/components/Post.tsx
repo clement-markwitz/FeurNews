@@ -65,7 +65,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     const fileUploadRef = useRef<FileUpload>(null);
 
     const [loading, setLoading] = useState<boolean>(true);
-    const [loadError, setLoadError] = useState<boolean>(false);
 
     // Mise à jour si la prop change
     useEffect(() => {
@@ -79,7 +78,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     useEffect(() => {
         const init = async () => {
             setLoading(true);
-            setLoadError(false);
             try {
                 // 1. Récupérer l'auteur
                 const author = await getUser(post.userId);
@@ -113,7 +111,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                 }
             } catch (e) {
                 console.error("Erreur chargement post", e);
-                setLoadError(true);
             } finally {
                 setLoading(false);
             }
@@ -262,13 +259,13 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         ? new Date((localPost as any).createdAt)
         : new Date();
 
-    // Don't render if loading
+    // Show spinner while loading
     if (loading) {
         return <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px' }} /></div>;
     }
 
-    // Don't render post if author couldn't be loaded (blocked user, etc.)
-    if (loadError || !user) {
+    // Don't render if author couldn't be loaded (blocked user, etc.)
+    if (!user) {
         return null;
     }
 
