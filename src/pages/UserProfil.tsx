@@ -476,7 +476,6 @@ const UserProfil: React.FC = () => {
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
             <Toast ref={toast} />
-            <ConfirmDialog />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
 
             <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
