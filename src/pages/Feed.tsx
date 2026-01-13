@@ -7,7 +7,7 @@ import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
 import Post from "../components/Post.tsx";
 import type { PostsData, PostData } from "../types";
-import { getPosts, createPost } from "../services";
+import { getPosts, createPost, getBlockedUsers } from "../services";
 
 /**
  * Convert a file to a base64 string
@@ -29,6 +29,7 @@ const fileToBase64 = (file: File): Promise<string> => {
  */
 const Feed: React.FC = () => {
     const [posts, setPosts] = useState<PostsData>([]);
+    const [blockedUserIds, setBlockedUserIds] = useState<string[]>([]);
 
     const [text, setText] = useState('');
     const [theme, setTheme] = useState('');
@@ -40,16 +41,35 @@ const Feed: React.FC = () => {
     const token = localStorage.getItem('authToken');
 
     /**
+     * Load blocked users list
+     */
+    const loadBlockedUsers = async () => {
+        try {
+            const blockedUsers = await getBlockedUsers();
+            setBlockedUserIds(blockedUsers.map(u => u.userId));
+        } catch (error) {
+            console.log("Could not load blocked users", error);
+        }
+    };
+
+    /**
      * Load posts from the API
      */
     const loadPosts = async () => {
         try {
             const data = await getPosts();
-            setPosts(Array.isArray(data) ? [...data].reverse() : data);
+            const postsArray = Array.isArray(data) ? [...data].reverse() : data;
+            // Filter out posts from blocked users
+            const filteredPosts = postsArray.filter(post => !blockedUserIds.includes(post.userId || ''));
+            setPosts(filteredPosts);
         } catch (error) {
             console.error("Erreur feed :", error);
         }
     };
+
+    useEffect(() => {
+        loadBlockedUsers();
+    }, []);
 
     useEffect(() => {
         loadPosts();
@@ -60,7 +80,7 @@ const Feed: React.FC = () => {
         return () => {
             window.removeEventListener('refreshFeed', handleRefresh);
         };
-    }, []);
+    }, [blockedUserIds]);
 
     /** 
      * Add images to the post
