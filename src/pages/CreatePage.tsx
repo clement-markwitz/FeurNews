@@ -30,21 +30,21 @@ export default function CreatePage() {
     };
 
     return (
-        <div className="p-4 max-w-lg mx-auto min-h-screen bg-white">
+        <div className="p-4 max-w-lg mx-auto min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
             <div className="flex items-center gap-2 mb-8">
                 <Button
                     icon="pi pi-arrow-left"
                     text
                     rounded
-                    className="text-black"
+                    className="text-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
                     onClick={() => navigate('/pages')}
                 />
-                <h1 className="text-2xl font-bold">Nouvelle communauté</h1>
+                <h1 className="text-2xl font-bold text-black dark:text-white">Nouvelle communauté</h1>
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
-                    <label htmlFor="theme" className="font-semibold text-gray-700">
+                    <label htmlFor="theme" className="font-semibold text-gray-700 dark:text-gray-200">
                         Thème
                     </label>
                     <InputText
@@ -52,10 +52,10 @@ export default function CreatePage() {
                         value={theme}
                         onChange={(e) => setTheme(e.target.value)}
                         placeholder="Ex: Jeux Vidéo, Cuisine, Voyage..."
-                        className="p-3 w-full"
+                        className="p-3 w-full dark:bg-gray-800 dark:text-white dark:border-gray-700 dark:placeholder-gray-400"
                         autoFocus
                     />
-                    <small className="text-gray-500">
+                    <small className="text-gray-500 dark:text-gray-400">
                         C'est le sujet principal de votre communauté.
                     </small>
                 </div>
@@ -64,7 +64,7 @@ export default function CreatePage() {
                     label="Créer la communauté"
                     icon="pi pi-check"
                     loading={loading}
-                    className="bg-black border-none hover:bg-zinc-800 w-full p-3 font-bold"
+                    className="bg-black border-none hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 w-full p-3 font-bold"
                     disabled={!theme}
                 />
             </form>
