@@ -152,7 +152,7 @@ const Feed: React.FC = () => {
         <div>
             <Toast ref={toast} />
 
-            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-gray-100 pt-2">
+            <div className="sticky top-14 sm:top-0 z-10 bg-white/95 backdrop-blur-md border-b border-gray-100 pt-2">
                 <div className="flex overflow-x-auto no-scrollbar px-4 pt-2 gap-6 font-bold text-gray-500">
                     <button
                         onClick={() => setActiveTab(null)}

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useSearchParams, Link } from "react-router";
+import {useLocation, useSearchParams, Link} from "react-router";
 import { searchPages, searchPosts, searchUsers } from "../services";
 import type { PageData, PostData, UserData } from "../types";
 import Post from "../components/Post.tsx";
+import SearchBar from "../components/SearchBar.tsx";
 
 /**
  * The search component
@@ -44,6 +45,9 @@ const Search: React.FC = () => {
     return (
         <div className="max-w-2xl mx-auto">
             <h1 className="px-4 py-3 text-2xl font-bold text-gray-800">Résultats de recherche</h1>
+            <div className="block lg:hidden px-4 py-2">
+                <SearchBar />
+            </div>
 
             {/* Message if loading */}
             {loading && (

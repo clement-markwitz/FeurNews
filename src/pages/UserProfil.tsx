@@ -41,7 +41,11 @@ import type {ConversationData, PostData, UserData} from "../types";
  * The user profil component
  * @returns {JSX.Element} The user profil component
  */
-const UserProfil: React.FC = () => {
+
+interface UserProfilProps {
+    setToken: (token: string | null) => void;
+}
+const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     const { id } = useParams();
     const [user, setUser] = useState<UserData | null>(null);
     const [post, setPost] = useState<PostData[] | null>(null);
@@ -441,6 +445,14 @@ const UserProfil: React.FC = () => {
         );
     };
 
+    const logout = () => {
+        toast.current?.show({ severity: 'info', summary: 'Déconnexion', detail: 'À bientôt !', life: 1000 });
+        setTimeout(() => {
+            localStorage.removeItem("authToken");
+            setToken(null);
+            navigate("/login");
+        }, 1000);
+    };
     /**
      * The menu items
      */
@@ -449,7 +461,7 @@ const UserProfil: React.FC = () => {
             label: 'Options utilisateur',
             items: [
                 {
-                    label: 'Bloquer',
+                    label: "Bloquer",
                     icon: 'pi pi-ban',
                     visible: !isSelf,
                     command: handleBlock,
@@ -475,7 +487,27 @@ const UserProfil: React.FC = () => {
                     visible: (isAdmin && !isSelf) || (isSelf && !isAdmin),
                     command: handleDeleteUser,
                     template: dangerItemRenderer
-                }
+                },
+                {
+                    label: 'Déconnexion',
+                    icon: 'pi pi-sign-out',
+                    visible: isSelf,
+                    command: ()=>{logout()}
+                },
+            ]
+        }
+    ];
+
+    const menuItemsAdmin: MenuItem[] = [
+        {
+            label: 'Options admin',
+            items: [
+                {
+                    label: 'Déconnexion',
+                    icon: 'pi pi-sign-out',
+                    visible: isSelf,
+                    command: ()=>{logout()}
+                },
             ]
         }
     ];
@@ -492,8 +524,8 @@ const UserProfil: React.FC = () => {
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
             <Toast ref={toast} />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
-
-            <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
+            <Menu model={menuItemsAdmin} popup ref={menuRef} id="popup_menu_left_admin" />
+            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
                 <Button
                     icon="pi pi-arrow-left"
                     text
@@ -518,12 +550,24 @@ const UserProfil: React.FC = () => {
                         aria-haspopup
                     />
                 )}
+                {isSelf && isAdmin && (
+                    <Button
+                        icon="pi pi-ellipsis-v"
+                        rounded
+                        text
+                        className="ml-auto !text-black hover:!bg-gray-100"
+                        onClick={(event) => menuRef.current?.toggle(event)}
+                        aria-controls="popup_menu_left_admin"
+                        aria-haspopup
+                    />
+                )}
+
             </div>
 
             <div className="h-48 bg-gray-200 w-full relative"></div>
 
             <div className="px-4 pb-4">
-                <div className="flex justify-between items-start">
+                <div className="flex justify-between items-start flex-wrap">
                     <div className="-mt-[15%] relative">
                         <div className="p-1 bg-white rounded-full inline-block">
                             <Avatar

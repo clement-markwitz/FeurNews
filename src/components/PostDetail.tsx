@@ -219,7 +219,7 @@ const PostDetail: React.FC = () => {
                 }
             `}</style>
             <Toast ref={toast} />
-            <div className="sticky top-0 z-10 bg-white/90 backdrop-blur-md border-b border-gray-100 p-3 flex items-center gap-4">
+            <div className="sticky top-14 sm:top-0 z-10 bg-white/90 backdrop-blur-md border-b border-gray-100 p-3 flex items-center gap-4">
                 <Button
                     icon="pi pi-arrow-left"
                     rounded text severity="secondary"

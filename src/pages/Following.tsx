@@ -47,7 +47,7 @@ const FollowingPage: React.FC = () => {
 
     return (
         <div className="flex flex-col">
-            <div className="sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
+            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">
                 <Button
                     icon="pi pi-arrow-left"
                     text
@@ -57,7 +57,7 @@ const FollowingPage: React.FC = () => {
                     onClick={() => { navigate(-1); }}
                 />
                 <div className="flex flex-col">
-                    <span className="text-lg font-bold leading-tight m-0">les abonnés</span>
+                    <span className="text-lg font-bold leading-tight m-0">Les abonnés</span>
                 </div>
             </div>
             {following.map((user) => (
