@@ -7,7 +7,7 @@ import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
 import Post from "../components/Post.tsx";
 import { getMyFollowedPages } from "../services/pages";
-import type { PostsData, PostData } from "../types";
+import type {PostsData, PostData, PageData} from "../types";
 import { getPosts, createPost } from "../services";
 
 /**
@@ -46,7 +46,7 @@ const Feed: React.FC = () => {
         const fetchCommunities = async () => {
             try {
                 const pages = await getMyFollowedPages();
-                setMyCommunities(pages.map((p: any) => ({
+                setMyCommunities(pages.map((p: PageData) => ({
                     id: p.pageId,
                     name: p.theme
                 })));
