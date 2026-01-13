@@ -6,6 +6,7 @@ import { Button } from 'primereact/button';
 import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
 import Post from "../components/Post.tsx";
+import { getMyFollowedPages } from "../services/pages";
 import type { PostsData, PostData } from "../types";
 import { getPosts, createPost } from "../services";
 
@@ -23,13 +24,15 @@ const fileToBase64 = (file: File): Promise<string> => {
     });
 };
 
-/**
- * The feed page
- * @returns {JSX.Element} The feed page
- */
+interface Community {
+    id: string;
+    name: string;
+}
+
 const Feed: React.FC = () => {
     const [posts, setPosts] = useState<PostsData>([]);
-
+    const [activeTab, setActiveTab] = useState<string | null>(null);
+    const [myCommunities, setMyCommunities] = useState<Community[]>([]);
     const [text, setText] = useState('');
     const [theme, setTheme] = useState('');
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
@@ -39,12 +42,24 @@ const Feed: React.FC = () => {
     const fileUploadRef = useRef<FileUpload>(null);
     const token = localStorage.getItem('authToken');
 
-    /**
-     * Load posts from the API
-     */
+    useEffect(() => {
+        const fetchCommunities = async () => {
+            try {
+                const pages = await getMyFollowedPages();
+                setMyCommunities(pages.map((p: any) => ({
+                    id: p.pageId,
+                    name: p.theme
+                })));
+            } catch (error) {
+                console.error("Impossible de charger les communautés", error);
+            }
+        };
+        fetchCommunities();
+    }, []);
+
     const loadPosts = async () => {
         try {
-            const data = await getPosts();
+            const data = await getPosts(activeTab || undefined);
             setPosts(Array.isArray(data) ? [...data].reverse() : data);
         } catch (error) {
             console.error("Erreur feed :", error);
@@ -53,13 +68,12 @@ const Feed: React.FC = () => {
 
     useEffect(() => {
         loadPosts();
-        const handleRefresh = () => {
-            loadPosts();
-        };
+    }, [activeTab]);
+
+    useEffect(() => {
+        const handleRefresh = () => loadPosts();
         window.addEventListener('refreshFeed', handleRefresh);
-        return () => {
-            window.removeEventListener('refreshFeed', handleRefresh);
-        };
+        return () => window.removeEventListener('refreshFeed', handleRefresh);
     }, []);
 
     /** 
@@ -99,7 +113,8 @@ const Feed: React.FC = () => {
             images: selectedImages,
             likedBy: [],
             userId: "",
-            postId: ""
+            postId: "",
+            pageId: activeTab || undefined
         };
 
         try {
@@ -119,25 +134,49 @@ const Feed: React.FC = () => {
     return (
         <div>
             <Toast ref={toast} />
-            <div className="flex justify-between sticky top-0 z-10 bg-white/80 backdrop-blur-md p-4 border-b border-gray-100 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-                <h2 className="text-xl font-bold text-black">Accueil</h2>
+
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-gray-100 pt-2">
+                <div className="flex overflow-x-auto no-scrollbar px-4 pt-2 gap-6 font-bold text-gray-500">
+                    <button
+                        onClick={() => setActiveTab(null)}
+                        className={`pb-3 whitespace-nowrap text-xl cursor-pointer transition-colors border-b-4 ${activeTab === null ? 'text-black border-[#e63946]' : 'border-transparent hover:bg-gray-50'}`}
+                    >
+                        Pour vous
+                    </button>
+
+                    {myCommunities.map(commu => (
+                        <button
+                            key={commu.id}
+                            onClick={() => setActiveTab(commu.id)}
+                            className={`pb-3 whitespace-nowrap text-xl cursor-pointer transition-colors border-b-4 ${activeTab === commu.id ? 'text-black border-[#e63946]' : 'border-transparent hover:bg-gray-50'}`}
+                        >
+                            {commu.name}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             <div className="p-4 border-b border-gray-100 bg-white">
                 <div className="flex gap-4">
                     <Avatar icon="pi pi-user" size="large" shape="circle" className="flex-shrink-0 bg-gray-200 text-gray-500" />
                     <div className="flex-1 flex flex-col gap-2">
+                        {activeTab && (
+                            <div className="text-xs text-[#e63946] font-bold uppercase">
+                                Publication dans la communauté : {myCommunities.find(c => c.id === activeTab)?.name}
+                            </div>
+                        )}
+
                         <div className="flex items-center gap-2">
                             <i className="pi pi-tag text-primary text-gray-400"></i>
                             <InputText value={theme} onChange={(e) => setTheme(e.target.value)} placeholder="Thème" className="p-inputtext-sm border-none shadow-none text-primary font-bold p-0 w-full focus:ring-0" />
                         </div>
-                        <InputTextarea value={text} onChange={(e) => setText(e.target.value)} rows={2} autoResize placeholder="Quoi de neuf ?!" className="w-full border-none shadow-none text-xl p-0 focus:ring-0" />
+                        <InputTextarea value={text} onChange={(e) => setText(e.target.value)} rows={2} autoResize placeholder={activeTab ? "Partagez quelque chose avec la communauté..." : "Quoi de neuf ?!"} className="w-full border-none shadow-none text-xl p-0 focus:ring-0" />
 
                         {selectedImages.length > 0 && (
                             <div className="flex gap-2 overflow-x-auto py-2">
                                 {selectedImages.map((img, i) => (
                                     <div key={i} className="relative w-24 h-24 flex-shrink-0">
-                                        <img src={img} className="w-full h-full object-cover rounded-lg border border-gray-200" />
+                                        <img src={img} className="w-full h-full object-cover rounded-lg border border-gray-200" alt="upload" />
                                         <button onClick={() => removeImage(i)} className="absolute -top-1 -right-1 bg-black/70 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">✕</button>
                                     </div>
                                 ))}
@@ -156,18 +195,22 @@ const Feed: React.FC = () => {
             </div>
 
             <div className="pb-20">
-                {posts.map((post, index) => (
-                    <Post
-                        key={post.postId || index}
-                        post={post}
-                        onPostDeleted={(postId) => {
-                            setPosts(prev => prev.filter(p => p.postId !== postId));
-                        }}
-                        onPostUpdated={(updatedPost) => {
-                            setPosts(prev => prev.map(p => p.postId === updatedPost.postId ? updatedPost : p));
-                        }}
-                    />
-                ))}
+                {posts.length === 0 ? (
+                    <div className="text-center text-gray-400 mt-10">Aucun post ici pour le moment.</div>
+                ) : (
+                    posts.map((post, index) => (
+                        <Post
+                            key={post.postId || index}
+                            post={post}
+                            onPostDeleted={(postId) => {
+                                setPosts(prev => prev.filter(p => p.postId !== postId));
+                            }}
+                            onPostUpdated={(updatedPost) => {
+                                setPosts(prev => prev.map(p => p.postId === updatedPost.postId ? updatedPost : p));
+                            }}
+                        />
+                    ))
+                )}
             </div>
         </div>
     );

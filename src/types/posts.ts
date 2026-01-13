@@ -8,6 +8,7 @@ export interface PostData {
     images?: string[];
     likedBy?: string[];
     userId?: string;
+    pageId?: string;
 }
 
 /**
@@ -21,6 +22,8 @@ export type PostsData = PostData[];
  * Represent a note
  */
 export interface NoteDTO {
+    id?: string;
+    userId?: string;
     score: number;
     comment: string;
     createdAt?: string;

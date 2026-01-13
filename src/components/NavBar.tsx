@@ -21,7 +21,8 @@ interface NavbarProps {
 
 interface UserProfile {
     role: string;
-    username: string
+    username: string;
+    avatarUrl?: string;
 }
 
 export default function Navbar({ token, setToken }: NavbarProps) {
@@ -39,12 +40,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
     const [username, setUsername] = useState("Utilisateur");
-    const [darkMode, setDarkMode] = useState(false);
-
-    const toggleDarkMode = () => {
-        setDarkMode(!darkMode);
-        document.documentElement.classList.toggle('dark');
-    };
+    const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
 
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -133,6 +129,9 @@ export default function Navbar({ token, setToken }: NavbarProps) {
 
                     if (data.username) {
                         setUsername(data.username);
+                    }
+                    if (data.avatarUrl) {
+                        setAvatarUrl(data.avatarUrl);
                     }
                 }
             } catch (e) {
@@ -227,23 +226,6 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                 ))}
 
                 <button
-                    onClick={toggleDarkMode}
-                    className="relative flex items-center w-14 h-7 rounded-full p-1 cursor-pointer transition-all duration-300 hover:scale-105"
-                    style={{
-                        background: darkMode
-                            ? 'linear-gradient(90deg, #1d3557 0%, #457b9d 100%)'
-                            : 'linear-gradient(90deg, #e63946 0%, #fca311 100%)'
-                    }}
-                >
-                    <div
-                        className={`w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${darkMode ? 'translate-x-7' : 'translate-x-0'
-                            }`}
-                    >
-                        <i className={`pi ${darkMode ? 'pi-moon' : 'pi-sun'} text-xs ${darkMode ? 'text-[#1d3557]' : 'text-[#e63946]'}`}></i>
-                    </div>
-                </button>
-
-                <button
                     onClick={() => isConnected ? setVisible(true) : navigate('/login')}
                     className={`mt-4 hidden xl:block ${primaryBtnClass}`}
                 >
@@ -260,7 +242,13 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                 ) : (
                     <div className="flex flex-col gap-3 w-full">
                         <div onClick={(event) => menu.current?.toggle(event)} aria-controls="popup_menu" aria-haspopup className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 select-none">
-                            <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
+                            <Avatar
+                                image={avatarUrl}
+                                icon={!avatarUrl ? "pi pi-user" : undefined}
+                                size="large"
+                                shape="circle"
+                                className="bg-gray-200"
+                            />
                             <div className="hidden xl:flex flex-col">
                                 <div className="flex items-center gap-2">
                                     <span className="font-bold text-[#1d3557]">{username}</span>

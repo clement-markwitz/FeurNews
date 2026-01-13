@@ -6,12 +6,18 @@ import { API_URL } from "../utils/constant";
  * @returns {Promise<PostsData>} The posts
  * @throws {Error} If the user is not logged in
  */
-export const getPosts = async (): Promise<PostsData> => {
+export const getPosts = async (pageId?: string): Promise<PostsData> => {
     const token = localStorage.getItem('authToken');
 
     if (!token) throw new Error('No auth token found');
 
-    const res = await fetch(`${API_URL}/posts`, {
+    // Construction de l'URL avec le paramètre
+    let url = `${API_URL}/posts`;
+    if (pageId) {
+        url += `?pageId=${pageId}`;
+    }
+
+    const res = await fetch(url, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -124,6 +130,57 @@ export const createNote = async (postId: string, comment: string, score: number 
     if (!res.ok) throw new Error(`Erreur lors de l'envoi du commentaire: ${res.status}`);
     return res.json();
 }
+
+/**
+ * Delete a note
+ * @param postId The id of the post
+ * @param noteId The id of the note
+ * @returns {Promise<void>}
+ * @throws {Error} If the user is not logged in or authorized
+ */
+export const deleteNote = async (postId: string, noteId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/posts/${postId}/notes/${noteId}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la suppression du commentaire: ${res.status}`);
+    }
+};
+
+/**
+ * Update a note
+ * @param postId The id of the post
+ * @param noteId The id of the note
+ * @param comment The updated comment
+ * @param score The updated score (1-5)
+ * @returns {Promise<NoteDTO>} The updated note
+ * @throws {Error} If the user is not logged in or authorized
+ */
+export const updateNote = async (postId: string, noteId: string, comment: string, score: number): Promise<NoteDTO> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/posts/${postId}/notes/${noteId}`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ comment, score })
+    });
+
+    if (!res.ok) {
+        throw new Error(`Erreur lors de la modification du commentaire: ${res.status}`);
+    }
+
+    return res.json();
+};
 
 /**
  * Get the average rating of a post
