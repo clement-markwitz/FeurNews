@@ -341,46 +341,6 @@ const PostDetail: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-8 mt-4 mb-2 pt-2 text-gray-500">
-                    <div
-                        className={`flex items-center gap-2 transition group cursor-pointer ${isLikedByMe ? 'text-[#fd5523]' : 'hover:text-[#fd5523]'}`}
-                        onClick={handleLike}
-                    >
-                        <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 transition`}>
-                            <i className={`pi ${isLikedByMe ? 'pi-heart-fill' : 'pi-heart'} text-xl`}></i>
-                        </div>
-                        <span className="text-lg">{countLikePost}</span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        {hasRated ? (
-                            <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">
-                                <i className="pi pi-star-fill text-xl"></i>
-                                <span className="text-lg">{averageRating !== null ? averageRating.toFixed(1) : "-"}</span>
-                                <span className="text-gray-400 text-sm font-normal">/5</span>
-                            </div>
-                        ) : showRateInput ? (
-                            <Rating
-                                value={0}
-                                onChange={handleRate}
-                                cancel={false}
-                                stars={5}
-                                className="custom-yellow-rating"
-                            />
-                        ) : (
-                            <div
-                                onClick={() => setShowRateInput(true)}
-                                className="flex items-center gap-2 transition group cursor-pointer hover:text-[#eab308]"
-                            >
-                                <div className="p-2 rounded-full group-hover:bg-[#eab308]/10 transition">
-                                    <i className="pi pi-star text-xl"></i>
-                                </div>
-                                <span className="text-sm font-medium">Noter</span>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
                 <div className="text-gray-500 text-sm py-3 border-t border-gray-100 mt-2">
                     {commentsToDisplay.length} commentaire{commentsToDisplay.length > 1 ? 's' : ''}
                 </div>
