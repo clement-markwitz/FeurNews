@@ -32,6 +32,8 @@ export interface NoteDTO {
  * Represent a post with notes
  */
 export interface PostWithNotes {
+    postId: string;
+    userId: string;
     text: string;
     theme: string;
     images: string[];

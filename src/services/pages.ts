@@ -158,3 +158,61 @@ export const getPageMembers = async (pageId: string): Promise<string[]> => {
     const data = await res.json();
     return data;
 }
+
+/**
+ * Update a page
+ * @param pageId The id of the page
+ * @param pageData The page data to update
+ * @returns {Promise<PageData>} The updated page
+ * @throws {Error} If the user is not logged in
+ */
+export const updatePage = async (pageId: string, pageData: Partial<PageData>): Promise<PageData> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(pageData)
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+/**
+ * Delete a page
+ * @param pageId The id of the page
+ * @throws {Error} If the user is not logged in
+ */
+export const deletePage = async (pageId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+};
+
+/**
+ * Kick a member from a page
+ * @param pageId The id of the page
+ * @param userId The id of the user
+ * @throws {Error} If the user is not logged in
+ */
+export const kickMemberFromPage = async (pageId: string, userId: string): Promise<void> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/pages/${pageId}/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}

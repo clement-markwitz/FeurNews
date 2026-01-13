@@ -4,6 +4,7 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
+import { Rating } from "primereact/rating";
 
 import { getPostWithNotes, createNote, getMe, deleteNote, updateNote } from '../services';
 import type { PostWithNotes, UserData, NoteDTO } from '../types';
@@ -32,6 +33,7 @@ const PostDetail: React.FC = () => {
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
     const [post, setPost] = useState<PostWithNotes | null>(null);
+    const [author, setAuthor] = useState<UserData | null>(null);
     const [loading, setLoading] = useState(true);
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [newComment, setNewComment] = useState('');
@@ -52,14 +54,102 @@ const PostDetail: React.FC = () => {
 
     const loadPostData = (postId: string) => {
         getPostWithNotes(postId)
-            .then(data => {
+            .then(async (data) => {
                 setPost(data);
+
+                if (data.userId) {
+                    try {
+                        const authorData = await getUser(data.userId);
+                        setAuthor(authorData);
+                    } catch (err) {
+                        console.error("Impossible de charger l'auteur", err);
+                    }
+                }
+
                 setLoading(false);
             })
             .catch(err => {
                 console.error(err);
                 setLoading(false);
             });
+    };
+
+    const loadStatsData = async (postId: string) => {
+        try {
+            const [likesCount, liked, avgRating] = await Promise.all([
+                getCountPost(postId),
+                checkUserLiked(postId),
+                getAverageRating(postId)
+            ]);
+
+            setCountLikePost(likesCount);
+            setIsLikedByMe(liked);
+            setAverageRating(avgRating);
+
+            let myUserId = getCurrentUserId();
+            if (!myUserId || !myUserId.includes('-')) {
+                try {
+                    const me = await getMe();
+                    if (me && me.userId) {
+                        myUserId = me.userId;
+                    }
+                } catch (e) {  }
+            }
+
+            if (myUserId) {
+                const myNote = await getUserNote(postId, myUserId);
+                if (myNote) setHasRated(true);
+            }
+
+        } catch (e) {
+            console.error("Erreur chargement stats post", e);
+        }
+    };
+
+    const handleUserClick = () => {
+        if (author && author.username) {
+            navigate(`/${author.userId}`);
+        }
+    };
+
+    const handleLike = async () => {
+        if (!id) return;
+        const previousLikedState = isLikedByMe;
+        const previousCount = countLikePost;
+
+        const newLikedState = !isLikedByMe;
+        setIsLikedByMe(newLikedState);
+        setCountLikePost(prev => newLikedState ? prev + 1 : prev - 1);
+
+        try {
+            if (previousLikedState) {
+                await unlikePost(id);
+            } else {
+                await likePost(id);
+            }
+        } catch (error) {
+            console.error("Erreur like/unlike", error);
+            setIsLikedByMe(previousLikedState);
+            setCountLikePost(previousCount);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Action impossible" });
+        }
+    };
+
+    const handleRate = async (e: any) => {
+        const value = e.value;
+        if (!value || !id) return;
+
+        try {
+            await createNote(id, "", value);
+            setHasRated(true);
+            setShowRateInput(false);
+            const newAvg = await getAverageRating(id);
+            setAverageRating(newAvg);
+            toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Note enregistrée' });
+        } catch (error) {
+            console.error("Erreur lors de la notation", error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de noter" });
+        }
     };
 
     const handleSendComment = async () => {
@@ -130,6 +220,14 @@ const PostDetail: React.FC = () => {
 
     return (
         <div className="bg-white min-h-screen pb-20">
+            <style>{`
+                .custom-yellow-rating .p-rating-item.p-rating-item-active .p-rating-icon {
+                    color: #eab308 !important; 
+                }
+                .custom-yellow-rating .p-rating-item .p-rating-icon:hover {
+                    color: #eab308 !important;
+                }
+            `}</style>
             <Toast ref={toast} />
             <div className="sticky top-0 z-10 bg-white/90 backdrop-blur-md border-b border-gray-100 p-3 flex items-center gap-4">
                 <Button
@@ -140,12 +238,39 @@ const PostDetail: React.FC = () => {
                 />
                 <h2 className="text-xl font-bold">Post</h2>
             </div>
+
             <div className="p-4 border-b border-gray-100">
                 <div className="flex gap-3 mb-3">
-                    <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200 text-gray-500" />
+                    <Avatar
+                        image={author?.avatarUrl}
+                        icon="pi pi-user"
+                        size="large"
+                        shape="circle"
+                        className="bg-gray-200 text-gray-500 flex-shrink-0 cursor-pointer hover:brightness-90 transition"
+                        label={!author?.avatarUrl && author?.username ? author.username.charAt(0).toUpperCase() : undefined}
+                        onClick={handleUserClick}
+                    />
+
                     <div className="flex flex-col justify-center">
-                        <span className="font-bold text-black">Utilisateur</span>
-                        <span className="text-gray-500 text-sm">@{post.theme || 'Général'}</span>
+                        <div className="flex items-center gap-2">
+                            <span
+                                className="font-bold text-black hover:underline cursor-pointer"
+                                onClick={handleUserClick}
+                            >
+                                {author?.name || author?.username || 'Utilisateur'}
+                            </span>
+
+                            {/* Badge Thème (caché si "Général") */}
+                            {post.theme && post.theme !== 'Général' && (
+                                <span className="bg-gray-100 text-gray-500 text-xs px-2 py-0.5 rounded-full">
+                                    {post.theme}
+                                </span>
+                            )}
+                        </div>
+
+                        <span className="text-gray-500 text-sm">
+                            @{author?.username || '...'}
+                        </span>
                     </div>
                 </div>
 
@@ -160,6 +285,46 @@ const PostDetail: React.FC = () => {
                         ))}
                     </div>
                 )}
+
+                <div className="flex items-center gap-8 mt-4 mb-2 pt-2 text-gray-500">
+                    <div
+                        className={`flex items-center gap-2 transition group cursor-pointer ${isLikedByMe ? 'text-[#fd5523]' : 'hover:text-[#fd5523]'}`}
+                        onClick={handleLike}
+                    >
+                        <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 transition`}>
+                            <i className={`pi ${isLikedByMe ? 'pi-heart-fill' : 'pi-heart'} text-xl`}></i>
+                        </div>
+                        <span className="text-lg">{countLikePost}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        {hasRated ? (
+                            <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">
+                                <i className="pi pi-star-fill text-xl"></i>
+                                <span className="text-lg">{averageRating !== null ? averageRating.toFixed(1) : "-"}</span>
+                                <span className="text-gray-400 text-sm font-normal">/5</span>
+                            </div>
+                        ) : showRateInput ? (
+                            <Rating
+                                value={0}
+                                onChange={handleRate}
+                                cancel={false}
+                                stars={5}
+                                className="custom-yellow-rating"
+                            />
+                        ) : (
+                            <div
+                                onClick={() => setShowRateInput(true)}
+                                className="flex items-center gap-2 transition group cursor-pointer hover:text-[#eab308]"
+                            >
+                                <div className="p-2 rounded-full group-hover:bg-[#eab308]/10 transition">
+                                    <i className="pi pi-star text-xl"></i>
+                                </div>
+                                <span className="text-sm font-medium">Noter</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
 
                 <div className="text-gray-500 text-sm py-3 border-t border-gray-100 mt-2">
                     {commentsToDisplay.length} commentaire{commentsToDisplay.length > 1 ? 's' : ''}
