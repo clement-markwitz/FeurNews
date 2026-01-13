@@ -8,7 +8,13 @@ const SearchBar: React.FC = () => {
 
     const [value, setValue] = useState<string | UserData>("");
     const [items, setItems] = useState<UserData[]>([]);
+    const [darkMode, setDarkMode] = useState(false);
     const navigate = useNavigate();
+
+    const toggleDarkMode = () => {
+        setDarkMode(!darkMode);
+        document.documentElement.classList.toggle('dark');
+    };
 
     // 1. Recherche d'utilisateurs (Auto-complétion)
     const searchSuggestions = async (event: AutoCompleteCompleteEvent) => {
@@ -57,26 +63,47 @@ const SearchBar: React.FC = () => {
     };
 
     return (
-        <div className="w-full max-w-md bg-white rounded-full relative group shadow-sm">
-            <AutoComplete
-                value={value}
-                suggestions={items}
-                completeMethod={searchSuggestions}
-                field="name"
-                onChange={(e) => setValue(e.value)}
-                onKeyUp={handleKeyUp}
-                itemTemplate={itemTemplate}
-                placeholder="Chercher..."
-                className="w-full"
-                inputClassName="w-full pl-5 pr-12 py-3 text-gray-700 bg-gray-100 border-transparent focus:bg-black focus:shadow-none focus:ring-2 focus:ring-[#e63946] rounded-full transition-all"
-            />
+        <div className="flex items-center gap-3 w-full max-w-lg">
+            <div className="flex-1 bg-white rounded-full relative group shadow-sm">
+                <AutoComplete
+                    value={value}
+                    suggestions={items}
+                    completeMethod={searchSuggestions}
+                    field="name"
+                    onChange={(e) => setValue(e.value)}
+                    onKeyUp={handleKeyUp}
+                    itemTemplate={itemTemplate}
+                    placeholder="Chercher..."
+                    className="w-full"
+                    inputClassName="w-full pl-5 pr-12 py-3 text-gray-700 bg-gray-100 border-transparent focus:bg-black focus:shadow-none focus:ring-2 focus:ring-[#e63946] rounded-full transition-all"
+                />
 
+                <button
+                    onClick={performSearch}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-[#e63946] cursor-pointer bg-transparent border-none"
+                    aria-label="Rechercher"
+                >
+                    <i className="pi pi-search text-lg" />
+                </button>
+            </div>
+
+            {/* Toggle Dark Mode */}
             <button
-                onClick={performSearch}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-[#e63946] cursor-pointer bg-transparent border-none"
-                aria-label="Rechercher"
+                onClick={toggleDarkMode}
+                className="relative flex items-center w-14 h-7 rounded-full p-1 cursor-pointer transition-all duration-300 hover:scale-105 shrink-0"
+                style={{
+                    background: darkMode
+                        ? 'linear-gradient(90deg, #1d3557 0%, #457b9d 100%)'
+                        : 'linear-gradient(90deg, #e63946 0%, #fca311 100%)'
+                }}
+                aria-label="Toggle dark mode"
             >
-                <i className="pi pi-search text-lg" />
+                <div
+                    className={`w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${darkMode ? 'translate-x-7' : 'translate-x-0'
+                        }`}
+                >
+                    <i className={`pi ${darkMode ? 'pi-moon' : 'pi-sun'} text-xs ${darkMode ? 'text-[#1d3557]' : 'text-[#e63946]'}`}></i>
+                </div>
             </button>
         </div>
     );
