@@ -39,6 +39,12 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
     const [username, setUsername] = useState("Utilisateur");
+    const [darkMode, setDarkMode] = useState(false);
+
+    const toggleDarkMode = () => {
+        setDarkMode(!darkMode);
+        document.documentElement.classList.toggle('dark');
+    };
 
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -219,6 +225,23 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                         <span className="hidden xl:inline text-xl font-bold">{item.label}</span>
                     </button>
                 ))}
+
+                <button
+                    onClick={toggleDarkMode}
+                    className="relative flex items-center w-14 h-7 rounded-full p-1 cursor-pointer transition-all duration-300 hover:scale-105"
+                    style={{
+                        background: darkMode
+                            ? 'linear-gradient(90deg, #1d3557 0%, #457b9d 100%)'
+                            : 'linear-gradient(90deg, #e63946 0%, #fca311 100%)'
+                    }}
+                >
+                    <div
+                        className={`w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${darkMode ? 'translate-x-7' : 'translate-x-0'
+                            }`}
+                    >
+                        <i className={`pi ${darkMode ? 'pi-moon' : 'pi-sun'} text-xs ${darkMode ? 'text-[#1d3557]' : 'text-[#e63946]'}`}></i>
+                    </div>
+                </button>
 
                 <button
                     onClick={() => isConnected ? setVisible(true) : navigate('/login')}

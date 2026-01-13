@@ -6,7 +6,7 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
-import type {MenuItem, MenuItemOptions} from 'primereact/menuitem';
+import type { MenuItem, MenuItemOptions } from 'primereact/menuitem';
 import {
     getPage,
     joinPage,
@@ -325,7 +325,7 @@ export default function PageDetail() {
                     {isMember ? (
                         <div className="flex gap-2">
                             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 text-green-600 text-sm font-medium border border-green-100"><i className="pi pi-check"></i> Membre</span>
-                            <Button label="Inviter" icon="pi pi-user-plus" size="small" outlined onClick={() => setShowInviteDialog(true)} />
+                            <Button label="Ajouter" icon="pi pi-user-plus" size="small" outlined onClick={() => setShowInviteDialog(true)} />
                         </div>
                     ) : (
                         <span className="text-gray-500 text-sm italic">Invitation requise pour rejoindre</span>
