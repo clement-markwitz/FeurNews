@@ -12,7 +12,7 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation,getPosts
+    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation, getPosts, deletePost
 } from '../services';
 
 // PrimeReact
@@ -389,20 +389,35 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
             rejectLabel: 'Annuler',
             accept: async () => {
                 try {
+                    if (user.userId) {
+                        try {
+                            const userPosts = await getPostByUser(user.userId);
+                            await Promise.all(userPosts.map(p => {
+                                if (p.postId) return deletePost(p.postId);
+                                return Promise.resolve();
+                            }));
+                        } catch (err) { console.error(err); }
+                    }
+
                     await deleteUser(user.userId);
 
                     if (isSelf) {
                         localStorage.removeItem('authToken');
-                        toast.current?.show({ severity: 'success', summary: 'Compte supprimé', detail: 'Votre compte a été supprimé avec succès.' });
-                        setTimeout(() => navigate('/login'), 1500);
+                        window.location.href = '/login';
                     } else {
                         toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur supprimé.' });
                         setTimeout(() => navigate('/'), 1500);
                     }
+
                 } catch (e) {
-                    const error = e as Error;
-                    console.error(error);
-                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de supprimer le compte." });
+                    if (isSelf) {
+                        localStorage.removeItem('authToken');
+                        window.location.href = '/login';
+                    } else {
+                        const error = e as Error;
+                        console.error(error);
+                        toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de supprimer le compte." });
+                    }
                 }
             }
         });
@@ -508,7 +523,6 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     return (
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 min-h-screen bg-white text-black font-sans">
             <Toast ref={toast} />
-            <ConfirmDialog />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
             <Menu model={menuItemsAdmin} popup ref={menuRef} id="popup_menu_left_admin" />
             <div className="sticky top-14 sm:top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100">

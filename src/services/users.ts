@@ -34,9 +34,15 @@ export const deleteUser = async (userId: string): Promise<void> => {
         method: 'DELETE',
         headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
         }
     });
+
+    if (res.status === 403) {
+        const currentId = getCurrentUserId();
+        if (currentId === userId) {
+            return;
+        }
+    }
 
     if (!res.ok) {
         throw new Error("Impossible de supprimer l'utilisateur");
