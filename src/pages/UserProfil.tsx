@@ -12,7 +12,7 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation,getPosts
+    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation, getPosts, deletePost
 } from '../services';
 
 // PrimeReact
@@ -385,20 +385,35 @@ const UserProfil: React.FC = () => {
             rejectLabel: 'Annuler',
             accept: async () => {
                 try {
+                    if (user.userId) {
+                        try {
+                            const userPosts = await getPostByUser(user.userId);
+                            await Promise.all(userPosts.map(p => {
+                                if (p.postId) return deletePost(p.postId);
+                                return Promise.resolve();
+                            }));
+                        } catch (err) { console.error(err); }
+                    }
+
                     await deleteUser(user.userId);
 
                     if (isSelf) {
                         localStorage.removeItem('authToken');
-                        toast.current?.show({ severity: 'success', summary: 'Compte supprimé', detail: 'Votre compte a été supprimé avec succès.' });
-                        setTimeout(() => navigate('/login'), 1500);
+                        window.location.href = '/login';
                     } else {
                         toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Utilisateur supprimé.' });
                         setTimeout(() => navigate('/'), 1500);
                     }
+
                 } catch (e) {
-                    const error = e as Error;
-                    console.error(error);
-                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de supprimer le compte." });
+                    if (isSelf) {
+                        localStorage.removeItem('authToken');
+                        window.location.href = '/login';
+                    } else {
+                        const error = e as Error;
+                        console.error(error);
+                        toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible de supprimer le compte." });
+                    }
                 }
             }
         });
