@@ -2,23 +2,35 @@ import { useNavigate, useLocation } from "react-router";
 import { Button } from "primereact/button";
 import { Ripple } from "primereact/ripple";
 import { classNames } from "primereact/utils";
+import {useEffect, useState} from "react";
+import { getMe} from "../services";
+import type {UserData} from "../types";
 
 export default function MobileNavbar() {
     const navigate = useNavigate();
     const location = useLocation();
     const currentPath = location.pathname;
+    const [user,setUser]= useState<UserData | null>(null);
+
+    useEffect(() => {
+        (async () => {
+            const userData = await getMe();
+            setUser(userData);
+        })();
+    }, [user]);
 
     const navItems = [
         { label: 'Home', icon: 'pi pi-home', path: '/home' },
         { label: 'Search', icon: 'pi pi-search', path: '/search' },
         { label: 'Pages', icon: 'pi pi-users', path: '/pages' },
-        { label: 'Messages', icon: 'pi pi-envelope', path: '/messages' }
+        { label: 'Messages', icon: 'pi pi-envelope', path: '/messages' },
+        {label:'Dashboard', icon: 'pi pi-chart-bar', path: '/dashboard' },
     ];
 
     const isActive = (path: string) => {
         if (currentPath === path) return true;
-        if (currentPath.startsWith(path + '/')) return true;
-        return false;
+        return currentPath.startsWith(path + '/');
+
     };
 
     return (
@@ -26,6 +38,9 @@ export default function MobileNavbar() {
             <div className="flex justify-around items-center px-2 py-3">
                 {navItems.map((item) => {
                     const active = isActive(item.path);
+                    if (item.label=='Dashboard' && user?.role!='ROLE_ADMIN'){
+                        return
+                    }
                     return (
                         <div key={item.path} className="relative flex flex-col items-center">
                             <Button
