@@ -248,8 +248,6 @@ export const getUserNote = async (postId: string, userId: string): Promise<NoteD
     return res.json();
 }
 
-// src/services/posts.ts
-
 export const updatePost = async (postId: string, data: Partial<PostData>): Promise<PostData> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/posts/${postId}`, {
