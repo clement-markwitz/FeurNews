@@ -86,19 +86,19 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
         }
     };
 
-    const inputStyle = "w-full px-4 py-3 text-gray-700 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#e63946] focus:ring-1 focus:ring-[#e63946] transition-all duration-200";
+    const inputStyle = "w-full px-4 py-3 text-base text-gray-700 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#e63946] focus:ring-1 focus:ring-[#e63946] transition-all duration-200 appearance-none";
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-white">
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 sm:px-0">
             <Toast ref={toast} />
 
-            <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-xl">
+            <div className="w-full max-w-md p-6 sm:p-8 bg-white rounded-2xl shadow-xl">
 
-                <h2 className="mb-8 text-3xl font-extrabold text-center text-[#1d3557]">
+                <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-extrabold text-center text-[#1d3557]">
                     Connexion <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e63946] to-[#fca311]">FeurNews</span>
                 </h2>
 
-                <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                <form onSubmit={handleSubmit} className="flex flex-col gap-5 sm:gap-6">
                     <div className="flex flex-col gap-1">
                         <InputText
                             className={classNames(inputStyle, { 'p-invalid border-red-500': errors.username })}
@@ -106,6 +106,7 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
                             value={credentials.username}
                             placeholder="Nom d'utilisateur"
                             onChange={onInputChange}
+                            autoComplete="username"
                         />
                         {errors.username && <small className="ml-1 font-bold !text-red-600">{errors.username}</small>}
                     </div>
@@ -119,9 +120,10 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
                                 value={credentials.password}
                                 placeholder="Mot de passe"
                                 onChange={onInputChange}
+                                autoComplete="current-password"
                             />
                             <i
-                                className={classNames("pi absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-[#e63946] transition-colors", showPassword ? "pi-eye-slash" : "pi-eye")}
+                                className={classNames("pi absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-[#e63946] transition-colors p-2", showPassword ? "pi-eye-slash" : "pi-eye")}
                                 onClick={() => setShowPassword(!showPassword)}
                             />
                         </div>
@@ -130,13 +132,13 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
 
                     <button
                         type="submit"
-                        className="w-full py-3.5 mt-2 text-lg font-bold text-white transition-all transform rounded-lg bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 cursor-pointer hover:-translate-y-0.5 shadow-md active:scale-95"
+                        className="w-full py-3 sm:py-3.5 mt-2 text-base sm:text-lg font-bold text-white transition-all transform rounded-lg bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 cursor-pointer hover:-translate-y-0.5 shadow-md active:scale-95"
                     >
                         Se connecter
                     </button>
 
                     <p className="mt-2 text-sm text-center text-gray-500">
-                        Pas encore de compte ? <span onClick={() => navigate("/register")} className="font-bold text-[#e63946] cursor-pointer hover:underline">S'inscrire</span>
+                        Pas encore de compte ? <span onClick={() => navigate("/register")} className="font-bold text-[#e63946] cursor-pointer hover:underline p-1">S'inscrire</span>
                     </p>
                 </form>
             </div>

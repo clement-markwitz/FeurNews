@@ -154,7 +154,7 @@ const ConversationPage = () => {
             <Toast ref={toast} />
 
             {/* Header Sticky */}
-            <div className="sticky top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 transition-colors">
+            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 transition-colors">
                 <Button
                     icon="pi pi-arrow-left"
                     text

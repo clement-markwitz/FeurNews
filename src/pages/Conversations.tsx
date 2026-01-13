@@ -132,13 +132,13 @@ const Conversations: React.FC = () => {
     );
 
     return (
-        <div className="flex flex-col pt-14 sm:pt-0 relative min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div className="flex flex-col static    min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
             <Toast ref={toast} />
             <ConfirmDialog />
             <Menu model={menuItems} popup ref={menu} />
 
             {/* Header Sticky */}
-            <div className="hidden sm:flex sticky top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 items-center justify-between border-b border-gray-100 dark:border-gray-800 transition-colors">
+            <div className="hidden sm:flex relative top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 items-center justify-between border-b border-gray-100 dark:border-gray-800 transition-colors">
                 <div className="flex items-center gap-4">
                     <Button
                         icon="pi pi-arrow-left"
@@ -152,17 +152,16 @@ const Conversations: React.FC = () => {
                 <Button
                     icon="pi pi-plus"
                     rounded
-                    className="!bg-[#fc5522] !border-[#fc5522] !w-10 !h-10"
+                    className="!bg-[#fc5522] !border-[#fc5522] "
                     onClick={() => setShowNewDialog(true)}
                     tooltip="Nouvelle conversation"
                 />
             </div>
 
-            {/* Mobile FAB */}
             <Button
                 icon="pi pi-plus"
                 rounded
-                className="fixed bottom-24 right-4 z-50 shadow-lg !bg-[#fc5522] !border-[#fc5522] !w-14 !h-14 sm:hidden"
+                className="sticky top-[20px] left-4/5 z-50 shadow-lg !bg-[#fc5522] !border-[#fc5522] !w-14 !h-14 sm:!hidden"
                 onClick={() => setShowNewDialog(true)}
             />
 

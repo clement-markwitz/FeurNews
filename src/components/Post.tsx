@@ -2,7 +2,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
-import { Rating } from "primereact/rating";
 import { Menu } from 'primereact/menu';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
@@ -22,10 +21,7 @@ import {
     getCountPost,
     likePost,
     unlikePost,
-    createNote,
     getAverageRating,
-    getUserNote,
-    getCurrentUserId,
     getCommentCount,
     updatePost,
     deletePost
@@ -52,8 +48,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     const [commentCount, setCommentCount] = useState(0);
 
     const [averageRating, setAverageRating] = useState<number | null>(null);
-    const [hasRated, setHasRated] = useState(false);
-    const [showRateInput, setShowRateInput] = useState(false);
 
     // Edit Logic
     const [showEditDialog, setShowEditDialog] = useState(false);
@@ -84,8 +78,8 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                     const me = await getMe();
                     setCurrentUser(me);
                 } catch (e) {
-                    setCurrentUser(null);
-                    console.error("Erreur chargement utilisateur courant", e);
+                    const error = e as Error;
+                    console.error(error);
                 }
 
                 if (post.postId) {
@@ -100,12 +94,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                     setIsLikedByMe(liked);
                     setAverageRating(avgRating);
                     setCommentCount(commentsNb);
-
-                    const myId = getCurrentUserId();
-                    if (myId) {
-                        const myNote = await getUserNote(post.postId, myId);
-                        if (myNote) setHasRated(true);
-                    }
                 }
             } catch (e) {
                 console.error("Erreur chargement post", e);
@@ -186,7 +174,8 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
             toast.current?.show({ severity: 'success', summary: 'Post mis à jour' });
             setShowEditDialog(false);
             if (onPostUpdated) onPostUpdated(updated);
-        } catch (error) {
+        } catch (e) {
+            console.error(e);
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible de modifier' });
         } finally {
             setSaving(false);
@@ -206,6 +195,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                         if (onPostDeleted) onPostDeleted(localPost.postId);
                     }
                 } catch (e) {
+                    console.error(e);
                     toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Suppression impossible' });
                 }
             }
@@ -235,33 +225,26 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
             if (oldLiked) await unlikePost(localPost.postId);
             else await likePost(localPost.postId);
         } catch (error) {
+            console.error(error);
             setIsLikedByMe(oldLiked);
             setCountLikePost(oldCount);
         }
     };
 
-    const handleRate = async (e: any) => {
-        e.originalEvent?.stopPropagation();
-        const value = e.value;
-        if (!value || !localPost.postId) return;
-
-        try {
-            await createNote(localPost.postId, "", value);
-            setHasRated(true);
-            setShowRateInput(false);
-            const newAvg = await getAverageRating(localPost.postId);
-            setAverageRating(newAvg);
-        } catch (error) {
-            console.error(error);
-        }
-    };
-
+    // Gestion de la date sécurisée (Correction du bug createdAt)
+    // On force le type 'any' si la propriété n'est pas dans l'interface, ou on utilise une date par défaut
     const postDate = (localPost as any).createdAt
         ? new Date((localPost as any).createdAt)
         : new Date();
 
-    if (loading || !user) {
+    // Show spinner while loading
+    if (loading) {
         return <div className="flex justify-center p-4"><ProgressSpinner style={{ width: '40px' }} /></div>;
+    }
+
+    // Don't render if author couldn't be loaded (blocked user, etc.)
+    if (!user) {
+        return null;
     }
 
     return (
@@ -327,7 +310,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                     </p>
                     <PostImages images={localPost.images || []} />
 
-                    <div className="flex items-center gap-8 mt-3 text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-8 mt-3 text-gray-500 dark:text-gray-400">
                         {/* Commentaires */}
                         <div className="flex items-center gap-2 hover:text-[#1da1f2] transition group">
                             <div className="p-2 rounded-full group-hover:bg-[#1da1f2]/10 dark:group-hover:bg-[#1da1f2]/20 transition">
@@ -349,25 +332,13 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
 
                         {/* Rating */}
                         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                            {hasRated ? (
+
                                 <div className="flex items-center gap-1 text-[#eab308] font-semibold">
                                     <i className="pi pi-star-fill"></i>
-                                    <span>{averageRating !== null ? averageRating.toFixed(1) : "-"}</span>
+                                    <span>{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
                                     <span className="text-gray-400 dark:text-gray-500 text-xs font-normal">/5</span>
                                 </div>
-                            ) : showRateInput ? (
-                                <Rating value={0} onChange={handleRate} cancel={false} stars={5} className="scale-75 origin-left custom-yellow-rating" />
-                            ) : (
-                                <div
-                                    onClick={() => setShowRateInput(true)}
-                                    className="flex items-center gap-2 transition group hover:text-[#eab308]"
-                                >
-                                    <div className="p-2 rounded-full group-hover:bg-[#eab308]/10 dark:group-hover:bg-[#eab308]/20 transition">
-                                        <i className="pi pi-star"></i>
-                                    </div>
-                                    <span className="text-sm font-medium">Noter</span>
-                                </div>
-                            )}
+
                         </div>
                     </div>
                 </div>

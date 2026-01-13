@@ -52,7 +52,7 @@ const FollowingPage: React.FC = () => {
         <div className="flex flex-col min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
 
             {/* Header Sticky */}
-            <div className="sticky top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
+            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
                 <Button
                     icon="pi pi-arrow-left"
                     text

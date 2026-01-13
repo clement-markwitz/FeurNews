@@ -4,13 +4,11 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
-import { Rating } from "primereact/rating";
 
 import { getPostWithNotes, createNote, getMe, deleteNote, updateNote,
     likePost,
     unlikePost,
-    getAverageRating,
-    getCurrentUserId, checkUserLiked, getCountPost, getUserNote, getUser } from '../services';
+    getAverageRating, checkUserLiked, getCountPost, getUser } from '../services';
 import type { PostWithNotes, UserData, NoteDTO } from '../types';
 
 const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }) => {
@@ -40,13 +38,12 @@ const PostDetail: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [newComment, setNewComment] = useState('');
+    const [newScore, setNewScore] = useState(0);
     const [submitting, setSubmitting] = useState(false);
 
     const [countLikePost, setCountLikePost] = useState(0);
     const [isLikedByMe, setIsLikedByMe] = useState(false);
     const [averageRating, setAverageRating] = useState<number | null>(null);
-    const [hasRated, setHasRated] = useState(false);
-    const [showRateInput, setShowRateInput] = useState(false);
 
     // Edit state
     const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -96,24 +93,6 @@ const PostDetail: React.FC = () => {
             setIsLikedByMe(liked);
             setAverageRating(avgRating);
 
-            let myUserId = getCurrentUserId();
-            if (!myUserId || !myUserId.includes('-')) {
-                try {
-                    const me = await getMe();
-                    if (me && me.userId) {
-                        myUserId = me.userId;
-                    }
-                } catch (e) {
-                    console.error("Erreur récupération utilisateur courant", e);
-                    return null
-                }
-            }
-
-            if (myUserId) {
-                const myNote = await getUserNote(postId, myUserId);
-                if (myNote) setHasRated(true);
-            }
-
         } catch (e) {
             console.error("Erreur chargement stats post", e);
         }
@@ -148,35 +127,24 @@ const PostDetail: React.FC = () => {
         }
     };
 
-    const handleRate = async (e: any) => {
-        const value = e.value;
-        if (!value || !id) return;
-
-        try {
-            await createNote(id, "", value);
-            setHasRated(true);
-            setShowRateInput(false);
-            const newAvg = await getAverageRating(id);
-            setAverageRating(newAvg);
-            toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Note enregistrée' });
-        } catch (error) {
-            console.error("Erreur lors de la notation", error);
-            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de noter" });
-        }
-    };
-
     const handleSendComment = async () => {
         if (!newComment.trim() || !id) return;
         setSubmitting(true);
-
+        if(!newScore){
+            toast.current?.show({ severity: 'warn', summary: 'Attention', detail: 'Veuillez attribuer une note avant de soumettre votre commentaire.' });
+            setSubmitting(false);
+            return;
+        }
         try {
-            const createdNote = await createNote(id, newComment, 5);
+            const createdNote = await createNote(id, newComment, newScore);
             if (post) {
                 const updatedNotes = [...(post.notes || []), createdNote];
                 setPost({ ...post, notes: updatedNotes });
             }
-            loadPostData(id);
+            const newAvg = await getAverageRating(id);
+            setAverageRating(newAvg);
             setNewComment('');
+            setNewScore(0);
             toast.current?.show({ severity: 'success', summary: 'Envoyé', detail: 'Votre réponse a été publiée' });
         } catch (error) {
             console.error(error);
@@ -191,6 +159,9 @@ const PostDetail: React.FC = () => {
 
         try {
             await deleteNote(id, noteId);
+            const newAvg = await getAverageRating(id);
+            setAverageRating(newAvg);
+            // Reload data from server - backend now properly deletes from MongoDB
             loadPostData(id);
             toast.current?.show({ severity: 'success', summary: 'Supprimé', detail: 'Commentaire supprimé' });
         } catch (error) {
@@ -199,25 +170,26 @@ const PostDetail: React.FC = () => {
         }
     };
 
-    const handleStartEdit = (note: NoteDTO) => {
+    const handleStartEditComment = (note: NoteDTO) => {
         setEditingNoteId(note.id || null);
         setEditComment(note.comment);
         setEditScore(note.score || 5);
     };
 
-    const handleCancelEdit = () => {
+    const handleCancelEditComment = () => {
         setEditingNoteId(null);
         setEditComment('');
         setEditScore(5);
     };
 
-    const handleSaveEdit = async () => {
+    const handleEditComment = async () => {
         if (!id || !editingNoteId || !editComment.trim()) return;
         setSaving(true);
 
         try {
             await updateNote(id, editingNoteId, editComment, editScore);
-            loadPostData(id);
+            const newAvg = await getAverageRating(id);
+            setAverageRating(newAvg);
             setEditingNoteId(null);
             setEditComment('');
             setEditScore(5);
@@ -247,7 +219,7 @@ const PostDetail: React.FC = () => {
             `}</style>
             <Toast ref={toast} />
 
-            <div className="sticky top-0 z-10 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 p-3 flex items-center gap-4 transition-colors">
+            <div className="sticky top-14 sm:top-0 z-10 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 p-3 flex items-center gap-4 transition-colors">
                 <Button
                     icon="pi pi-arrow-left"
                     rounded text severity="secondary"
@@ -317,31 +289,13 @@ const PostDetail: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        {hasRated ? (
+
                             <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">
                                 <i className="pi pi-star-fill text-xl"></i>
-                                <span className="text-lg">{averageRating !== null ? averageRating.toFixed(1) : "-"}</span>
+                                <span className="text-lg">{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
                                 <span className="text-gray-400 dark:text-gray-500 text-sm font-normal">/5</span>
                             </div>
-                        ) : showRateInput ? (
-                            <Rating
-                                value={0}
-                                onChange={handleRate}
-                                cancel={false}
-                                stars={5}
-                                className="custom-yellow-rating"
-                            />
-                        ) : (
-                            <div
-                                onClick={() => setShowRateInput(true)}
-                                className="flex items-center gap-2 transition group cursor-pointer hover:text-[#eab308]"
-                            >
-                                <div className="p-2 rounded-full group-hover:bg-[#eab308]/10 dark:group-hover:bg-[#eab308]/20 transition">
-                                    <i className="pi pi-star text-xl"></i>
-                                </div>
-                                <span className="text-sm font-medium">Noter</span>
-                            </div>
-                        )}
+
                     </div>
                 </div>
 
@@ -363,14 +317,24 @@ const PostDetail: React.FC = () => {
                             autoResize
                             rows={1}
                         />
-                        <div className="flex justify-end gap-2">
-                            <Button
-                                label="Répondre"
-                                className="bg-[#1da1f2] border-none px-4 py-1.5 font-bold rounded-full text-sm hover:bg-[#1a91da]"
-                                onClick={handleSendComment}
-                                disabled={!newComment.trim() || submitting}
-                                loading={submitting}
-                            />
+                        {/* Add a note with stars aligned to the left */}
+                        <div className="flex justify-between items-center w-full">
+
+                            {/* Partie Gauche : La note */}
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm text-gray-600">Note :</span>
+                                <StarRating value={newScore} onChange={setNewScore} />
+                            </div>
+
+                            <div className="flex justify-end gap-2">
+                                <Button
+                                    label="Répondre"
+                                    className="bg-[#1da1f2] border-none px-4 py-1.5 font-bold rounded-full text-sm hover:bg-[#1a91da]"
+                                    onClick={handleSendComment}
+                                    disabled={!newComment.trim() || submitting}
+                                    loading={submitting}
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -394,7 +358,7 @@ const PostDetail: React.FC = () => {
                                     <div className="flex-1">
                                         <div className="flex justify-between items-start">
                                             <div className="flex items-center gap-2">
-                                                <span className="font-bold text-sm text-black dark:text-white">
+                                                <span className="font-bold text-base text-black dark:text-white">
                                                     {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
                                                 </span>
                                                 {!isEditing && note.score && (
@@ -409,7 +373,7 @@ const PostDetail: React.FC = () => {
                                                         text
                                                         severity="secondary"
                                                         className="h-8 w-8 dark:text-white"
-                                                        onClick={() => handleStartEdit(note)}
+                                                        onClick={() => handleStartEditComment(note)}
                                                     />
                                                     <Button
                                                         icon="pi pi-trash"
@@ -444,13 +408,13 @@ const PostDetail: React.FC = () => {
                                                             severity="secondary"
                                                             size="small"
                                                             className="dark:text-white"
-                                                            onClick={handleCancelEdit}
+                                                            onClick={handleCancelEditComment}
                                                         />
                                                         <Button
                                                             label="Enregistrer"
                                                             size="small"
                                                             className="bg-[#1da1f2] border-none"
-                                                            onClick={handleSaveEdit}
+                                                            onClick={handleEditComment}
                                                             disabled={!editComment.trim() || saving}
                                                             loading={saving}
                                                         />

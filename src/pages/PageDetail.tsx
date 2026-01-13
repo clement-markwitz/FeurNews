@@ -146,6 +146,28 @@ export default function PageDetail() {
         });
     };
 
+    const handleKickMember = (userId: string) => {
+        confirmDialog({
+            message: 'Êtes-vous sûr de vouloir expulser ce membre de la page ?',
+            header: 'Confirmation d\'expulsion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptLabel: 'Oui, expulser',
+            rejectLabel: 'Annuler',
+            acceptClassName: 'p-button-danger',
+            accept: async () => {
+                if (!page) return;
+                try {
+                    await kickMemberFromPage(page.pageId, userId);
+                    toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Membre expulsé.' });
+                    setMembers(prevMembers => prevMembers.filter(member => member.userId !== userId));
+                } catch (error) {
+                    console.error(error);
+                    toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible d\'expulser le membre.' });
+                }
+            }
+        });
+    }
+
     const menuItems: MenuItem[] = [
         {
             label: 'Options de la page',
@@ -253,7 +275,7 @@ export default function PageDetail() {
             <Toast ref={toast} />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_page" />
 
-            <div className="sticky top-0 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
+            <div className="sticky top-14 sm:top-0 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
                 <Button
                     icon="pi pi-arrow-left"
                     text
@@ -331,7 +353,6 @@ export default function PageDetail() {
                     )}
                 </div>
 
-                {/* SECTION POSTS */}
                 <div className="mt-8 border-t border-gray-100 dark:border-gray-800 pt-8">
                     {posts.length === 0 ? (
                         <div className="text-center text-gray-400 dark:text-gray-500">
@@ -395,6 +416,9 @@ export default function PageDetail() {
                                     <span className="font-bold dark:text-white">{user.username}</span>
                                     {user.bio && <span className="text-sm text-gray-500 dark:text-gray-400 truncate w-48">{user.bio}</span>}
                                 </div>
+                                {(canEdit && user.userId !== currentUserId) && (
+                                    <Button icon="pi pi-times" rounded text size="small" className="ml-auto !text-red-600 hover:!bg-red-50" onClick={(e) => { e.stopPropagation(); handleKickMember(user.userId); }} />
+                                )}
                             </div>
                         )) : (<div className="text-center text-gray-500">Aucun membre trouvé</div>)}
                     </div>

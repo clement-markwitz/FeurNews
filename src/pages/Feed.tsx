@@ -7,8 +7,8 @@ import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
 import Post from "../components/Post.tsx";
 import { getMyFollowedPages } from "../services/pages";
-import type { PostsData, PostData } from "../types";
-import { getPosts, createPost } from "../services";
+import type { PostsData, PostData, PageData } from "../types";
+import { getPosts, createPost, getBlockedUsers } from "../services";
 
 /**
  * Convert a file to a base64 string
@@ -33,6 +33,7 @@ const Feed: React.FC = () => {
     const [posts, setPosts] = useState<PostsData>([]);
     const [activeTab, setActiveTab] = useState<string | null>(null);
     const [myCommunities, setMyCommunities] = useState<Community[]>([]);
+    const [blockedUserIds, setBlockedUserIds] = useState<string[]>([]);
     const [text, setText] = useState('');
     const [theme, setTheme] = useState('');
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
@@ -46,7 +47,7 @@ const Feed: React.FC = () => {
         const fetchCommunities = async () => {
             try {
                 const pages = await getMyFollowedPages();
-                setMyCommunities(pages.map((p: any) => ({
+                setMyCommunities(pages.map((p: PageData) => ({
                     id: p.pageId,
                     name: p.theme
                 })));
@@ -60,15 +61,30 @@ const Feed: React.FC = () => {
     const loadPosts = async () => {
         try {
             const data = await getPosts(activeTab || undefined);
-            setPosts(Array.isArray(data) ? [...data].reverse() : data);
+            const postsArray = Array.isArray(data) ? [...data].reverse() : data;
+            // Filter out posts from blocked users
+            const filteredPosts = postsArray.filter(post => !blockedUserIds.includes(post.userId || ''));
+            setPosts(filteredPosts);
         } catch (error) {
             console.error("Erreur feed :", error);
         }
     };
 
     useEffect(() => {
+        const loadBlockedUsers = async () => {
+            try {
+                const blockedUsers = await getBlockedUsers();
+                setBlockedUserIds(blockedUsers.map(u => u.userId));
+            } catch (error) {
+                console.log("Could not load blocked users", error);
+            }
+        };
+        loadBlockedUsers();
+    }, []);
+
+    useEffect(() => {
         loadPosts();
-    }, [activeTab]);
+    }, [activeTab, blockedUserIds]);
 
     useEffect(() => {
         const handleRefresh = () => loadPosts();
@@ -134,7 +150,7 @@ const Feed: React.FC = () => {
         <div className="bg-white dark:bg-gray-900 min-h-screen transition-colors duration-300">
             <Toast ref={toast} />
 
-            <div className="sticky top-0 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 pt-2 transition-colors">
+            <div className="sticky top-14 sm:top-0 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 pt-2 transition-colors">
                 <div className="flex overflow-x-auto no-scrollbar px-4 pt-2 gap-6 font-bold text-gray-500 dark:text-gray-400">
                     <button
                         onClick={() => setActiveTab(null)}
@@ -159,7 +175,6 @@ const Feed: React.FC = () => {
                 </div>
             </div>
 
-            {/* Zone de création de post */}
             <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors">
                 <div className="flex gap-4">
                     <Avatar
@@ -175,7 +190,6 @@ const Feed: React.FC = () => {
                             </div>
                         )}
 
-                        {/* Input Thème */}
                         <div className="flex items-center gap-2">
                             <i className="pi pi-tag text-primary text-gray-400"></i>
                             <InputText
@@ -227,7 +241,6 @@ const Feed: React.FC = () => {
                 </div>
             </div>
 
-            {/* Liste des Posts */}
             <div className="pb-20">
                 {posts.length === 0 ? (
                     <div className="text-center text-gray-400 dark:text-gray-500 mt-10">Aucun post ici pour le moment.</div>

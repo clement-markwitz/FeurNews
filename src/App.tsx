@@ -169,7 +169,7 @@ function App() {
                                     </div>
                                 </header>
 
-                                <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 dark:border-gray-800 min-h-screen pb-20 sm:pb-0 transition-colors bg-white dark:bg-gray-900">
+                                <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 dark:border-gray-800 sm:pb-0 pt-14 sm:pt-0">
                                     <Routes>
                                         <Route path="/home" element={<Feed />} />
                                         <Route path="/search" element={<Search />} />
@@ -185,13 +185,13 @@ function App() {
                                             </AdminRoute>
                                         }
                                         />
-                                        <Route path="/:id" element={<UserProfil />} />
+                                        <Route path="/:id" element={<UserProfil setToken={saveToken} />} />
                                         <Route path="/conv/new/:userId" element={<ConversationPage />} />
                                         <Route path="/conv/:id" element={<ConversationPage />} />
                                     </Routes>
                                 </main>
 
-                                <aside className="hidden lg:block w-[350px] pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
+                                <aside className="hidden lg:block w-[290px] xl:w-[350px] pl-4 xl:pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
                                     <div className="flex flex-col gap-6 pb-10">
                                         <div className="sticky top-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm z-10 py-1 transition-colors">
                                             <SearchBar />
