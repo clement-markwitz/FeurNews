@@ -6,18 +6,32 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
 import { Rating } from "primereact/rating";
 
-import {
-    getPostWithNotes,
-    createNote,
-    getMe,
-    deleteNote,
+import { getPostWithNotes, createNote, getMe, deleteNote, updateNote,
     likePost,
     unlikePost,
     getAverageRating,
-    getCurrentUserId, checkUserLiked, getCountPost, getUserNote, getUser
-} from '../services';
-import type { PostWithNotes, UserData } from '../types';
+    getCurrentUserId, checkUserLiked, getCountPost, getUserNote, getUser } from '../services';
+import type { PostWithNotes, UserData, NoteDTO } from '../types';
 
+// Star Rating Component
+const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }) => {
+    return (
+        <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                    key={star}
+                    type="button"
+                    disabled={readonly}
+                    onClick={() => !readonly && onChange(star)}
+                    className={`text-xl ${readonly ? 'cursor-default' : 'cursor-pointer hover:scale-110'} transition-transform`}
+                >
+                    <i className={`pi ${star <= value ? 'pi-star-fill text-yellow-400' : 'pi-star text-gray-300'}`} />
+                </button>
+            ))}
+        </div>
+    )
+        ;
+};
 const PostDetail: React.FC = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -34,6 +48,12 @@ const PostDetail: React.FC = () => {
     const [averageRating, setAverageRating] = useState<number | null>(null);
     const [hasRated, setHasRated] = useState(false);
     const [showRateInput, setShowRateInput] = useState(false);
+
+    // Edit state
+    const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+    const [editComment, setEditComment] = useState('');
+    const [editScore, setEditScore] = useState(5);
+    const [saving, setSaving] = useState(false);
 
     useEffect(() => {
         if (id) {
@@ -146,6 +166,7 @@ const PostDetail: React.FC = () => {
     const handleSendComment = async () => {
         if (!newComment.trim() || !id) return;
         setSubmitting(true);
+
         try {
             const createdNote = await createNote(id, newComment, 5);
             if (post) {
@@ -177,6 +198,37 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    const handleStartEdit = (note: NoteDTO) => {
+        setEditingNoteId(note.id || null);
+        setEditComment(note.comment);
+        setEditScore(note.score || 5);
+    };
+
+    const handleCancelEdit = () => {
+        setEditingNoteId(null);
+        setEditComment('');
+        setEditScore(5);
+    };
+
+    const handleSaveEdit = async () => {
+        if (!id || !editingNoteId || !editComment.trim()) return;
+        setSaving(true);
+
+        try {
+            await updateNote(id, editingNoteId, editComment, editScore);
+            loadPostData(id);
+            setEditingNoteId(null);
+            setEditComment('');
+            setEditScore(5);
+            toast.current?.show({ severity: 'success', summary: 'Modifié', detail: 'Commentaire mis à jour' });
+        } catch (error) {
+            console.error(error);
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: "Impossible de modifier le commentaire" });
+        } finally {
+            setSaving(false);
+        }
+    };
+
     if (loading) return <div className="flex justify-center p-8"><i className="pi pi-spin pi-spinner text-2xl"></i></div>;
     if (!post) return <div className="text-center p-8">Post introuvable</div>;
 
@@ -202,7 +254,6 @@ const PostDetail: React.FC = () => {
                 />
                 <h2 className="text-xl font-bold">Post</h2>
             </div>
-
             <div className="p-4 border-b border-gray-100">
                 <div className="flex gap-3 mb-3">
                     <Avatar
@@ -329,6 +380,7 @@ const PostDetail: React.FC = () => {
                     [...commentsToDisplay].reverse().map((note, idx) => {
                         // Check if this note belongs to the current user
                         const isOwnNote = note.userId && currentUser?.userId && note.userId === currentUser.userId;
+                        const isEditing = editingNoteId === note.id;
 
                         return (
                             <div key={note.id || idx} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition">
@@ -336,20 +388,73 @@ const PostDetail: React.FC = () => {
                                     <Avatar icon="pi pi-user" shape="circle" className="bg-gray-100 text-gray-400" />
                                     <div className="flex-1">
                                         <div className="flex justify-between items-start">
-                                            <span className="font-bold text-sm">
-                                                {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
-                                            </span>
-                                            {isOwnNote && note.id && (
-                                                <Button
-                                                    icon="pi pi-trash"
-                                                    rounded
-                                                    text
-                                                    severity="danger"
-                                                    onClick={() => handleDeleteComment(note.id!)}
-                                                />
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-bold text-sm">
+                                                    {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
+                                                </span>
+                                                {/* Display stars for this note */}
+                                                {!isEditing && note.score && (
+                                                    <StarRating value={note.score} onChange={() => { }} readonly />
+                                                )}
+                                            </div>
+                                            {isOwnNote && note.id && !isEditing && (
+                                                <div className="flex gap-1">
+                                                    <Button
+                                                        icon="pi pi-pencil"
+                                                        rounded
+                                                        text
+                                                        severity="secondary"
+                                                        className="h-8 w-8"
+                                                        onClick={() => handleStartEdit(note)}
+                                                    />
+                                                    <Button
+                                                        icon="pi pi-trash"
+                                                        rounded
+                                                        text
+                                                        severity="danger"
+                                                        className="h-8 w-8"
+                                                        onClick={() => handleDeleteComment(note.id!)}
+                                                    />
+                                                </div>
                                             )}
                                         </div>
-                                        <div className="text-gray-800 mt-1 whitespace-pre-wrap">{note.comment}</div>
+
+                                        {isEditing ? (
+                                            <div className="mt-2">
+                                                <InputTextarea
+                                                    value={editComment}
+                                                    onChange={(e) => setEditComment(e.target.value)}
+                                                    className="w-full mb-2"
+                                                    autoResize
+                                                    rows={2}
+                                                />
+                                                <div className="flex items-center justify-between">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-sm text-gray-600">Note :</span>
+                                                        <StarRating value={editScore} onChange={setEditScore} />
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <Button
+                                                            label="Annuler"
+                                                            text
+                                                            severity="secondary"
+                                                            size="small"
+                                                            onClick={handleCancelEdit}
+                                                        />
+                                                        <Button
+                                                            label="Enregistrer"
+                                                            size="small"
+                                                            className="bg-[#1da1f2] border-none"
+                                                            onClick={handleSaveEdit}
+                                                            disabled={!editComment.trim() || saving}
+                                                            loading={saving}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="text-gray-800 mt-1 whitespace-pre-wrap">{note.comment}</div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
