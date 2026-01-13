@@ -79,7 +79,10 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                 try {
                     const me = await getMe();
                     setCurrentUser(me);
-                } catch (e) { /* Non connecté */ }
+                } catch (e) {
+                    const error = e as Error;
+                    console.error(error);
+                }
 
                 // 3. Stats
                 if (post.postId) {
@@ -166,7 +169,8 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
             toast.current?.show({ severity: 'success', summary: 'Post mis à jour' });
             setShowEditDialog(false);
             if (onPostUpdated) onPostUpdated(updated);
-        } catch (error) {
+        } catch (e) {
+            console.error(e);
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible de modifier' });
         } finally {
             setSaving(false);
@@ -188,6 +192,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                         if (onPostDeleted) onPostDeleted(localPost.postId);
                     }
                 } catch (e) {
+                    console.error(e);
                     toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Suppression impossible' });
                 }
             }
@@ -218,6 +223,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
             if (oldLiked) await unlikePost(localPost.postId);
             else await likePost(localPost.postId);
         } catch (error) {
+            console.error(error);
             setIsLikedByMe(oldLiked);
             setCountLikePost(oldCount);
         }
