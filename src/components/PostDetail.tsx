@@ -6,7 +6,11 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
 import { Rating } from "primereact/rating";
 
-import { getPostWithNotes, createNote, getMe, deleteNote, updateNote } from '../services';
+import { getPostWithNotes, createNote, getMe, deleteNote, updateNote,
+    likePost,
+    unlikePost,
+    getAverageRating,
+    getCurrentUserId, checkUserLiked, getCountPost, getUserNote, getUser } from '../services';
 import type { PostWithNotes, UserData, NoteDTO } from '../types';
 
 // Star Rating Component
@@ -25,9 +29,9 @@ const StarRating: React.FC<{ value: number; onChange: (value: number) => void; r
                 </button>
             ))}
         </div>
-    );
+    )
+        ;
 };
-
 const PostDetail: React.FC = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -39,6 +43,12 @@ const PostDetail: React.FC = () => {
     const [newComment, setNewComment] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
+    const [countLikePost, setCountLikePost] = useState(0);
+    const [isLikedByMe, setIsLikedByMe] = useState(false);
+    const [averageRating, setAverageRating] = useState<number | null>(null);
+    const [hasRated, setHasRated] = useState(false);
+    const [showRateInput, setShowRateInput] = useState(false);
+
     // Edit state
     const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
     const [editComment, setEditComment] = useState('');
@@ -48,6 +58,7 @@ const PostDetail: React.FC = () => {
     useEffect(() => {
         if (id) {
             loadPostData(id);
+            loadStatsData(id);
             getMe().then(setCurrentUser).catch(console.error);
         }
     }, [id]);
@@ -157,7 +168,11 @@ const PostDetail: React.FC = () => {
         setSubmitting(true);
 
         try {
-            await createNote(id, newComment, 5);
+            const createdNote = await createNote(id, newComment, 5);
+            if (post) {
+                const updatedNotes = [...(post.notes || []), createdNote];
+                setPost({ ...post, notes: updatedNotes });
+            }
             loadPostData(id);
             setNewComment('');
             toast.current?.show({ severity: 'success', summary: 'Envoyé', detail: 'Votre réponse a été publiée' });
@@ -174,6 +189,7 @@ const PostDetail: React.FC = () => {
 
         try {
             await deleteNote(id, noteId);
+            // Reload data from server - backend now properly deletes from MongoDB
             loadPostData(id);
             toast.current?.show({ severity: 'success', summary: 'Supprimé', detail: 'Commentaire supprimé' });
         } catch (error) {
@@ -238,7 +254,6 @@ const PostDetail: React.FC = () => {
                 />
                 <h2 className="text-xl font-bold">Post</h2>
             </div>
-
             <div className="p-4 border-b border-gray-100">
                 <div className="flex gap-3 mb-3">
                     <Avatar
@@ -326,6 +341,46 @@ const PostDetail: React.FC = () => {
                     </div>
                 </div>
 
+                <div className="flex items-center gap-8 mt-4 mb-2 pt-2 text-gray-500">
+                    <div
+                        className={`flex items-center gap-2 transition group cursor-pointer ${isLikedByMe ? 'text-[#fd5523]' : 'hover:text-[#fd5523]'}`}
+                        onClick={handleLike}
+                    >
+                        <div className={`p-2 rounded-full group-hover:bg-[#f91880]/10 transition`}>
+                            <i className={`pi ${isLikedByMe ? 'pi-heart-fill' : 'pi-heart'} text-xl`}></i>
+                        </div>
+                        <span className="text-lg">{countLikePost}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        {hasRated ? (
+                            <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">
+                                <i className="pi pi-star-fill text-xl"></i>
+                                <span className="text-lg">{averageRating !== null ? averageRating.toFixed(1) : "-"}</span>
+                                <span className="text-gray-400 text-sm font-normal">/5</span>
+                            </div>
+                        ) : showRateInput ? (
+                            <Rating
+                                value={0}
+                                onChange={handleRate}
+                                cancel={false}
+                                stars={5}
+                                className="custom-yellow-rating"
+                            />
+                        ) : (
+                            <div
+                                onClick={() => setShowRateInput(true)}
+                                className="flex items-center gap-2 transition group cursor-pointer hover:text-[#eab308]"
+                            >
+                                <div className="p-2 rounded-full group-hover:bg-[#eab308]/10 transition">
+                                    <i className="pi pi-star text-xl"></i>
+                                </div>
+                                <span className="text-sm font-medium">Noter</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
                 <div className="text-gray-500 text-sm py-3 border-t border-gray-100 mt-2">
                     {commentsToDisplay.length} commentaire{commentsToDisplay.length > 1 ? 's' : ''}
                 </div>
@@ -363,6 +418,7 @@ const PostDetail: React.FC = () => {
                     </div>
                 ) : (
                     [...commentsToDisplay].reverse().map((note, idx) => {
+                        // Check if this note belongs to the current user
                         const isOwnNote = note.userId && currentUser?.userId && note.userId === currentUser.userId;
                         const isEditing = editingNoteId === note.id;
 
