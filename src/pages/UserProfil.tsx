@@ -82,6 +82,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     const [conversation, setConversation] = useState<ConversationData | null>(null);
     // Menu - ban - block
     const menuRef = useRef<Menu>(null);
+    const menuRefAdmin=useRef<Menu>(null);
 
     // Blocked users
     const [showBlockedDialog, setShowBlockedDialog] = useState(false);
@@ -526,7 +527,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 dark:border-gray-800 min-h-screen bg-white dark:bg-gray-900 text-black dark:text-white font-sans transition-colors duration-300">
             <Toast ref={toast} />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
-            <Menu model={menuItemsAdmin} popup ref={menuRef} id="popup_menu_left_admin" />
+            <Menu model={menuItemsAdmin} popup ref={menuRefAdmin} id="popup_menu_admin" />
             <div className="sticky top-14 sm:top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:bg-gray-900/85  dark:border-gray-800 transition-colors">
                 <Button
                     icon="pi pi-arrow-left"
@@ -558,7 +559,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                         rounded
                         text
                         className="ml-auto !text-black hover:!bg-gray-100"
-                        onClick={(event) => menuRef.current?.toggle(event)}
+                        onClick={(event) => menuRefAdmin.current?.toggle(event)}
                         aria-controls="popup_menu_left_admin"
                         aria-haspopup
                     />
