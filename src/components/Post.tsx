@@ -1,3 +1,4 @@
+// src/components/Post.tsx
 import React, { useEffect, useRef, useState } from "react";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
@@ -46,12 +47,10 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [localPost, setLocalPost] = useState<PostData>(post);
 
-    // Likes & Comments
     const [countLikePost, setCountLikePost] = useState(0);
     const [isLikedByMe, setIsLikedByMe] = useState(false);
     const [commentCount, setCommentCount] = useState(0);
 
-    // Rating
     const [averageRating, setAverageRating] = useState<number | null>(null);
     const [hasRated, setHasRated] = useState(false);
     const [showRateInput, setShowRateInput] = useState(false);
@@ -67,7 +66,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     const [loading, setLoading] = useState<boolean>(true);
     const [loadError, setLoadError] = useState<boolean>(false);
 
-    // Mise à jour si la prop change
     useEffect(() => {
         setLocalPost(post);
         setEditedText(post.text);
@@ -314,6 +312,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                             </div>
                             <span className="text-gray-500 text-sm">@{user.username}</span>
                         </div>
+
 
                         {canEdit && (
                             <Button
