@@ -127,14 +127,14 @@ const Conversations: React.FC = () => {
     if (loading) return <div className="flex justify-center items-center h-screen"><ProgressSpinner /></div>;
 
     return (
-        <div className="flex flex-col pt-14 sm:pt-0 relative min-h-screen">
+        <div className="flex flex-col static    min-h-screen">
             <Toast ref={toast} />
             <Toast ref={toast} />
             <ConfirmDialog />
             <Menu model={menuItems} popup ref={menu} />
 
             {/* Header */}
-            <div className="hidden sm:flex sticky top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 items-center justify-between border-b border-gray-100">
+            <div className="hidden sm:flex relative top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 items-center justify-between border-b border-gray-100">
                 <div className="flex items-center gap-4">
                     <Button icon="pi pi-arrow-left" text rounded className="!text-black hover:!bg-gray-100 !w-9 !h-9" onClick={() => navigate(-1)} />
                     <span className="text-lg font-bold">Messages</span>
@@ -142,7 +142,7 @@ const Conversations: React.FC = () => {
                 <Button
                     icon="pi pi-plus"
                     rounded
-                    className="!bg-[#fc5522] !border-[#fc5522] !w-10 !h-10"
+                    className="!bg-[#fc5522] !border-[#fc5522] "
                     onClick={() => setShowNewDialog(true)}
                     tooltip="Nouvelle conversation"
                 />
@@ -150,7 +150,7 @@ const Conversations: React.FC = () => {
             <Button
                 icon="pi pi-plus"
                 rounded
-                className="fixed bottom-24 right-4 z-50 shadow-lg !bg-[#fc5522] !border-[#fc5522] !w-14 !h-14 sm:hidden"
+                className="sticky top-[20px] left-4/5 z-50 shadow-lg !bg-[#fc5522] !border-[#fc5522] !w-14 !h-14 sm:!hidden"
                 onClick={() => setShowNewDialog(true)}
             />
             {/* New conversation dialog - search only */}
