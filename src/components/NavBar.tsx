@@ -14,6 +14,7 @@ import type { MenuItem } from "primereact/menuitem";
 import { API_URL } from "../utils/constant";
 import { Tag } from 'primereact/tag';
 import logoDark from '../assets/feurnews_white.png';
+import type {PostData} from "../types";
 
 interface NavbarProps {
     token: string | null;
@@ -30,10 +31,9 @@ interface UserProfile {
  * The Navbar component
  *
  * @param {token} string | null - The authentication token
- * @param {setToken} function - Function to set the authentication token
  * @constructor
  */
-export default function Navbar({ token, setToken }: NavbarProps) {
+export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
     const navigate = useNavigate();
     const location = useLocation();
     const toast = useRef<Toast>(null);
@@ -67,9 +67,10 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     /**
      * Handle image selection
      *
-     * @param e any - The event object
+     * @param {e} File[] - The selected files
+     * @return {Promise<void>} nothing
      */
-    const onImageSelect = async (e: any) => {
+    const onImageSelect = async (e: {files: File[]}): Promise<void> => {
         const files = e.files;
 
         if (files && files.length > 0) {
@@ -88,8 +89,10 @@ export default function Navbar({ token, setToken }: NavbarProps) {
 
     /**
      * Handle post submission
+     *
+     * @return {Promise<void>} nothing
      */
-    const handlePostSubmit = async () => {
+    const handlePostSubmit = async (): Promise<void> => {
         if (!text.trim() && selectedImages.length === 0) {
             toast.current?.show({ severity: 'warn', summary: 'Vide', detail: 'Écrivez un message ou mettez une image.' });
             return;
@@ -97,7 +100,8 @@ export default function Navbar({ token, setToken }: NavbarProps) {
 
         setLoading(true);
 
-        const payload = {
+        const payload: PostData = {
+            postId: '',
             text: text,
             theme: theme || "Général",
             images: selectedImages,
@@ -128,7 +132,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     };
 
     useEffect(() => {
-        const checkUserRole = async () => {
+        const checkUserRole = async (): Promise<void> => {
             if (!token) {
                 setIsAdmin(false);
                 return;
@@ -162,9 +166,15 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         };
 
         checkUserRole();
+
+        window.addEventListener('userUpdated', checkUserRole);
+
+        return () => {
+            window.removeEventListener('userUpdated', checkUserRole);
+        };
     }, [token]);
 
-    const navItems = [
+    const navItems: {label: string, icon: string, path: string}[] = [
         { label: 'Accueil', icon: 'pi pi-home', path: '/home' },
         { label: 'Communautés', icon: 'pi pi-users', path: '/pages' },
         { label: 'Messages', icon: 'pi pi-envelope', path: '/messages' },
@@ -176,7 +186,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
      *
      * @param path string - The path to navigate to
      */
-    const handleNavigation = (path: string) => {
+    const handleNavigation = (path: string): void => {
         if (path === '/home') {
             if (location.pathname === '/home') {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -190,7 +200,12 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         }
     };
 
-    const handleLogout = () => {
+    /**
+     * Handle logout
+     *
+     * @return {void} nothing
+     */
+    const handleLogout = (): void => {
         toast.current?.show({ severity: 'info', summary: 'Déconnexion', detail: 'À bientôt !', life: 1000 });
         setTimeout(() => {
             localStorage.removeItem("authToken");
@@ -251,7 +266,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
             </div>
 
             <div className="flex flex-col gap-2 flex-grow">
-                {navItems.map((item) => (
+                {navItems.map((item: {label: string, icon: string, path: string}) => (
                     <button
                         key={item.label}
                         onClick={() => handleNavigation(item.path)}
@@ -286,11 +301,13 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                             className="flex items-center gap-3 p-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 select-none"
                         >
                             <Avatar
-                                image={avatarUrl}
-                                icon={!avatarUrl ? "pi pi-user" : undefined}
+                                image={avatarUrl || undefined}
+                                label={(!avatarUrl && username) ? username.charAt(0).toUpperCase() : undefined}
+                                icon={(!avatarUrl && !username) ? "pi pi-user" : undefined}
                                 size="large"
                                 shape="circle"
-                                className="bg-gray-200"
+                                className="flex-shrink-0 font-bold text-white flex items-center justify-center"
+                                style={{ backgroundColor: !avatarUrl ? '#e63946' : '#e5e7eb' }}
                             />
                             <div className="hidden xl:flex flex-col">
                                 <div className="flex items-center gap-2">
@@ -314,6 +331,12 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                 footer={renderDialogFooter()}
                 contentClassName="dark:bg-gray-900"
                 headerClassName="dark:bg-gray-900 dark:text-white"
+                pt={{
+                    header: { className: 'dark:bg-gray-900 dark:text-white' },
+                    content: { className: 'dark:bg-gray-900 dark:text-white' },
+                    footer: { className: 'dark:bg-gray-900 dark:text-white'},
+
+                }}
             >
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
@@ -331,6 +354,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                         <InputTextarea
                             id="text"
                             value={text}
+                            pt={{ root: { className: 'dark:bg-gray-800 dark:text-white dark:border-gray-700' } }}
                             onChange={(e) => setText(e.target.value)}
                             rows={5}
                             autoResize
@@ -353,6 +377,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                                 uploadLabel="Télécharger"
                                 cancelLabel="Annuler"
                                 className=""
+                                pt={{ root: { className: 'dark:bg-gray-800 dark:text-white dark:border-gray-700' }, buttonbar: { className: 'dark:bg-gray-800' }, content: { className: 'dark:bg-gray-800 dark:text-white' } }}
                             />
                         </div>
                     </div>
