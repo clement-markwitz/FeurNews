@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, {type JSX, useEffect, useState} from "react";
 import {useLocation, useSearchParams, Link} from "react-router";
 import { searchPages, searchPosts, searchUsers } from "../../services";
 import type { PageData, PostData, UserData } from "../../types";
@@ -7,10 +7,11 @@ import SearchBar from "../../components/SearchBar.tsx";
 import PageHeader from "../../components/PageHeader.tsx";
 
 /**
- * The search component
+ * Search component that allows users to search for users, posts, and pages.
+ * 
  * @returns {JSX.Element} The search component
  */
-const Search: React.FC = () => {
+const Search: React.FC = (): JSX.Element => {
     const location = useLocation();
     const [searchParams] = useSearchParams();
     const query = new URLSearchParams(location.search).get('query') ?? searchParams.get('query') ?? '';
@@ -66,7 +67,7 @@ const Search: React.FC = () => {
                 </div>
             )}
 
-            {/* === Section Users === */}
+            {/* Section Users */}
             {!loading && users.length > 0 && (
                 <div className="mb-5">
                     <h2 className="px-4 py-3 text-xl font-bold border-b border-gray-100 dark:border-gray-800 text-gray-700 dark:text-gray-200">Utilisateurs</h2>
@@ -112,7 +113,7 @@ const Search: React.FC = () => {
                 </div>
             )}
 
-            {/* === Section Pages === */}
+            {/* Section Pages */}
             {!loading && pages.length > 0 && (
                 <div className="mb-5">
                     <h2 className="px-4 py-3 text-xl font-bold border-b border-gray-100 dark:border-gray-800 text-gray-700 dark:text-gray-200">Pages</h2>
@@ -146,7 +147,7 @@ const Search: React.FC = () => {
                 </div>
             )}
 
-            {/* === Section Posts === */}
+            {/* Section Posts */}
             {!loading && posts.length > 0 && (
                 <div>
                     {(users.length > 0 || pages.length > 0) && (
