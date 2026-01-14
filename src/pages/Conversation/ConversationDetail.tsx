@@ -9,8 +9,9 @@ import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
 import { Avatar } from "primereact/avatar";
 import { Toast } from "primereact/toast";
+import GoBack from "../../components/GoBack.tsx";
 
-const ConversationPage = () => {
+const ConversationDetail = () => {
     const { id, userId: newUserId } = useParams(); // id = existing conv, newUserId = new conv with user
     const location = useLocation();
     const navigate = useNavigate();
@@ -155,14 +156,7 @@ const ConversationPage = () => {
 
             {/* Header Sticky */}
             <div className="sticky top-14 sm:top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 transition-colors">
-                <Button
-                    icon="pi pi-arrow-left"
-                    text
-                    rounded
-                    aria-label="Retour"
-                    className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800 !w-9 !h-9"
-                    onClick={() => navigate(-1)}
-                />
+                <GoBack/>
                 <div className="flex items-center gap-3 flex-1">
                     <Avatar
                         image={otherUser?.avatarUrl || undefined}
@@ -271,4 +265,4 @@ const ConversationPage = () => {
     );
 }
 
-export default ConversationPage;
+export default ConversationDetail;

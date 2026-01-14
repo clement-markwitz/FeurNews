@@ -4,6 +4,7 @@ import { searchPages, searchPosts, searchUsers } from "../../services";
 import type { PageData, PostData, UserData } from "../../types";
 import Post from "../../components/Post.tsx";
 import SearchBar from "../../components/SearchBar.tsx";
+import PageHeader from "../../components/PageHeader.tsx";
 
 /**
  * The search component
@@ -43,7 +44,10 @@ const Search: React.FC = () => {
 
     return (
         <div className="max-w-2xl mx-auto min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
-            <h1 className="px-4 py-3 text-2xl font-bold text-gray-800 dark:text-white">Résultats de recherche</h1>
+
+            <PageHeader>
+                <h1>Recherche</h1>
+            </PageHeader>
             <div className="block lg:hidden px-4 py-2">
                 <SearchBar />
             </div>

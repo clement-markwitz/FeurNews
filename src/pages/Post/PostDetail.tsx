@@ -4,12 +4,14 @@ import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
+import PageHeader from '../../components/PageHeader.tsx';
 
 import { getPostWithNotes, createNote, getMe, deleteNote, updateNote,
     likePost,
     unlikePost,
     getAverageRating, checkUserLiked, getCountPost, getUser } from '../../services';
 import type { PostWithNotes, UserData, NoteDTO } from '../../types';
+import GoBack from "../../components/GoBack.tsx";
 
 const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }) => {
     return (
@@ -253,17 +255,12 @@ const PostDetail: React.FC = () => {
                 }
             `}</style>
             <Toast ref={toast} />
-
-            <div className="sticky top-14 sm:top-0 z-10 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 p-3 flex items-center gap-4 transition-colors">
-                <Button
-                    icon="pi pi-arrow-left"
-                    rounded text severity="secondary"
-                    onClick={() => navigate(-1)}
-                    aria-label="Retour"
-                    className="dark:text-white"
-                />
-                <h2 className="text-xl font-bold text-black dark:text-white">Post</h2>
-            </div>
+            <PageHeader>
+                <div className="flex items-center gap-4">
+                    <GoBack />
+                    <h2>Post</h2>
+                </div>
+            </PageHeader>
 
             <div className="p-4 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex gap-3 mb-3">

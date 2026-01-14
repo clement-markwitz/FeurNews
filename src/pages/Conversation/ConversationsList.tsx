@@ -11,12 +11,14 @@ import { confirmDialog } from "primereact/confirmdialog";
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
 import type { MenuItem } from "primereact/menuitem";
+import PageHeader from "../../components/PageHeader.tsx";
+
 
 /**
  * The conversations page
  * @returns {JSX.Element} The conversations page
  */
-const Conversations: React.FC = () => {
+const ConversationsList: React.FC = () => {
     const [conversations, setConversations] = useState<(ConversationData & { otherUser?: UserData })[]>([]);
     const [loading, setLoading] = useState(true);
     const [me, setMe] = useState<UserData | null>(null);
@@ -170,33 +172,16 @@ const Conversations: React.FC = () => {
                 }}
             />
 
-            {/* Header Sticky */}
-            <div className="hidden sm:flex relative top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 items-center justify-between border-b border-gray-100 dark:border-gray-800 transition-colors">
-                <div className="flex items-center gap-4">
-                    <Button
-                        icon="pi pi-arrow-left"
-                        text
-                        rounded
-                        className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800 !w-9 !h-9"
-                        onClick={() => navigate(-1)}
-                    />
-                    <span className="text-lg font-bold text-black dark:text-white">Messages</span>
-                </div>
+            <PageHeader>
+                <h1>Messages</h1>
                 <Button
-                    icon="pi pi-plus"
+                    icon="pi pi-send"
                     rounded
-                    className="!bg-[#fc5522] !border-[#fc5522] "
+                    className="!bg-[#fc5522] !border-[#fc5522]"
                     onClick={() => setShowNewDialog(true)}
                     tooltip="Nouvelle conversation"
                 />
-            </div>
-
-            <Button
-                icon="pi pi-plus"
-                rounded
-                className="sticky top-[20px] left-4/5 z-50 shadow-lg !bg-[#fc5522] !border-[#fc5522] !w-14 !h-14 sm:!hidden"
-                onClick={() => setShowNewDialog(true)}
-            />
+            </PageHeader>
 
             {/* New conversation dialog - search only */}
             <Dialog
@@ -312,4 +297,4 @@ const Conversations: React.FC = () => {
     );
 };
 
-export default Conversations;
+export default ConversationsList;
