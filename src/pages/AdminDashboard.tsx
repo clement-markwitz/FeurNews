@@ -13,7 +13,7 @@ import type { StatsData, UserData } from "../types";
 import { Toast } from "primereact/toast";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
-import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
+import { confirmDialog } from "primereact/confirmdialog";
 import { Avatar } from "primereact/avatar";
 import { ProgressSpinner } from 'primereact/progressspinner';
 
@@ -172,7 +172,7 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
     return (
         <div className="p-4 md:p-10 w-full min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
             <Toast ref={toast} />
-            <ConfirmDialog />
+
 
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
