@@ -13,6 +13,7 @@ import { createPost } from "../services";
 import type { MenuItem } from "primereact/menuitem";
 import { API_URL } from "../utils/constant";
 import { Tag } from 'primereact/tag';
+import logoDark from '../assets/feurnews_white.png';
 
 interface NavbarProps {
     token: string | null;
@@ -21,9 +22,17 @@ interface NavbarProps {
 
 interface UserProfile {
     role: string;
-    username: string
+    username: string;
+    avatarUrl?: string;
 }
 
+/**
+ * The Navbar component
+ *
+ * @param {token} string | null - The authentication token
+ * @param {setToken} function - Function to set the authentication token
+ * @constructor
+ */
 export default function Navbar({ token, setToken }: NavbarProps) {
     const navigate = useNavigate();
     const location = useLocation();
@@ -39,7 +48,13 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
     const [username, setUsername] = useState("Utilisateur");
+    const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
 
+    /**
+     * Convert a file to a base64 string
+     *
+     * @param file File - The file to convert
+     */
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -49,6 +64,11 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         });
     };
 
+    /**
+     * Handle image selection
+     *
+     * @param e any - The event object
+     */
     const onImageSelect = async (e: any) => {
         const files = e.files;
 
@@ -66,6 +86,9 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         }
     };
 
+    /**
+     * Handle post submission
+     */
     const handlePostSubmit = async () => {
         if (!text.trim() && selectedImages.length === 0) {
             toast.current?.show({ severity: 'warn', summary: 'Vide', detail: 'Écrivez un message ou mettez une image.' });
@@ -128,6 +151,9 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                     if (data.username) {
                         setUsername(data.username);
                     }
+                    if (data.avatarUrl) {
+                        setAvatarUrl(data.avatarUrl);
+                    }
                 }
             } catch (e) {
                 console.error(e);
@@ -145,6 +171,11 @@ export default function Navbar({ token, setToken }: NavbarProps) {
         ...(isAdmin ? [{ label: "Dashboard", icon: 'pi pi-chart-bar', path: '/dashboard' }] : []),
     ];
 
+    /**
+     * Handle navigation
+     *
+     * @param path string - The path to navigate to
+     */
     const handleNavigation = (path: string) => {
         if (path === '/home') {
             if (location.pathname === '/home') {
@@ -187,7 +218,7 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     ];
 
     const primaryBtnClass = "w-full py-3 font-bold text-white border-none rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 transition-all shadow-md cursor-pointer";
-    const outlineBtnClass = "w-full py-3 font-bold rounded-full border-2 border-[#e63946] text-[#e63946] bg-transparent hover:bg-red-50 transition-all cursor-pointer";
+    const outlineBtnClass = "w-full py-3 font-bold rounded-full border-2 border-[#e63946] text-[#e63946] bg-transparent hover:bg-red-50 transition-all cursor-pointer dark:hover:bg-gray-800";
 
     const renderDialogFooter = () => {
         return (
@@ -199,12 +230,24 @@ export default function Navbar({ token, setToken }: NavbarProps) {
     };
 
     return (
-        <div className="flex flex-col h-screen sticky top-0 p-4 bg-white">
+        <div className="flex flex-col h-screen sticky top-0 p-4 bg-white dark:bg-gray-900 transition-colors duration-300">
             <Toast ref={toast} baseZIndex={1000000} appendTo={document.body} />
             <Menu model={menuItems} popup ref={menu} id="popup_menu" />
 
             <div className="mb-6 flex justify-center xl:justify-start">
-                <img src={logo} alt="Logo" className="w-12 h-12 xl:w-40 xl:h-16 object-cover rounded-full cursor-pointer hover:opacity-80 transition-all" onClick={() => navigate("/")} />
+                <img
+                    src={logo}
+                    alt="Logo"
+                    className="w-12 h-12 xl:w-40 xl:h-16 object-cover rounded-full cursor-pointer hover:opacity-80 transition-all block dark:hidden"
+                    onClick={() => navigate("/")}
+                />
+
+                <img
+                    src={logoDark}
+                    alt="Logo"
+                    className="w-12 h-12 xl:w-40 xl:h-16 object-cover rounded-full cursor-pointer hover:opacity-80 transition-all hidden dark:block"
+                    onClick={() => navigate("/")}
+                />
             </div>
 
             <div className="flex flex-col gap-2 flex-grow">
@@ -212,8 +255,8 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                     <button
                         key={item.label}
                         onClick={() => handleNavigation(item.path)}
-                        className={`flex items-center gap-4 p-3 rounded-full hover:bg-gray-50 transition-all group cursor-pointer 
-                            ${item.label === 'Dashboard' ? 'text-[#e63946] font-bold' : 'text-[#1d3557] hover:text-[#e63946]'}`}
+                        className={`flex items-center gap-4 p-3 rounded-full hover:bg-gray-50 dark:hover:bg-gray-800 transition-all group cursor-pointer 
+                            ${item.label === 'Dashboard' ? 'text-[#e63946] font-bold' : 'text-[#1d3557] dark:text-gray-200 hover:text-[#e63946] dark:hover:text-[#e63946]'}`}
                     >
                         <i className={`${item.icon} text-2xl group-hover:scale-110 transition-transform`}></i>
                         <span className="hidden xl:inline text-xl font-bold">{item.label}</span>
@@ -236,11 +279,22 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                     </div>
                 ) : (
                     <div className="flex flex-col gap-3 w-full">
-                        <div onClick={(event) => menu.current?.toggle(event)} aria-controls="popup_menu" aria-haspopup className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 select-none">
-                            <Avatar icon="pi pi-user" size="large" shape="circle" className="bg-gray-200" />
+                        <div
+                            onClick={(event) => menu.current?.toggle(event)}
+                            aria-controls="popup_menu"
+                            aria-haspopup
+                            className="flex items-center gap-3 p-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 select-none"
+                        >
+                            <Avatar
+                                image={avatarUrl}
+                                icon={!avatarUrl ? "pi pi-user" : undefined}
+                                size="large"
+                                shape="circle"
+                                className="bg-gray-200"
+                            />
                             <div className="hidden xl:flex flex-col">
                                 <div className="flex items-center gap-2">
-                                    <span className="font-bold text-[#1d3557]">{username}</span>
+                                    <span className="font-bold text-[#1d3557] dark:text-white">{username}</span>
                                     {isAdmin && <Tag value="Admin" rounded />}
                                 </div>
                                 <span className="text-gray-500 text-sm">@{username}</span>
@@ -258,20 +312,22 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                 breakpoints={{ '960px': '75vw', '641px': '90vw' }}
                 onHide={() => setVisible(false)}
                 footer={renderDialogFooter()}
+                contentClassName="dark:bg-gray-900"
+                headerClassName="dark:bg-gray-900 dark:text-white"
             >
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
-                        <label htmlFor="theme" className="font-bold text-gray-600">Thème</label>
+                        <label htmlFor="theme" className="font-bold text-gray-600 dark:text-gray-300">Thème</label>
                         <InputText
                             id="theme"
                             value={theme}
                             onChange={(e) => setTheme(e.target.value)}
                             placeholder="Ex: Humour, Tech..."
-                            className="w-full"
+                            className="w-full dark:bg-gray-800 dark:text-white dark:border-gray-700"
                         />
                     </div>
                     <div className="flex flex-col gap-2">
-                        <label htmlFor="text" className="font-bold text-gray-600">Votre message</label>
+                        <label htmlFor="text" className="font-bold text-gray-600 dark:text-gray-300">Votre message</label>
                         <InputTextarea
                             id="text"
                             value={text}
@@ -279,11 +335,11 @@ export default function Navbar({ token, setToken }: NavbarProps) {
                             rows={5}
                             autoResize
                             placeholder="Quoi de neuf ?"
-                            className="w-full"
+                            className="w-full dark:bg-gray-800 dark:text-white dark:border-gray-700"
                         />
                     </div>
                     <div className="flex flex-col gap-2">
-                        <label className="font-bold text-gray-600">Image</label>
+                        <label className="font-bold text-gray-600 dark:text-gray-300">Image</label>
                         <div className="flex items-center gap-4">
                             <FileUpload
                                 mode="advanced"

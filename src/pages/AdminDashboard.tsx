@@ -42,6 +42,42 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
     // All stats state
     const [allStats, setAllStats] = useState<StatsData | null>(null);
 
+    const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
+
+    useEffect(() => {
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.type === "attributes" && mutation.attributeName === "class") {
+                    setIsDark(document.documentElement.classList.contains('dark'));
+                }
+            });
+        });
+        observer.observe(document.documentElement, { attributes: true });
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        const textColor = isDark ? '#ffffff' : '#495057';
+
+        const options = {
+            cutout: '60%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: textColor,
+                        usePointStyle: true,
+                        font: { weight: 'bold' }
+                    }
+                },
+                title: {
+                    display: false
+                }
+            }
+        };
+        setChartOptions(options);
+    }, [isDark]);
+
     useEffect(() => {
         const fetchData = async () => {
             if (!token) return;
@@ -68,24 +104,14 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                     labels: ['-18 ans', '18-24 ans', '25-39 ans', '40 ans et +'],
                     datasets: [{
                         data: [rangeUnder18, range18_24, range25_39, range40plus],
-                        // Couleurs : Teal, Orange, Rouge, Bleu nuit
                         backgroundColor: ['#2a9d8f', '#fca311', '#e63946', '#1d3557'],
                         hoverBackgroundColor: ['#4ecdc4', '#fcbf49', '#ef476f', '#457b9d'],
-                        borderColor: '#ffffff',
+                        borderColor: isDark ? '#1f2937' : '#ffffff',
                         borderWidth: 2
                     }]
                 };
 
-                const options = {
-                    cutout: '60%',
-                    plugins: {
-                        legend: { position: 'bottom', labels: { color: '#495057', usePointStyle: true, font: { weight: 'bold' } } },
-                        title: { display: true, text: 'Répartition par Âge', font: { size: 16 } }
-                    }
-                };
-
                 setChartData(data);
-                setChartOptions(options);
             } catch (error) {
                 console.error("Erreur chargement stats admin", error);
             } finally {
@@ -94,7 +120,7 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
         };
 
         fetchData();
-    }, [token]);
+    }, [token, isDark]);
 
     const openBanDialog = async () => {
         setShowListBan(true);
@@ -134,30 +160,30 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
     }
 
     const StatRow = ({ label, value, icon, color }: any) => (
-        <div className="flex items-center justify-between p-3 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors rounded-lg">
+        <div className="flex items-center justify-between p-3 border-b border-gray-50 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors rounded-lg">
             <div className="flex items-center gap-3">
                 <i className={`pi ${icon} text-${color}-500 text-lg`}></i>
-                <span className="text-gray-600 font-medium text-sm">{label}</span>
+                <span className="text-gray-600 dark:text-gray-300 font-medium text-sm">{label}</span>
             </div>
-            <span className="text-[#1d3557] font-black text-lg">{loading ? '-' : value}</span>
+            <span className="text-[#1d3557] dark:text-white font-black text-lg">{loading ? '-' : value}</span>
         </div>
     );
 
     return (
-        <div className="p-4 md:p-10 w-full min-h-screen bg-gray-50">
+        <div className="p-4 md:p-10 w-full min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
             <Toast ref={toast} />
             <ConfirmDialog />
 
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-[#1d3557] mb-1">Dashboard</h1>
-                    <p className="text-gray-500">Vue d'ensemble</p>
+                    <h1 className="text-3xl font-black text-[#1d3557] dark:text-white mb-1">Dashboard</h1>
+                    <p className="text-gray-500 dark:text-gray-400">Vue d'ensemble</p>
                 </div>
 
                 <Button
                     label="Utilisateurs bannis"
                     icon="pi pi-ban"
-                    className="!rounded-full !border-gray-300 !text-red-600 hover:!bg-red-50 !bg-white px-4 py-2 shadow-sm"
+                    className="!rounded-full !border-gray-300 dark:!border-gray-600 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 !bg-white dark:!bg-gray-800 px-4 py-2 shadow-sm transition-colors"
                     outlined
                     onClick={openBanDialog}
                 />
@@ -166,29 +192,28 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                 <div className="flex flex-col gap-6 w-full">
                     <div className="flex flex-row gap-6 w-full">
-                        <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center w-full">
-                            <div className="mb-3 p-3 bg-blue-50 rounded-full">
-                                <i className="pi pi-users text-2xl text-blue-600"></i>
+                        <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 flex flex-col justify-center items-center w-full transition-colors">
+                            <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-full">
+                                <i className="pi pi-users text-2xl text-blue-600 dark:text-blue-400"></i>
                             </div>
-                            <h2 className="text-gray-500 font-bold mb-1 text-sm text-center">Utilisateurs</h2>
-                            <p className="text-3xl font-black text-[#1d3557]">
+                            <h2 className="text-gray-500 dark:text-gray-400 font-bold mb-1 text-sm text-center">Utilisateurs</h2>
+                            <p className="text-3xl font-black text-[#1d3557] dark:text-white">
                                 {loading ? '...' : totalUsers}
                             </p>
                         </div>
-                        <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center items-center w-full">
-                            <div className="mb-3 p-3 bg-orange-50 rounded-full">
-                                <i className="pi pi-file text-2xl text-orange-600"></i>
+                        <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 flex flex-col justify-center items-center w-full transition-colors">
+                            <div className="mb-3 p-3 bg-orange-50 dark:bg-orange-900/30 rounded-full">
+                                <i className="pi pi-file text-2xl text-orange-600 dark:text-orange-400"></i>
                             </div>
-                            <h2 className="text-gray-500 font-bold mb-1 text-sm text-center">Posts Publiés</h2>
-                            <p className="text-3xl font-black text-[#1d3557]">
+                            <h2 className="text-gray-500 dark:text-gray-400 font-bold mb-1 text-sm text-center">Posts Publiés</h2>
+                            <p className="text-3xl font-black text-[#1d3557] dark:text-white">
                                 {loading ? '...' : totalPosts}
                             </p>
                         </div>
                     </div>
 
-                    {/* Détails Activité */}
-                    <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 w-full">
-                        <h2 className="text-gray-500 font-bold mb-4 text-sm uppercase tracking-wide">
+                    <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 w-full transition-colors">
+                        <h2 className="text-gray-500 dark:text-gray-400 font-bold mb-4 text-sm uppercase tracking-wide">
                             Détails de l'activité
                         </h2>
                         <div className="flex flex-col gap-1">
@@ -202,8 +227,8 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                 </div>
 
                 {/* Graphique */}
-                <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 flex flex-col items-center w-full h-fit">
-                    <h3 className="text-[#1d3557] font-bold mb-4 self-start">Répartition par âge</h3>
+                <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 flex flex-col items-center w-full h-fit transition-colors">
+                    <h3 className="text-[#1d3557] dark:text-white font-bold mb-4 self-start">Répartition par âge</h3>
                     {loading ? (
                         <div className="flex justify-center items-center h-[300px]">
                             <i className="pi pi-spin pi-spinner text-4xl text-[#e63946]"></i>
@@ -224,20 +249,22 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                 visible={showListBan}
                 style={{ width: '90%', maxWidth: '500px' }}
                 onHide={() => setShowListBan(false)}
+                contentClassName="dark:bg-gray-900"
+                headerClassName="dark:bg-gray-900 dark:text-white"
             >
                 {loadingBannedUsers ? (
                     <div className="flex justify-center p-4">
                         <ProgressSpinner style={{ width: '40px', height: '40px' }} />
                     </div>
                 ) : bannedUsers.length === 0 ? (
-                    <div className="p-4 text-center text-gray-500">
+                    <div className="p-4 text-center text-gray-500 dark:text-gray-400">
                         <i className="pi pi-check-circle text-green-500 text-2xl mb-2"></i>
                         <p>Aucun utilisateur banni.</p>
                     </div>
                 ) : (
                     <div className="flex flex-col gap-2">
                         {bannedUsers.map((user) => (
-                            <div key={user.userId} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+                            <div key={user.userId} className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
                                 <div className="flex items-center gap-3">
                                     <Avatar
                                         image={user.avatarUrl}
@@ -248,8 +275,8 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                                         label={!user.avatarUrl ? user.username?.charAt(0).toUpperCase() : undefined}
                                     />
                                     <div>
-                                        <p className="font-semibold text-black m-0">{user.name}</p>
-                                        <p className="text-gray-500 text-sm m-0">@{user.username}</p>
+                                        <p className="font-semibold text-black dark:text-white m-0">{user.name}</p>
+                                        <p className="text-gray-500 dark:text-gray-400 text-sm m-0">@{user.username}</p>
                                     </div>
                                 </div>
                                 <Button

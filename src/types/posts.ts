@@ -8,6 +8,9 @@ export interface PostData {
     images?: string[];
     likedBy?: string[];
     userId?: string;
+    pageId?: string;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 /**

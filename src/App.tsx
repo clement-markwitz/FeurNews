@@ -1,6 +1,6 @@
 import './App.css'
 import { useState, useEffect, useRef } from "react";
-import { Route, Routes, Navigate,useNavigate } from "react-router";
+import { Route, Routes, Navigate, useNavigate } from "react-router";
 import Register from "./components/Register.tsx";
 import Navbar from "./components/NavBar.tsx";
 import Login from "./components/Login.tsx";
@@ -27,7 +27,9 @@ import { Avatar } from 'primereact/avatar';
 import SockJSClient from 'sockjs-client';
 import { Client } from "@stomp/stompjs";
 import { getUser, getMe, getConversationBetween } from "./services";
-import type { MessageData, UserData} from "./types";
+import type { MessageData, UserData } from "./types";
+import MobileNavbar from "./components/MobileNavBar.tsx";
+import logo from './assets/Logo.png';
 
 /**
  * The main component of the application
@@ -49,33 +51,26 @@ function App() {
     };
 
     useEffect(() => {
-        if(token) {
+        if (token) {
             getMe().then(setCurrentUser).catch(console.error);
         }
     }, [token]);
 
     useEffect(() => {
         if (!token || !currentUser) return;
-        // le websocket pour recevoir une notification par tout sur le site
-        // avec stompjs
         const socket = new SockJSClient('http://localhost:8080/ws');
         const client = new Client({
             webSocketFactory: () => socket,
             connectHeaders: { Authorization: `Bearer ${token}` },
             onConnect: () => {
-                // permet de sabonner (se cnnecter ) au canal /user est pour l'utilisateur connecté , / queue pour des messages 1 par 1 et /messages pour un discution de type message
                 client.subscribe('/user/queue/messages', async (message) => {
                     const receivedMsg: MessageData = JSON.parse(message.body);
-
                     if (receivedMsg.from === currentUser.userId) return;
-
                     try {
                         const sender = await getUser(receivedMsg.from);
                         const conversation = await getConversationBetween(currentUser.userId, sender.userId);
                         const conversationId = conversation?.dmId;
-                        //permet de recuperer l'url de la page actuelle
                         const currentPath = window.location.pathname;
-                        // si le user est sur la page de la conversation ou le message a ete envoyer il ne recoit pas le toast
                         if (conversationId && currentPath.includes(`/conv/${conversationId}`)) {
                             return;
                         }
@@ -90,9 +85,9 @@ function App() {
                                             shape="circle"
                                             className="bg-orange-500 text-white"
                                         />
-                                        <span className="font-bold text-gray-900">{sender?.name || "Nouveau message"}</span>
+                                        <span className="font-bold text-gray-900 dark:text-white">{sender?.name || "Nouveau message"}</span>
                                     </div>
-                                    <div className="font-medium text-lg my-2 text-gray-900 break-words w-full">
+                                    <div className="font-medium text-lg my-2 text-gray-900 dark:text-gray-200 break-words w-full">
                                         {receivedMsg.text}
                                     </div>
                                     <Button
@@ -121,7 +116,6 @@ function App() {
                 console.error('Erreur STOMP: ' + frame.headers['message']);
             }
         });
-        //permet de lancer le client
         client.activate();
 
         return () => {
@@ -131,7 +125,7 @@ function App() {
 
     return (
         <>
-            <Toast ref={toastBC} position="bottom-right" className="z-[9999]"/>
+            <Toast ref={toastBC} position="bottom-right" className="z-[9999]" />
             <ConfirmDialog />
             <Routes>
                 <Route path="/" element={token ? <Navigate to="/home" /> : <Landing />} />
@@ -142,15 +136,40 @@ function App() {
 
                 <Route path="/*" element={
                     !token ? <Navigate to="/" /> : (
-                        <div className="min-h-screen bg-white">
+                        <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
                             <div className="flex justify-center max-w-[1265px] mx-auto">
-                                <header className="hidden sm:flex flex-col items-end flex-grow-0 sm:w-20 xl:w-72 sticky top-0 h-screen overflow-y-auto z-20">
+
+                                <div className="fixed top-0 left-0 right-0 h-14 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md z-50 flex items-center justify-center border-b border-gray-100 dark:border-gray-800 sm:hidden px-4 transition-colors">
+                                    <div className="absolute left-4">
+                                        <Avatar
+                                            image={currentUser?.avatarUrl}
+                                            label={!currentUser?.avatarUrl ? currentUser?.username?.charAt(0).toUpperCase() : undefined}
+                                            shape="circle"
+                                            size="normal"
+                                            className="cursor-pointer shadow-sm border border-gray-200 dark:border-gray-700"
+                                            onClick={() => navigate('/me')}
+                                        />
+                                    </div>
+                                    <img
+                                        src={logo}
+                                        alt="FeurNews"
+                                        className="h-16 w-auto object-contain cursor-pointer"
+                                        onClick={() => {
+                                            navigate('/home');
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                        }}
+                                    />
+
+                                    <div className="absolute right-4 w-8"></div>
+                                </div>
+
+                                <header className="hidden sm:flex flex-col items-end flex-grow-0 sm:w-20 xl:w-72 sticky top-0 h-screen overflow-y-auto z-20 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800">
                                     <div className="w-full h-full flex flex-col xl:items-start items-center p-2 xl:pr-8">
                                         <Navbar token={token} setToken={saveToken} />
                                     </div>
                                 </header>
 
-                                <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 sm:pb-0">
+                                <main className="flex-grow flex-shrink-1 w-full max-w-[600px] border-x border-gray-100 min-h-screen pb-20 dark:border-gray-800 sm:pb-0 pt-14 sm:pt-0">
                                     <Routes>
                                         <Route path="/home" element={<Feed />} />
                                         <Route path="/search" element={<Search />} />
@@ -166,15 +185,15 @@ function App() {
                                             </AdminRoute>
                                         }
                                         />
-                                        <Route path="/:id" element={<UserProfil />} />
+                                        <Route path="/:id" element={<UserProfil setToken={saveToken} />} />
                                         <Route path="/conv/new/:userId" element={<ConversationPage />} />
-                                <Route path="/conv/:id" element={<ConversationPage />} />
+                                        <Route path="/conv/:id" element={<ConversationPage />} />
                                     </Routes>
                                 </main>
 
-                                <aside className="hidden lg:block w-[350px] pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar">
+                                <aside className="hidden lg:block w-[290px] xl:w-[350px] pl-4 xl:pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
                                     <div className="flex flex-col gap-6 pb-10">
-                                        <div className="sticky top-0 bg-white/95 backdrop-blur-sm z-10 py-1">
+                                        <div className="sticky top-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm z-10 py-1 transition-colors">
                                             <SearchBar />
                                         </div>
 
@@ -187,12 +206,7 @@ function App() {
 
                             </div>
 
-                            {/* Mobile Navbar */}
-                            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 sm:hidden flex justify-around items-center p-3 z-50 pb-safe">
-                                <Button icon="pi pi-home" rounded text severity="secondary" aria-label="Home" />
-                                <Button icon="pi pi-search" rounded text severity="secondary" aria-label="Search" />
-                                <Button icon="pi pi-envelope" rounded text severity="secondary" aria-label="Messages" />
-                            </div>
+                            {token && <MobileNavbar />}
                         </div>
                     )} />
                 <Route path="*" element={<Page404 />} />

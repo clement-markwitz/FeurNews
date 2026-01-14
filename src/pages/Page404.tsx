@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {type JSX} from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 
@@ -6,19 +6,20 @@ import { Button } from 'primereact/button';
  * The 404 page component
  * @returns {JSX.Element} The 404 page component
  */
-const Page404: React.FC = () => {
+const Page404: React.FC = (): JSX.Element => {
     const navigate = useNavigate();
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 text-center px-4">
+        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900 text-center px-4 transition-colors duration-300">
             <h1 className="text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-600 mb-4">
                 404
             </h1>
 
-            <h2 className="text-3xl font-bold text-gray-800 mb-2">
+            <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">
                 Oups ! Page introuvable.
             </h2>
-            <p className="text-gray-500 mb-8 text-lg max-w-md">
+
+            <p className="text-gray-500 dark:text-gray-400 mb-8 text-lg max-w-md">
                 Il semblerait que vous ayez pris un mauvais tournant. Cette page n'existe pas ou a été déplacée.
             </p>
 
