@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Avatar } from 'primereact/avatar';
 import { Button } from 'primereact/button';
 import { useNavigate } from 'react-router';
-import { getUserRecommendations, followUser, getMe } from '../services';
+// Assurez-vous d'importer getAbonnement et getBlockedUsers
+import { followUser, getMe, getUserRandom, getBlockedUsers, getAbonnement } from '../services';
 import type { UserData } from '../types';
 
 export default function Suggestions() {
@@ -13,9 +14,34 @@ export default function Suggestions() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const me = await getMe();
-                const recs = await getUserRecommendations(me.userId);
-                setSuggestions(recs.slice(0, 3));
+                const [recs, blockedUsers, me] = await Promise.all([
+                    getUserRandom(),
+                    getBlockedUsers().catch(() => []),
+                    getMe().catch(() => null)
+                ]);
+
+                const candidates = recs.filter(u => {
+                    const isMe = me && me.userId === u.userId;
+                    const isBlocked = blockedUsers.some(blocked => blocked.userId === u.userId);
+                    return !isMe && !isBlocked;
+                });
+
+                const candidatescheck = candidates.slice(0, 10);
+
+                const validSuggestions = await Promise.all(
+                    candidatescheck.map(async (u) => {
+                        try {
+                            const followers = await getAbonnement(u.userId);
+                            const amIFollowing = followers && me && followers.some(f => f.userId === me.userId);
+                            return amIFollowing ? null : u;
+                        } catch (e) {
+                            return null;
+                        }
+                    })
+                );
+
+                setSuggestions(validSuggestions.filter((u): u is UserData => u !== null).slice(0, 3));
+
             } catch (error) {
                 console.error("Impossible de charger les suggestions", error);
                 setSuggestions([]);
@@ -56,7 +82,7 @@ export default function Suggestions() {
                     <div key={user.userId} className="flex items-center justify-between">
                         <div
                             className="flex items-center gap-2 cursor-pointer group min-w-0"
-                            onClick={() => navigate(`/${user.userId}`)} // J'ai corrigé /profile/ en / (pour être cohérent avec tes routes)
+                            onClick={() => navigate(`/${user.userId}`)}
                         >
                             <Avatar
                                 image={user.avatarUrl}

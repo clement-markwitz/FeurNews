@@ -345,3 +345,23 @@ export const getUserRecommendations = async (userId: string): Promise<UserData[]
 
     return res.json();
 }
+
+/**
+ * Get random users
+ * @returns {Promise<UserData[]>} The random users
+ * @throws {Error} If the user is not logged in
+ */
+export const getUserRandom = async (): Promise<UserData[]> => {
+    const token = localStorage.getItem('authToken');
+
+    const res = await fetch(`${API_URL}/users/random`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
