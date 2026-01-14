@@ -272,8 +272,8 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
     const renderDialogFooter = () => {
         return (
             <div className="flex justify-end gap-2">
-                <Button label="Annuler" icon="pi pi-times" onClick={() => setVisible(false)} className=" text-white rounded-full border-none" style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }} />
-                <Button label="Publier" icon="pi pi-send" onClick={handlePostSubmit} loading={loading} className="bg-[#e63946] rounded-full border-none" style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }} />
+                <Button label="Annuler" icon="pi pi-times" onClick={() => setVisible(false)} className=" text-white rounded-full !border-none" style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }} />
+                <Button label="Publier" icon="pi pi-send" onClick={handlePostSubmit} loading={loading} className="bg-[#e63946] rounded-full !border-none" style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }} />
             </div>
         );
     };

@@ -7,9 +7,10 @@ import { useNavigate } from "react-router";
 import { Button } from "primereact/button";
 import { Menu } from "primereact/menu";
 import { Toast } from "primereact/toast";
-import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
+import { confirmDialog } from "primereact/confirmdialog";
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
+import type { MenuItem } from "primereact/menuitem";
 
 /**
  * The conversations page
@@ -120,22 +121,54 @@ const Conversations: React.FC = () => {
         });
     };
 
-    const menuItems = [
-        { label: "Supprimer", icon: "pi pi-trash", className: "text-red-600", command: handleDelete }
+
+    const redItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline transition-all"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="!text-red-600 font-medium" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    }
+
+    const menuItems: MenuItem[] = [
+        {
+            label: "Supprimer",
+            icon: "pi pi-trash",
+            command: handleDelete,
+            template: redItemTemplate
+        }
     ];
 
     if (loading) return (
-        // AJOUT: dark:bg-gray-900 pour le fond du spinner
         <div className="flex justify-center items-center h-screen bg-white dark:bg-gray-900">
             <ProgressSpinner />
         </div>
     );
 
     return (
-        <div className="flex flex-col static    min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div className="flex flex-col static min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
             <Toast ref={toast} />
-            <ConfirmDialog />
-            <Menu model={menuItems} popup ref={menu} />
+
+            {/* Menu configuré avec le même style que les autres (arrondi, shadow, dark mode) */}
+            <Menu
+                model={menuItems}
+                popup
+                ref={menu}
+                style={{ borderRadius: '15px', padding: 0, overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                pt={{
+                    menu: { className: 'dark:bg-gray-900 border dark:border-gray-800' }
+                }}
+            />
 
             {/* Header Sticky */}
             <div className="hidden sm:flex relative top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 items-center justify-between border-b border-gray-100 dark:border-gray-800 transition-colors">
@@ -177,7 +210,7 @@ const Conversations: React.FC = () => {
                 <div className="flex flex-col gap-4">
                     <div className="relative">
                         <span className="p-input-icon-left w-full">
-                            <i className="pi pi-search text-gray-400" />
+                            <i className="pi pi-search text-gray-400 ml-4" />
                             <InputText
                                 value={searchQuery}
                                 onChange={(e) => handleSearch(e.target.value)}
