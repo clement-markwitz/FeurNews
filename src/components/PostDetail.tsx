@@ -121,6 +121,12 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    const handleCommentClick = (note : NoteDTO): void => {
+        if( note && note.userId ) {
+            navigate(`/${note.userId}`);
+        }
+    }
+
     const handleLike = async () => {
         if (!id) return;
         const previousLikedState = isLikedByMe;
@@ -206,6 +212,7 @@ const PostDetail: React.FC = () => {
             await updateNote(id, editingNoteId, editComment, editScore);
             const newAvg = await getAverageRating(id);
             setAverageRating(newAvg);
+            loadPostData(id);
             setEditingNoteId(null);
             setEditComment('');
             setEditScore(5);
@@ -370,11 +377,15 @@ const PostDetail: React.FC = () => {
                         return (
                             <div key={note.id ?? idx} className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
                                 <div className="flex gap-3">
-                                    <Avatar icon="pi pi-user" shape="circle" className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300" />
+                                    <Avatar icon="pi pi-user" shape="circle"
+                                            className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300"
+                                            onClick={(e) => handleCommentClick(note)}/>
                                     <div className="flex-1">
                                         <div className="flex justify-between items-start">
                                             <div className="flex items-center gap-2">
-                                                <span className="font-bold text-base text-black dark:text-white">
+                                                <span
+                                                    className="font-bold text-base text-black dark:text-white hover:underline cursor-pointer"
+                                                    onClick={(e) => handleCommentClick(note)}>
                                                     {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
                                                 </span>
                                                 {!isEditing && note.score && (
