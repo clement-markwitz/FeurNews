@@ -1,41 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { AutoComplete, type AutoCompleteCompleteEvent } from "primereact/autocomplete";
 import { useNavigate, Link } from "react-router";
 import { searchUsers } from "../services";
 import type { UserData } from "../types";
+import ThemeSwitcher from "./ThemeSwitcher.tsx";
 
 const SearchBar: React.FC = () => {
 
     const [value, setValue] = useState<string | UserData>("");
     const [items, setItems] = useState<UserData[]>([]);
-
-    const [darkMode, setDarkMode] = useState(document.documentElement.classList.contains('dark'));
     const navigate = useNavigate();
-
-    useEffect(() => {
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                if (mutation.type === "attributes" && mutation.attributeName === "class") {
-                    setDarkMode(document.documentElement.classList.contains('dark'));
-                }
-            });
-        });
-        observer.observe(document.documentElement, { attributes: true });
-        return () => observer.disconnect();
-    }, []);
-
-    const toggleDarkMode = () => {
-        const isNowDark = !darkMode;
-        setDarkMode(isNowDark);
-
-        if (isNowDark) {
-            document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
-        }
-    };
 
     const searchSuggestions = async (event: AutoCompleteCompleteEvent) => {
         try {
@@ -104,22 +78,7 @@ const SearchBar: React.FC = () => {
             </div>
 
             {/* Toggle Dark Mode Custom */}
-            <button
-                onClick={toggleDarkMode}
-                className="relative flex items-center w-14 h-7 rounded-full p-1 cursor-pointer transition-all duration-300 hover:scale-105 shrink-0 border border-transparent dark:border-gray-600"
-                style={{
-                    background: darkMode
-                        ? 'linear-gradient(90deg, #1d3557 0%, #457b9d 100%)'
-                        : 'linear-gradient(90deg, #e63946 0%, #fca311 100%)'
-                }}
-                aria-label="Toggle dark mode"
-            >
-                <div
-                    className={`w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${darkMode ? 'translate-x-7' : 'translate-x-0'}`}
-                >
-                    <i className={`pi ${darkMode ? 'pi-moon' : 'pi-sun'} text-xs ${darkMode ? 'text-[#1d3557]' : 'text-[#e63946]'}`}></i>
-                </div>
-            </button>
+            <ThemeSwitcher />
         </div>
     );
 };

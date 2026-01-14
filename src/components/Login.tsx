@@ -88,15 +88,27 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
         }
     };
 
-    const inputStyle = "w-full px-4 py-3 text-base text-gray-700 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#e63946] focus:ring-1 focus:ring-[#e63946] transition-all duration-200 appearance-none";
+    // --- STYLE MIS À JOUR POUR LE DARK MODE ---
+    const inputStyle = `
+        w-full px-4 py-3 text-base rounded-lg transition-all duration-200 appearance-none
+        
+        bg-gray-50 text-gray-700 border border-gray-200 
+        focus:bg-white focus:outline-none focus:border-[#e63946] focus:ring-1 focus:ring-[#e63946]
+        
+        dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700 
+        dark:focus:bg-gray-950 dark:placeholder-gray-500
+    `;
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 sm:px-0">
+        // Ajout de transition-colors et dark:bg-gray-900 sur le conteneur principal
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900 px-4 sm:px-0 transition-colors duration-300">
             <Toast ref={toast} />
 
-            <div className="w-full max-w-md p-6 sm:p-8 bg-white rounded-2xl shadow-xl">
+            {/* Carte : Fond blanc -> Fond gris foncé + Bordure sombre */}
+            <div className="w-full max-w-md p-6 sm:p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:border dark:border-gray-700 transition-colors">
 
-                <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-extrabold text-center text-[#1d3557]">
+                {/* Titre : Couleur text-[#1d3557] -> Blanc en dark mode */}
+                <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-extrabold text-center text-[#1d3557] dark:text-white">
                     Connexion <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e63946] to-[#fca311]">FeurNews</span>
                 </h2>
 
@@ -125,7 +137,8 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
                                 autoComplete="current-password"
                             />
                             <i
-                                className={classNames("pi absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-[#e63946] transition-colors p-2", showPassword ? "pi-eye-slash" : "pi-eye")}
+                                // Icône œil : s'adapte en gris clair sur fond sombre
+                                className={classNames("pi absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 dark:text-gray-500 hover:text-[#e63946] dark:hover:text-[#e63946] transition-colors p-2", showPassword ? "pi-eye-slash" : "pi-eye")}
                                 onClick={() => setShowPassword(!showPassword)}
                             />
                         </div>
@@ -139,7 +152,8 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
                         Se connecter
                     </button>
 
-                    <p className="mt-2 text-sm text-center text-gray-500">
+                    {/* Texte du bas : Gris foncé -> Gris clair */}
+                    <p className="mt-2 text-sm text-center text-gray-500 dark:text-gray-400">
                         Pas encore de compte ? <span onClick={() => navigate("/register")} className="font-bold text-[#e63946] cursor-pointer hover:underline p-1">S'inscrire</span>
                     </p>
                 </form>
