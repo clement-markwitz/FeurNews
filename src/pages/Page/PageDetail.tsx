@@ -10,12 +10,12 @@ import type { MenuItem, MenuItemOptions } from 'primereact/menuitem';
 import {
     getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage, getPosts,
     deletePage, kickMemberFromPage
-} from '../services';
-import type { PageData, PostsData, UserData } from '../types';
+} from '../../services';
+import type { PageData, PostsData, UserData } from '../../types';
 import { ProgressSpinner } from "primereact/progressspinner";
 import { confirmDialog } from "primereact/confirmdialog";
 
-import Post from '../components/Post.tsx';
+import Post from '../../components/Post.tsx';
 
 /**
  * The page detail component

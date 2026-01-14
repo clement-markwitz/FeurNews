@@ -8,8 +8,8 @@ import { Toast } from 'primereact/toast';
 import { getPostWithNotes, createNote, getMe, deleteNote, updateNote,
     likePost,
     unlikePost,
-    getAverageRating, checkUserLiked, getCountPost, getUser } from '../services';
-import type { PostWithNotes, UserData, NoteDTO } from '../types';
+    getAverageRating, checkUserLiked, getCountPost, getUser } from '../../services';
+import type { PostWithNotes, UserData, NoteDTO } from '../../types';
 
 const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }) => {
     return (
@@ -398,14 +398,14 @@ const PostDetail: React.FC = () => {
                                 <div className="flex gap-3">
                                     <Avatar icon="pi pi-user" shape="circle" image={noteAuthor?.avatarUrl}
                                             className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300"
-                                            onClick={(e) => handleCommentClick(note)}/>
+                                            onClick={() => handleCommentClick(note)}/>
                                     <div className="flex-1">
                                         <div className="flex justify-between items-start">
                                             <div className="flex flex-col">
                                                 <div className="flex items-center gap-2">
                                                     <span
                                                         className="font-bold text-base text-black dark:text-white hover:underline cursor-pointer"
-                                                        onClick={(e) => handleCommentClick(note)}>
+                                                        onClick={() => handleCommentClick(note)}>
                                                         {noteAuthor?.username || 'Utilisateur'}
                                                     </span>
                                                     {!isEditing && note.score && (

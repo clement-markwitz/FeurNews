@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
-import { createPage } from '../services';
+import { createPage } from '../../services';
 
 /**
  * The create page component

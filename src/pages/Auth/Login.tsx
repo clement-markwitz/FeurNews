@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from "react-router";
-import { login } from "../services";
+import { login } from "../../services";
 import { Toast } from 'primereact/toast';
 import { InputText } from 'primereact/inputtext';
 import { classNames } from 'primereact/utils';

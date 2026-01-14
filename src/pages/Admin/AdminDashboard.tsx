@@ -8,8 +8,8 @@ import {
     getUserAgeStats,
     getUsersUnderAge,
     unbanUser
-} from '../services';
-import type { StatsData, UserData } from "../types";
+} from '../../services';
+import type { StatsData, UserData } from "../../types";
 import { Toast } from "primereact/toast";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
