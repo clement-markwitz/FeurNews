@@ -3,6 +3,7 @@ import { API_URL } from "../utils/constant";
 
 /**
  * Register a new user
+ *
  * @param userData 
  * @returns {Promise<string | undefined>} The token if the user is registered
  * @throws {Error}Error if the user is already registered
@@ -32,6 +33,7 @@ export const register = async (userData: RegisterData | null): Promise<string | 
 
 /**
  * Login a user
+ *
  * @param credentials 
  * @returns {Promise<string>} The token if the user is logged in
  * @throws {Error} Error if the user is not logged in
@@ -57,6 +59,7 @@ export const login = async (credentials: LoginData): Promise<string> => {
 
 /**
  * Get the current user
+ *
  * @returns {Promise<UserData>} The current user
  * @throws {Error} Error if the user is not logged in
  */
