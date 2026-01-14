@@ -41,6 +41,7 @@ const PostDetail: React.FC = () => {
     const [newScore, setNewScore] = useState(0);
     const [submitting, setSubmitting] = useState(false);
 
+    // Like state
     const [countLikePost, setCountLikePost] = useState(0);
     const [isLikedByMe, setIsLikedByMe] = useState(false);
     const [averageRating, setAverageRating] = useState<number | null>(null);
@@ -59,7 +60,12 @@ const PostDetail: React.FC = () => {
         }
     }, [id]);
 
-    const loadPostData = (postId: string) => {
+    /**
+     * Load post data along with author information
+     *
+     * @param postId ID of the post to load
+     */
+    const loadPostData = (postId: string): void => {
         getPostWithNotes(postId)
             .then(async (data) => {
                 setPost(data);
@@ -81,7 +87,13 @@ const PostDetail: React.FC = () => {
             });
     };
 
-    const loadStatsData = async (postId: string) => {
+    /**
+     * Load statistics data: likes count, user like status, average rating
+     *
+     * @param postId ID of the post to load stats for
+     * @return void
+     */
+    const loadStatsData = async (postId: string): Promise<void> => {
         try {
             const [likesCount, liked, avgRating] = await Promise.all([
                 getCountPost(postId),
@@ -98,7 +110,12 @@ const PostDetail: React.FC = () => {
         }
     };
 
-    const handleUserClick = () => {
+    /**
+     * Handle user avatar or name click to navigate to their profile
+     *
+     * @return void
+     */
+    const handleUserClick = (): void => {
         if (author && author.username) {
             navigate(`/${author.userId}`);
         }
@@ -161,7 +178,6 @@ const PostDetail: React.FC = () => {
             await deleteNote(id, noteId);
             const newAvg = await getAverageRating(id);
             setAverageRating(newAvg);
-            // Reload data from server - backend now properly deletes from MongoDB
             loadPostData(id);
             toast.current?.show({ severity: 'success', summary: 'Supprimé', detail: 'Commentaire supprimé' });
         } catch (error) {
@@ -170,7 +186,7 @@ const PostDetail: React.FC = () => {
         }
     };
 
-    const handleStartEditComment = (note: NoteDTO) => {
+    const handleStartEditComment = (note: NoteDTO): void => {
         setEditingNoteId(note.id || null);
         setEditComment(note.comment);
         setEditScore(note.score || 5);
@@ -251,7 +267,7 @@ const PostDetail: React.FC = () => {
                                 {author?.name || author?.username || 'Utilisateur'}
                             </span>
 
-                            {/* Badge Thème */}
+                            {/* The badge theme */}
                             {post.theme && post.theme !== 'Général' && (
                                 <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300 text-xs px-2 py-0.5 rounded-full">
                                     {post.theme}
@@ -304,7 +320,7 @@ const PostDetail: React.FC = () => {
                 </div>
             </div>
 
-            {/* Zone de commentaire */}
+            {/* Comment zone */}
             <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-gray-800/30">
                 <div className="flex gap-3">
                     <Avatar icon="pi pi-user" shape="circle" className="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300 mt-1" />
@@ -320,7 +336,7 @@ const PostDetail: React.FC = () => {
                         {/* Add a note with stars aligned to the left */}
                         <div className="flex justify-between items-center w-full">
 
-                            {/* Partie Gauche : La note */}
+                            {/* Left part - the note */}
                             <div className="flex items-center gap-2">
                                 <span className="text-sm text-gray-600">Note :</span>
                                 <StarRating value={newScore} onChange={setNewScore} />
@@ -340,7 +356,7 @@ const PostDetail: React.FC = () => {
                 </div>
             </div>
 
-            {/* Liste des commentaires */}
+            {/* List of comment */}
             <div>
                 {commentsToDisplay.length === 0 ? (
                     <div className="p-8 text-center text-gray-500 dark:text-gray-400">
@@ -352,7 +368,7 @@ const PostDetail: React.FC = () => {
                         const isEditing = editingNoteId === note.id;
 
                         return (
-                            <div key={note.id || idx} className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                            <div key={note.id ?? idx} className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
                                 <div className="flex gap-3">
                                     <Avatar icon="pi pi-user" shape="circle" className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300" />
                                     <div className="flex-1">

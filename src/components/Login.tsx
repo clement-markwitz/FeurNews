@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from "react-router";
 import { login } from "../services";
 import { Toast } from 'primereact/toast';
@@ -76,13 +76,15 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
                     navigate("/");
                 }, 1000);
             }
-        } catch (error: any) {
+        } catch (e) {
+            const error = e as Error;
             toast.current?.show({
                 severity: 'error',
                 summary: 'Erreur',
                 detail: error.message || "Pseudo ou mot de passe incorrect",
                 life: 4000
             });
+            console.error("Erreur de connexion :", e);
         }
     };
 

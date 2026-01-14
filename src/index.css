@@ -7,3 +7,100 @@
         @apply bg-white text-black dark:bg-gray-900 dark:text-white transition-colors duration-300;
     }
 }
+
+@layer utilities {
+    .dark .p-dialog .p-dialog-header,
+    .dark .p-dialog .p-dialog-content,
+    .dark .p-dialog .p-dialog-footer {
+        background-color: #111827 !important;
+        color: #ffffff !important;
+        border-color: #374151 !important;
+    }
+
+    .dark .p-dialog .p-dialog-header .p-dialog-header-icon {
+        color: #9ca3af !important;
+    }
+    .dark .p-dialog .p-dialog-header .p-dialog-header-icon:hover {
+        background-color: #374151 !important;
+        color: #ffffff !important;
+    }
+
+    .dark .p-inputtext,
+    .dark .p-inputtextarea {
+        background-color: #1f2937 !important;
+        color: #ffffff !important;
+        border-color: #4b5563 !important;
+    }
+
+    .dark .p-inputtext:focus,
+    .dark .p-inputtextarea:focus {
+        border-color: #e63946 !important;
+        box-shadow: 0 0 0 1px #e63946 !important;
+    }
+
+    .dark .p-fileupload .p-fileupload-header {
+        background-color: #1f2937 !important;
+        border-color: #374151 !important;
+        color: #ffffff !important;
+    }
+
+    .dark .p-fileupload .p-fileupload-content {
+        background-color: #111827 !important;
+        border-color: #374151 !important;
+        color: #ffffff !important;
+    }
+
+    .dark .p-fileupload .p-button {
+        background-color: #374151 !important;
+        border-color: #374151 !important;
+        color: white !important;
+    }
+
+    .dark .p-fileupload-content .p-fileupload-empty-message {
+        color: #9ca3af !important;
+    }
+
+    .dark .p-autocomplete-panel,
+    .dark .p-dropdown-panel,
+    .dark .p-multiselect-panel {
+        background-color: #1f2937 !important;
+        border-color: #374151 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .dark .p-autocomplete-item,
+    .dark .p-dropdown-item,
+    .dark .p-multiselect-item {
+        color: #e5e7eb !important;
+        background: transparent !important;
+    }
+
+    .dark .p-autocomplete-item:hover,
+    .dark .p-dropdown-item:hover,
+    .dark .p-dropdown-item.p-highlight,
+    .dark .p-autocomplete-item.p-highlight {
+        background-color: #374151 !important;
+        color: #ffffff !important;
+    }
+
+    .dark .p-menu {
+        background-color: #1f2937 !important;
+        border-color: #374151 !important;
+        color: #ffffff !important;
+    }
+
+    .dark .p-menu .p-menuitem-link .p-menuitem-text,
+    .dark .p-menu .p-menuitem-link .p-menuitem-icon {
+        color: #e5e7eb !important;
+    }
+
+    .dark .p-menu .p-menuitem-link:hover {
+        background-color: #374151 !important;
+    }
+
+    .dark .p-menu .p-submenu-header {
+        background-color: #1f2937 !important;
+        color: #9ca3af !important;
+    }
+}
