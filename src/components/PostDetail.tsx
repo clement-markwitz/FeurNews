@@ -35,6 +35,7 @@ const PostDetail: React.FC = () => {
     const toast = useRef<Toast>(null);
     const [post, setPost] = useState<PostWithNotes | null>(null);
     const [author, setAuthor] = useState<UserData | null>(null);
+    const [commentAuthors, setCommentAuthors] = useState<Record<string, UserData>>({});
     const [loading, setLoading] = useState(true);
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [newComment, setNewComment] = useState('');
@@ -76,6 +77,17 @@ const PostDetail: React.FC = () => {
                         setAuthor(authorData);
                     } catch (err) {
                         console.error("Impossible de charger l'auteur", err);
+                    }
+                }
+
+                for (const note of data.notes) {
+                    if (note.userId && !commentAuthors[note.userId]) {
+                        try {
+                            const noteAuthor = await getUser(note.userId);
+                            setCommentAuthors(prev => ({ ...prev, [note.userId!]: noteAuthor }));
+                        } catch (err) {
+                            console.error("Impossible de charger l'auteur du commentaire", err);
+                        }
                     }
                 }
 
@@ -377,7 +389,7 @@ const PostDetail: React.FC = () => {
                         return (
                             <div key={note.id ?? idx} className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
                                 <div className="flex gap-3">
-                                    <Avatar icon="pi pi-user" shape="circle"
+                                    <Avatar icon="pi pi-user" shape="circle" image={commentAuthors[note.userId || '']?.avatarUrl}
                                             className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300"
                                             onClick={(e) => handleCommentClick(note)}/>
                                     <div className="flex-1">
