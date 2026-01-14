@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 
-export default function ThemeSwitcher() {
+interface ThemeSwitcherProps {
+    width?: number;
+    height?: number;
+}
+
+const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ width, height }) => {
     const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
 
     useEffect(() => {
@@ -64,7 +69,7 @@ export default function ThemeSwitcher() {
             onClick={toggleTheme}
             className={`
                 relative flex items-center cursor-pointer justify-center 
-                w-12 h-12 rounded-full 
+                h-${height} w-${width} rounded-full 
                 transition-all duration-300 ease-out
                 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e63946]
                 active:scale-90 shadow-lg hover:shadow-xl
@@ -95,3 +100,5 @@ export default function ThemeSwitcher() {
         </button>
     );
 }
+
+export default ThemeSwitcher;

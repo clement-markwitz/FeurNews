@@ -142,7 +142,7 @@ function App() {
                             <div className="flex justify-center max-w-[1265px] mx-auto">
 
                                 <div className="fixed top-0 left-0 right-0 h-14 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md z-50 flex items-center justify-center border-b border-gray-100 dark:border-gray-800 sm:hidden px-4 transition-colors">
-                                    <div className="absolute left-4">
+                                    <div className="absolute flex left-4">
                                         <Avatar
                                             image={currentUser?.avatarUrl}
                                             label={!currentUser?.avatarUrl ? currentUser?.username?.charAt(0).toUpperCase() : undefined}
@@ -164,14 +164,14 @@ function App() {
                                     <img
                                         src={logoDark}
                                         alt="FeurNews"
-                                        className="h-16 w-auto object-contain cursor-pointer dark:block"
+                                        className="h-16 w-auto object-contain cursor-pointer hidden dark:block "
                                         onClick={() => {
                                             navigate('/home');
                                             window.scrollTo({ top: 0, behavior: 'smooth' });
                                         }}
                                     />
 
-                                    <div className="absolute right-4 w-8"></div>
+                                    <div className="absolute right-4 "><ThemeSwitcher width={9} height={9}/></div>
                                 </div>
 
                                 <header className="hidden sm:flex flex-col items-end flex-grow-0 sm:w-20 xl:w-72 sticky top-0 h-screen overflow-y-auto z-20 no-scrollbar">                                    <div className="w-full h-full flex flex-col xl:items-start items-center p-2 xl:pr-8">
@@ -205,7 +205,7 @@ function App() {
                                     <div className="flex flex-col gap-6 pb-10">
                                         <div className="sticky top-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm z-10 py-1 transition-colors flex items-center gap-3 w-full max-w-lg">
                                             <SearchBar />
-                                            <ThemeSwitcher />
+                                            <ThemeSwitcher width={12} height={12}/>
                                         </div>
 
                                         <div className="w-full">
@@ -214,6 +214,7 @@ function App() {
 
                                     </div>
                                 </aside>
+
 
                             </div>
 
