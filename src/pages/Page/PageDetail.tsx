@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, {useEffect, useState, useRef, type JSX} from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -6,7 +6,7 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
-import type { MenuItem } from 'primereact/menuitem';
+import type {MenuItem, MenuItemOptions} from 'primereact/menuitem';
 import {
     getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage, getPosts,
     deletePage, kickMemberFromPage
@@ -20,10 +20,11 @@ import GoBack from "../../components/GoBack.tsx";
 import PageHeader from '../../components/PageHeader.tsx';
 
 /**
- * The page detail component
- * @returns {JSX.Element} The page detail component
+ * PageDetail component displays the details of a community page, including posts and member management.
+ *
+ * @returns {JSX.Element} The PageDetail component.
  */
-export default function PageDetail() {
+const PageDetail = (): JSX.Element => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
@@ -33,7 +34,6 @@ export default function PageDetail() {
     const [loading, setLoading] = useState(true);
     const [isMember, setIsMember] = useState(false);
 
-    // ÉTAT POUR LES POSTS AJOUTÉ
     const [posts, setPosts] = useState<PostsData>([]);
 
     const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -48,13 +48,15 @@ export default function PageDetail() {
     const [members, setMembers] = useState<UserData[]>([]);
     const [loadingMembers, setLoadingMembers] = useState(false);
 
-    // === États pour la modification ===
     const [showUpdateDialog, setShowUpdateDialog] = useState(false);
     const [editTheme, setEditTheme] = useState("");
     const [editImage, setEditImage] = useState("");
     const [updating, setUpdating] = useState(false);
     const [imageError, setImageError] = useState(false);
 
+    /**
+     * Effect to load page data, posts, and user membership status on component mount or when the page ID changes.
+     */
     useEffect(() => {
         const loadAllData = async () => {
             if (!id) return;
@@ -95,14 +97,12 @@ export default function PageDetail() {
         loadAllData();
     }, [id]);
 
-    // === Permissions ===
     const isCreator = page?.userId && currentUser?.userId && page.userId === currentUser.userId;
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const canEdit = isCreator || isAdmin;
 
-    // --- Templates pour le Menu (DA identique à NavBar/Post) ---
 
-    const normalItemTemplate = (item: MenuItem, options: any) => {
+    const normalItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
         const handleClick = (e: React.MouseEvent) => {
             if (options.onClick) options.onClick(e);
         };
@@ -118,7 +118,7 @@ export default function PageDetail() {
         );
     }
 
-    const redItemTemplate = (item: MenuItem, options: any) => {
+    const redItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
         const handleClick = (e: React.MouseEvent) => {
             if (options.onClick) options.onClick(e);
         };
@@ -135,6 +135,9 @@ export default function PageDetail() {
         );
     };
 
+    /**
+     * Handles the deletion of the page after confirmation.
+     */
     const handleDeletePage = async () => {
         if (!page) return;
 
@@ -150,6 +153,9 @@ export default function PageDetail() {
         }
     }
 
+    /**
+     * Shows a confirmation dialog before deleting the page.
+     */
     const confirmDelete = () => {
         confirmDialog({
             message: 'Êtes-vous sûr de vouloir supprimer cette page ? Cette action est irréversible.',
@@ -162,7 +168,12 @@ export default function PageDetail() {
         });
     };
 
-    const handleKickMember = (userId: string) => {
+    /**
+     * Handles kicking a member from the page after confirmation.
+     *
+     * @param userId - The ID of the user to be kicked.
+     */
+    const handleKickMember = (userId: string): void => {
         confirmDialog({
             message: 'Êtes-vous sûr de vouloir expulser ce membre de la page ?',
             header: 'Confirmation d\'expulsion',
@@ -199,6 +210,11 @@ export default function PageDetail() {
         }
     ];
 
+    /**
+     * Handles user search for invitations.
+     *
+     * @param query - The search query string.
+     */
     const handleSearch = async (query: string) => {
         setSearchQuery(query);
         if (query.length > 1) {
@@ -209,6 +225,11 @@ export default function PageDetail() {
         } else { setSearchResults([]); }
     };
 
+    /**
+     * Handles inviting a user to the page.
+     *
+     * @param targetUserId - The ID of the user to invite.
+     */
     const handleInvite = async (targetUserId: string) => {
         if (!page) return;
         setInvitingUser(targetUserId);
@@ -224,6 +245,9 @@ export default function PageDetail() {
         } finally { setInvitingUser(null); }
     }
 
+    /**
+     * Handles viewing members of the page.
+     */
     const handleViewMembers = async () => {
         if (!page) return;
         setShowMembersDialog(true);
@@ -239,6 +263,9 @@ export default function PageDetail() {
         } finally { setLoadingMembers(false); }
     };
 
+    /**
+     * Opens the edit dialog with current page data.
+     */
     const openEditDialog = () => {
         if (page) {
             setEditTheme(page.theme || "");
@@ -247,6 +274,9 @@ export default function PageDetail() {
         }
     };
 
+    /**
+     * Handles saving the updated page data.
+     */
     const handleSavePage = async () => {
         if (!page) return;
         setUpdating(true);
@@ -269,6 +299,9 @@ export default function PageDetail() {
         }
     };
 
+    /**
+     * Renders the footer for the edit dialog.
+     */
     const renderEditFooter = () => (
         <div className="flex justify-end gap-2 dark:bg-gray-900">
             <Button
@@ -312,13 +345,13 @@ export default function PageDetail() {
             />
 
             <PageHeader>
-                {/* Groupe Gauche */}
+                {/* Left */}
                 <div className="flex items-center gap-4 min-w-0">
                     <GoBack />
                     <h1 className="text-xl font-bold capitalize truncate text-black dark:text-white">{page.theme}</h1>
                 </div>
 
-                {/* Élément Droite */}
+                {/* Right */}
                 {canEdit && (
                     <Button
                         icon="pi pi-ellipsis-v"
@@ -486,3 +519,5 @@ export default function PageDetail() {
         </div>
     );
 }
+
+export default PageDetail;
