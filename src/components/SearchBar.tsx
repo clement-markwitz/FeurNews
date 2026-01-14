@@ -3,7 +3,6 @@ import { AutoComplete, type AutoCompleteCompleteEvent } from "primereact/autocom
 import { useNavigate, Link } from "react-router";
 import { searchUsers } from "../services";
 import type { UserData } from "../types";
-import ThemeSwitcher from "./ThemeSwitcher.tsx";
 
 const SearchBar: React.FC = () => {
 
@@ -52,7 +51,6 @@ const SearchBar: React.FC = () => {
     };
 
     return (
-        <div className="flex items-center gap-3 w-full max-w-lg">
             <div className="flex-1 bg-white dark:bg-gray-900 rounded-full relative group shadow-sm transition-colors border border-transparent dark:border-gray-700">
                 <AutoComplete
                     value={value}
@@ -76,9 +74,6 @@ const SearchBar: React.FC = () => {
                     <i className="pi pi-search text-lg" />
                 </button>
             </div>
-
-            <ThemeSwitcher />
-        </div>
     );
 };
 

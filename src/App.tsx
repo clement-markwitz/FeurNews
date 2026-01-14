@@ -30,6 +30,7 @@ import { getUser, getMe, getConversationBetween } from "./services";
 import type { MessageData, UserData } from "./types";
 import MobileNavbar from "./components/MobileNavBar.tsx";
 import logo from './assets/Logo.png';
+import ThemeSwitcher from "./components/ThemeSwitcher.tsx";
 
 /**
  * The main component of the application
@@ -190,10 +191,11 @@ function App() {
                                     </Routes>
                                 </main>
 
-                                <aside className="hidden lg:block w-[290px] xl:w-[350px] pl-4 xl:pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
+                                <aside className="hidden lg:block w-[290px] xl:w-[400px] pl-4 xl:px-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
                                     <div className="flex flex-col gap-6 pb-10">
-                                        <div className="sticky top-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm z-10 py-1 transition-colors">
+                                        <div className="sticky top-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm z-10 py-1 transition-colors flex items-center gap-3 w-full max-w-lg">
                                             <SearchBar />
+                                            <ThemeSwitcher />
                                         </div>
 
                                         <div className="w-full">
