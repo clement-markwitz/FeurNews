@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, {type JSX, useEffect, useRef, useState} from "react";
 import type { ConversationData, UserData } from "../../types";
 import { getConversations, getMe, getUser, deleteConversation, searchUsers } from "../../services";
 import { ProgressSpinner } from "primereact/progressspinner";
@@ -10,15 +10,15 @@ import { Toast } from "primereact/toast";
 import { confirmDialog } from "primereact/confirmdialog";
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
-import type { MenuItem } from "primereact/menuitem";
+import type {MenuItem, MenuItemOptions} from "primereact/menuitem";
 import PageHeader from "../../components/PageHeader.tsx";
 
-
 /**
- * The conversations page
- * @returns {JSX.Element} The conversations page
+ * Component that displays a list of conversations and allows users to manage them.
+ *
+ * @returns {JSX.Element} The ConversationsList component.
  */
-const ConversationsList: React.FC = () => {
+const ConversationsList: React.FC = (): JSX.Element => {
     const [conversations, setConversations] = useState<(ConversationData & { otherUser?: UserData })[]>([]);
     const [loading, setLoading] = useState(true);
     const [me, setMe] = useState<UserData | null>(null);
@@ -124,7 +124,7 @@ const ConversationsList: React.FC = () => {
     };
 
 
-    const redItemTemplate = (item: MenuItem, options: any) => {
+    const redItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
         const handleClick = (e: React.MouseEvent) => {
             if (options.onClick) {
                 options.onClick(e);
@@ -161,7 +161,6 @@ const ConversationsList: React.FC = () => {
         <div className="flex flex-col static min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
             <Toast ref={toast} />
 
-            {/* Menu configuré avec le même style que les autres (arrondi, shadow, dark mode) */}
             <Menu
                 model={menuItems}
                 popup

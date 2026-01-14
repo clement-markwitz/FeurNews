@@ -1,7 +1,7 @@
 import { Avatar } from 'primereact/avatar';
 import logo from '../assets/Logo.png';
 import { useNavigate, useLocation } from "react-router";
-import { useRef, useState, useEffect } from "react";
+import React, {useRef, useState, useEffect, type JSX} from "react";
 import { Toast } from 'primereact/toast';
 import { Menu } from "primereact/menu";
 import { Dialog } from 'primereact/dialog';
@@ -10,38 +10,67 @@ import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { FileUpload } from 'primereact/fileupload';
 import { createPost } from "../services";
-import type { MenuItem } from "primereact/menuitem";
+import type {MenuItem, MenuItemOptions} from "primereact/menuitem";
 import { API_URL } from "../utils/constant";
 import { Tag } from 'primereact/tag';
 import logoDark from '../assets/feurnews_white.png';
 import type {PostData} from "../types";
 
+/**
+ * Defines the properties for the Navbar component.
+ */
 interface NavbarProps {
+    /**
+     * The authentication token of the current user.
+     */
     token: string | null;
+    /**
+     * Function to update the authentication token.
+     */
     setToken: (token: string | null) => void;
 }
 
+/**
+ * Defines the structure of the user profile data.
+ */
 interface UserProfile {
+    /**
+     * The role of the user (e.g., "ROLE_ADMIN", "ROLE_USER").
+     */
     role: string;
+    /**
+     * The username of the user.
+     */
     username: string;
+    /**
+     * The URL of the user's avatar image.
+     */
     avatarUrl?: string;
 }
 
+interface NavItem {
+    label: string,
+    icon: string,
+    path: string
+}
+
 /**
- * The Navbar component
+ * A navigation bar component that provides links to different sections of the app,
+ * allows post creation, and manages user authentication state.
  *
- * @param {token} string | null - The authentication token
- * @constructor
+ * @param token - The authentication token of the current user.
+ * @param setToken - Function to update the authentication token.
+ * @returns {JSX.Element} The Navbar component.
  */
-export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
+const Navbar = ({ token, setToken }: Readonly<NavbarProps>): JSX.Element => {
+   // Navigation hooks
     const navigate = useNavigate();
     const location = useLocation();
+
+   // Refs
     const toast = useRef<Toast>(null);
     const menu = useRef<Menu>(null);
-
     const [isAdmin, setIsAdmin] = useState(false);
-    const isConnected = !!token;
-
     const [visible, setVisible] = useState(false);
     const [text, setText] = useState('');
     const [theme, setTheme] = useState('');
@@ -50,10 +79,13 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
     const [username, setUsername] = useState("Utilisateur");
     const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
 
+    const isConnected = !!token;
+
     /**
-     * Convert a file to a base64 string
+     * Converts an uploaded File object to a Base64 string for API transmission.
      *
-     * @param file File - The file to convert
+     * @param {File} file - The file object from the input.
+     * @returns {Promise<string>} A promise resolving to the Base64 string representation of the file.
      */
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -65,10 +97,11 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
     };
 
     /**
-     * Handle image selection
+     * Handles the selection of images from the FileUpload component.
+     * Converts selected files to Base64 and updates the state.
      *
-     * @param {e} File[] - The selected files
-     * @return {Promise<void>} nothing
+     * @param {object} e - The event object containing the selected files.
+     * @param {File[]} e.files - The array of selected files.
      */
     const onImageSelect = async (e: {files: File[]}): Promise<void> => {
         const files = e.files;
@@ -88,9 +121,9 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
     };
 
     /**
-     * Handle post submission
-     *
-     * @return {Promise<void>} nothing
+     * Submits the new post to the backend API.
+     * Validates input (text or images required), sends the request,
+     * and handles success (toast, redirect) or failure.
      */
     const handlePostSubmit = async (): Promise<void> => {
         if (!text.trim() && selectedImages.length === 0) {
@@ -131,6 +164,10 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
         }
     };
 
+    /**
+     * Fetches user role and profile information on mount or token change.
+     * Also sets up an event listener for real-time profile updates.
+     */
     useEffect(() => {
         const checkUserRole = async (): Promise<void> => {
             if (!token) {
@@ -167,14 +204,16 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
 
         checkUserRole();
 
+        // Listen for user profile updates (Avatar update)
         window.addEventListener('userUpdated', checkUserRole);
 
+        // Cleanup listener on unmount
         return () => {
             window.removeEventListener('userUpdated', checkUserRole);
         };
     }, [token]);
 
-    const navItems: {label: string, icon: string, path: string}[] = [
+    const navItems: NavItem[] = [
         { label: 'Accueil', icon: 'pi pi-home', path: '/home' },
         { label: 'Communautés', icon: 'pi pi-users', path: '/pages' },
         { label: 'Messages', icon: 'pi pi-envelope', path: '/messages' },
@@ -182,9 +221,9 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
     ];
 
     /**
-     * Handle navigation
-     *
-     * @param path string - The path to navigate to
+     * Handles navigation clicks.
+     * If the user clicks "Home" while already on Home, it triggers a scroll-to-top and feed refresh.
+     * @param {string} path - The target path.
      */
     const handleNavigation = (path: string): void => {
         if (path === '/home') {
@@ -201,9 +240,10 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
     };
 
     /**
-     * Handle logout
+     * Handles user logout.
+     * Displays a toast notification, clears the auth token, updates state, and redirects to login.
      *
-     * @return {void} nothing
+     * @returns {void}
      */
     const handleLogout = (): void => {
         toast.current?.show({ severity: 'info', summary: 'Déconnexion', detail: 'À bientôt !', life: 1000 });
@@ -219,7 +259,7 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
         navigate("/me");
     };
 
-    const normalItemTemplate = (item: MenuItem, options: any) => {
+    const normalItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
         const handleClick = (e: React.MouseEvent) => {
             if (options.onClick) options.onClick(e);
         };
@@ -235,8 +275,7 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
         );
     }
 
-    // Template du menu "Déconnexion"
-    const redItemTemplate = (item: MenuItem, options: any) => {
+    const redItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
         const handleClick = (e: React.MouseEvent) => {
             if (options.onClick) options.onClick(e);
         };
@@ -300,7 +339,7 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
             </div>
 
             <div className="flex flex-col gap-2 flex-grow">
-                {navItems.map((item: {label: string, icon: string, path: string}) => (
+                {navItems.map((item: NavItem) => (
                     <button
                         key={item.label}
                         onClick={() => handleNavigation(item.path)}
@@ -335,7 +374,7 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
                             className="flex items-center gap-3 p-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 select-none"
                         >
                             <Avatar
-                                image={avatarUrl || undefined}
+                                image={avatarUrl ?? undefined}
                                 label={(!avatarUrl && username) ? username.charAt(0).toUpperCase() : undefined}
                                 icon={(!avatarUrl && !username) ? "pi pi-user" : undefined}
                                 size="large"
@@ -420,3 +459,5 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
         </div>
     );
 }
+
+export default Navbar;
