@@ -8,7 +8,7 @@ import { Toast } from 'primereact/toast';
 import Post from "../components/Post.tsx";
 import { getMyFollowedPages } from "../services/pages";
 import type { PostsData, PostData, PageData } from "../types";
-import { getPosts, createPost, getBlockedUsers } from "../services";
+import { getPosts, createPost, getBlockedUsers, getMe } from "../services";
 
 /**
  * Convert a file to a base64 string
@@ -42,6 +42,22 @@ const Feed: React.FC = () => {
     const toast = useRef<Toast>(null);
     const fileUploadRef = useRef<FileUpload>(null);
     const token = localStorage.getItem('authToken');
+
+    const [userAvatar, setUserAvatar] = useState<string | undefined>(undefined);
+
+    useEffect(() => {
+        const fetchMe = async () => {
+            try {
+                const me = await getMe();
+                if (me && me.avatarUrl) {
+                    setUserAvatar(me.avatarUrl);
+                }
+            } catch (error) {
+                console.error("Impossible de charger le profil utilisateur", error);
+            }
+        };
+        fetchMe();
+    }, []);
 
     useEffect(() => {
         const fetchCommunities = async () => {
@@ -178,7 +194,8 @@ const Feed: React.FC = () => {
             <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors">
                 <div className="flex gap-4">
                     <Avatar
-                        icon="pi pi-user"
+                        image={userAvatar}
+                        icon={!userAvatar ? "pi pi-user" : undefined}
                         size="large"
                         shape="circle"
                         className="flex-shrink-0 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300"
