@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {type JSX, useEffect, useState} from 'react';
 import { Chart } from 'primereact/chart';
 import {
     getAllStats,
@@ -17,12 +17,45 @@ import { confirmDialog } from "primereact/confirmdialog";
 import { Avatar } from "primereact/avatar";
 import { ProgressSpinner } from 'primereact/progressspinner';
 
+/**
+ * Props for the AdminDashboard component.
+ */
 interface AdminDashboardProps {
+    /**
+     * The authentication token for API requests.
+     */
     token: string | null;
 }
 
-export default function AdminDashboard({ token }: AdminDashboardProps) {
+/**
+ * Props for a single statistic row in the dashboard.
+ */
+interface StatRowProps {
+    /**
+     * The label for the statistic.
+     */
+    label: string;
+    /**
+     * The value of the statistic.
+     */
+    value: number;
+    /**
+     * The icon class for the statistic.
+     */
+    icon: string;
+    /**
+     * The color theme for the statistic icon.
+     */
+    color: string;
+}
 
+/**
+ * Admin dashboard component that displays various statistics and user management features.
+ *
+ * @param token - The authentication token for API requests.
+ * @returns {JSX.Element} The AdminDashboard component.
+ */
+const AdminDashboard: React.FC<AdminDashboardProps> = ({ token }: AdminDashboardProps): JSX.Element => {
     const toast = React.useRef<Toast>(null);
 
     // Chart state
@@ -122,7 +155,10 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
         fetchData();
     }, [token, isDark]);
 
-    const openBanDialog = async () => {
+    /**
+     * Opens the ban dialog and fetches the list of banned users.
+     */
+    const openBanDialog = async (): Promise<void> => {
         setShowListBan(true);
         setLoadingBannedUsers(true);
         try {
@@ -136,7 +172,12 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
         }
     }
 
-    const handleUnbanUser = (targetUser: UserData) => {
+    /**
+     * Handles the unbanning of a user after confirmation.
+     *
+     * @param targetUser - The user to unban.
+     */
+    const handleUnbanUser = (targetUser: UserData): void => {
         confirmDialog({
             message: `Voulez-vous vraiment débannir ${targetUser.name} ?`,
             header: 'Débannir',
@@ -159,13 +200,19 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
         });
     }
 
-    const StatRow = ({ label, value, icon, color }: any) => (
+    /**
+     * Renders a single statistic row.
+     *
+     * @param props - The properties for the statistic row.
+     * @returns {JSX.Element} The StatRow component.
+     */
+    const StatRow = (props: StatRowProps) => (
         <div className="flex items-center justify-between p-3 border-b border-gray-50 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors rounded-lg">
             <div className="flex items-center gap-3">
-                <i className={`pi ${icon} text-${color}-500 text-lg`}></i>
-                <span className="text-gray-600 dark:text-gray-300 font-medium text-sm">{label}</span>
+                <i className={`pi ${props.icon} text-${props.color}-500 text-lg`}></i>
+                <span className="text-gray-600 dark:text-gray-300 font-medium text-sm">{props.label}</span>
             </div>
-            <span className="text-[#1d3557] dark:text-white font-black text-lg">{loading ? '-' : value}</span>
+            <span className="text-[#1d3557] dark:text-white font-black text-lg">{loading ? '-' : props.value}</span>
         </div>
     );
 
@@ -226,7 +273,7 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                     </div>
                 </div>
 
-                {/* Graphique */}
+                {/* Graphs */}
                 <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 flex flex-col items-center w-full h-fit transition-colors">
                     <h3 className="text-[#1d3557] dark:text-white font-bold mb-4 self-start">Répartition par âge</h3>
                     {loading ? (
@@ -236,9 +283,6 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
                     ) : (
                         <div className="w-full max-w-[300px] h-[300px] relative">
                             <Chart type="doughnut" data={chartData} options={chartOptions} className="w-full h-full" />
-                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none mt-2">
-                                <span className="text-xs text-gray-400 font-bold">AGES</span>
-                            </div>
                         </div>
                     )}
                 </div>
@@ -294,3 +338,5 @@ export default function AdminDashboard({ token }: AdminDashboardProps) {
         </div>
     );
 }
+
+export default AdminDashboard;

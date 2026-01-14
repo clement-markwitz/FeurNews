@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {type JSX, useState} from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
@@ -7,14 +7,20 @@ import GoBack from "../../components/GoBack.tsx";
 import PageHeader from "../../components/PageHeader.tsx";
 
 /**
- * The create page component
- * @returns {JSX.Element} The create page component
+ * PageCreate component allows users to create a new community page.
+ *
+ * @returns {JSX.Element} The PageCreate component.
  */
-export default function PageCreate() {
+const PageCreate = (): JSX.Element => {
     const navigate = useNavigate();
     const [theme, setTheme] = useState('');
     const [loading, setLoading] = useState(false);
 
+    /**
+     * Handles the form submission to create a new community page.
+     *
+     * @param e - The form submission event.
+     */
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!theme.trim()) return;
@@ -33,7 +39,6 @@ export default function PageCreate() {
 
     return (
         <div className="  mx-auto min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
-
             <PageHeader>
                 <div className="flex items-center gap-2">
                     <GoBack path={'/pages'} />
@@ -70,3 +75,5 @@ export default function PageCreate() {
         </div>
     );
 }
+
+export default PageCreate;

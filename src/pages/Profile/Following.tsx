@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, {type JSX, useEffect, useState} from "react";
 import type { UserData } from "../../types";
 import { getAbonnement } from "../../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
-import { useNavigate, useParams } from "react-router"; // Attention: react-router-dom
+import { useNavigate, useParams } from "react-router";
 import { Button } from "primereact/button";
 import GoBack from "../../components/GoBack.tsx";
 import PageHeader from "../../components/PageHeader.tsx";
@@ -12,9 +12,9 @@ import PageHeader from "../../components/PageHeader.tsx";
  * The following page component
  * @returns {JSX.Element} The following page component
  */
-const FollowingPage: React.FC = () => {
+const FollowingPage: React.FC = (): JSX.Element => {
     const [following, setFollowing] = useState<UserData[] | null>(null);
-    const [loading, setFollowLoading] = useState<boolean>(false);
+    const [followLoading, setFollowLoading] = useState<boolean>(false);
     const navigate = useNavigate();
     const { id } = useParams();
 
@@ -33,7 +33,7 @@ const FollowingPage: React.FC = () => {
         fetchData();
     }, [id])
 
-    if (loading) {
+    if (followLoading) {
         return (
             <div className="flex justify-center items-center h-screen bg-white dark:bg-gray-900">
                 <ProgressSpinner />
@@ -44,7 +44,6 @@ const FollowingPage: React.FC = () => {
     if (!following || following.length === 0) {
         return (
             <>
-                {/*Utilisation du header*/}
             <div className="sticky top-14 sm:top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
                 <GoBack/>
             </div>
@@ -68,7 +67,7 @@ const FollowingPage: React.FC = () => {
                 </div>
             </PageHeader>
 
-            {/* Liste */}
+            {/* List */}
             {following.map((user) => (
                 <div
                     key={user.userId}

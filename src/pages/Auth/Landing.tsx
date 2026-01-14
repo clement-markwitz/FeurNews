@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router";
 import logo from "../../assets/Logo.png";
 import logoWhite from "../../assets/feurnews_white.png";
+import type {JSX} from "react";
 
 /**
- * Landing Page Component
+ * Landing page component for user authentication entry point.
  *
+ * @returns {JSX.Element} The Landing component.
  */
-const Landing = () => {
+const Landing = (): JSX.Element => {
     const navigate = useNavigate();
 
     const primaryBtn = "w-full max-w-sm py-3.5 font-bold text-white rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311] hover:opacity-90 active:scale-95 transition-all shadow-lg text-center cursor-pointer text-lg";

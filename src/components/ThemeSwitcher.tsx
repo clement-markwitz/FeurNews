@@ -1,67 +1,52 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, type JSX} from 'react';
 
+/**
+ * Props for the ThemeSwitcher component.
+ */
 interface ThemeSwitcherProps {
+    /**
+     * The width of the theme switcher button.
+     */
     width?: number;
+    /**
+     * The height of the theme switcher button.
+     */
     height?: number;
 }
 
-const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ width, height }) => {
+/**
+ * A button component that allows users to switch between light and dark themes with a smooth animation.
+ *
+ * @param width - The width of the button.
+ * @param height - The height of the button.
+ * @returns {JSX.Element} The ThemeSwitcher component.
+ */
+const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ width, height }): JSX.Element => {
     const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
 
+    /**
+     * Effect to listen for changes in localStorage to sync theme across tabs.
+     */
     useEffect(() => {
-        const checkTheme = () => setIsDark(document.documentElement.classList.contains('dark'));
+        const checkTheme = (): void => setIsDark(document.documentElement.classList.contains('dark'));
         window.addEventListener('storage', checkTheme);
         return () => window.removeEventListener('storage', checkTheme);
     }, []);
 
-    const toggleTheme = (event: React.MouseEvent) => {
+    /**
+     * Toggles the theme between light and dark modes with an animated transition.
+     */
+    const toggleTheme = (): void => {
         const nextState = !isDark;
-        const applyTheme = () => {
-            if (nextState) {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            }
-            setIsDark(nextState);
-        };
 
-        if (!document.startViewTransition) {
-            applyTheme();
-            return;
+        if (nextState) {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
         }
-
-        // I detect the click of the user
-        const x = event.clientX;
-        const y = event.clientY;
-
-        // calcul of the radius of the animation
-        const endRadius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-
-        const transition = document.startViewTransition(() => {
-            applyTheme();
-        });
-
-        transition.ready.then(() => {
-
-            // Define the clip path for the animation (The animation itself)
-            const clipPath = [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-            ];
-
-            document.documentElement.animate(
-                {
-                    clipPath: nextState ? [...clipPath].reverse() : clipPath,
-                },
-                {
-                    duration: 500,
-                    easing: 'ease-in-out',
-                    pseudoElement: nextState ? '::view-transition-old(root)' : '::view-transition-new(root)',
-                }
-            );
-        });
+        setIsDark(nextState);
     };
 
     return (

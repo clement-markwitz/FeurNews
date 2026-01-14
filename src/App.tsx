@@ -1,5 +1,5 @@
 import './App.css'
-import { useState, useEffect, useRef } from "react";
+import {useState, useEffect, useRef, type JSX} from "react";
 import { Route, Routes, Navigate, useNavigate } from "react-router";
 import Register from "./pages/Auth/Register.tsx";
 import Navbar from "./components/NavBar.tsx";
@@ -35,9 +35,10 @@ import logoDark from './assets/feurnews_white.png';
 
 /**
  * The main component of the application
- * @returns The main component of the application
+ *
+ * @returns {JSX.Element} The main App component
  */
-function App() {
+const App = (): JSX.Element => {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
     const toastBC = useRef<Toast>(null);
     const navigate = useNavigate();

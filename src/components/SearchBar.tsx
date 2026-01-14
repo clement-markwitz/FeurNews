@@ -1,15 +1,24 @@
-import React, { useState } from "react";
+import React, {type JSX, useState} from "react";
 import { AutoComplete, type AutoCompleteCompleteEvent } from "primereact/autocomplete";
 import { useNavigate, Link } from "react-router";
 import { searchUsers } from "../services";
 import type { UserData } from "../types";
 
-const SearchBar: React.FC = () => {
-
+/**
+ * A search bar component that provides user search functionality with autocomplete suggestions.
+ *
+ * @returns {JSX.Element} The SearchBar component.
+ */
+const SearchBar: React.FC = (): JSX.Element => {
     const [value, setValue] = useState<string | UserData>("");
     const [items, setItems] = useState<UserData[]>([]);
     const navigate = useNavigate();
 
+    /**
+     * Fetches user suggestions based on the input query.
+     *
+     * @param event - The autocomplete complete event containing the query.
+     */
     const searchSuggestions = async (event: AutoCompleteCompleteEvent) => {
         try {
             const users: UserData[] = await searchUsers(event.query);
@@ -20,8 +29,11 @@ const SearchBar: React.FC = () => {
         }
     };
 
-    const performSearch = () => {
-        let query = "";
+    /**
+     * Performs the search action based on the current input value.
+     */
+    const performSearch = (): void => {
+        let query: string = "";
 
         if (value && typeof value === 'object' && 'name' in value) {
             navigate(`/${value.userId}`)
@@ -38,6 +50,11 @@ const SearchBar: React.FC = () => {
         if (e.key === 'Enter') performSearch();
     };
 
+    /**
+     * Renders a single user item in the autocomplete suggestions.
+     *
+     * @param user - The user data to render.
+     */
     const itemTemplate = (user: UserData) => {
         return (
             <Link to={`/${user.userId}`} className="flex items-center gap-2 w-full p-2 text-inherit no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">

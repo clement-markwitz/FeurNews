@@ -1,5 +1,5 @@
 import {useNavigate} from "react-router";
-import {useEffect, useState} from "react";
+import {type JSX, useEffect, useState} from "react";
 import type {PageData} from "../../types";
 import {getPages} from "../../services";
 import {Button} from "primereact/button";
@@ -7,10 +7,11 @@ import {Avatar} from "primereact/avatar";
 import PageHeader from "../../components/PageHeader.tsx";
 
 /**
- * The pages component
- * @returns {JSX.Element} The pages component
+ * Pages component displays a list of community pages and allows navigation to create or view them.
+ *
+ * @returns {JSX.Element} The Pages component.
  */
-export default function Pages() {
+const Pages = (): JSX.Element => {
     const navigate = useNavigate();
     const [pages, setPages] = useState<PageData[]>([]);
     const [loading, setLoading] = useState(true);
@@ -108,3 +109,5 @@ export default function Pages() {
         </div>
     );
 }
+
+export default Pages;

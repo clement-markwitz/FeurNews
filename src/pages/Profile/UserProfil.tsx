@@ -1,6 +1,6 @@
 import 'primeicons/primeicons.css';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, {type JSX, useEffect, useRef, useState} from 'react';
 import {
     blockUser,
     unbanUser,
@@ -12,7 +12,7 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation, getPosts, deletePost, getLikedPostsByUser
+    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation, deletePost, getLikedPostsByUser
 } from '../../services';
 
 // PrimeReact
@@ -40,14 +40,24 @@ import GoBack from "../../components/GoBack.tsx";
 import PageHeader from "../../components/PageHeader.tsx";
 
 /**
- * The user profil component
- * @returns {JSX.Element} The user profil component
+ * Props for the UserProfil component.
  */
-
 interface UserProfilProps {
+    /**
+     * Function to set the authentication token.
+     *
+     * @param token - The new authentication token or null to clear it.
+     */
     setToken: (token: string | null) => void;
 }
-const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
+
+/**
+ * A component that displays a user's profile, including their posts, followers, and options to follow, block, or ban the user.
+ *
+ * @param setToken - Function to set the authentication token.
+ * @returns {JSX.Element} The UserProfil component.
+ */
+const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps): JSX.Element => {
     const { id } = useParams();
     const [user, setUser] = useState<UserData | null>(null);
     const [post, setPost] = useState<PostData[] | null>(null);
@@ -64,7 +74,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
 
     // Follow
-    const [isFollowing, setFollowing] = useState<boolean>(false);
+    const [following, setFollowing] = useState<boolean>(false);
     const [followLoading, setFollowLoading] = useState<boolean>(false);
 
     // Ban
@@ -176,7 +186,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
 
         setFollowLoading(true);
         try {
-            if (isFollowing) {
+            if (following) {
                 await unfollowUser(user.userId);
                 setFollowing(false);
                 setFollowers(prev => prev ? prev.filter(f => f.username !== currentUser?.username) : []);
@@ -541,7 +551,6 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
             <Menu model={menuItemsAdmin} popup ref={menuRefAdmin} id="popup_menu_admin" />
             <PageHeader>
-                {/* Groupe Gauche : Retour + Nom + Compteur */}
                 <div className="flex items-center gap-4">
                     <GoBack />
                     <div className="flex flex-col">
@@ -550,7 +559,6 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     </div>
                 </div>
 
-                {/* Groupe Droite : Menus */}
                 <div className="flex gap-1">
                     {!(isSelf && isAdmin) && (
                         <Button
@@ -592,7 +600,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     </div>
                     {!isSelf && (
                         <div className="mt-4 flex gap-2">
-                            {isFollowing ? (
+                            {following ? (
                                 <>
                                     <Button
                                         label="Se désabonner"

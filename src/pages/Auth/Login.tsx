@@ -1,16 +1,33 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {type JSX, useEffect, useRef, useState} from 'react';
 import { useNavigate } from "react-router";
 import { login } from "../../services";
 import { Toast } from 'primereact/toast';
 import { InputText } from 'primereact/inputtext';
 import { classNames } from 'primereact/utils';
 
+/**
+ * Props for the Login component.
+ */
 interface LoginProps {
+    /**
+     * The authentication token.
+     */
     token: string | null;
+    /**
+     * Function to set the authentication token.
+     * @param token - The new authentication token or null to clear it.
+     */
     setToken: (token: string | null) => void;
 }
 
-const Login: React.FC<LoginProps> = ({ token, setToken }) => {
+/**
+ * Login component that handles user authentication.
+ *
+ * @param token - The current authentication token.
+ * @param setToken - Function to update the authentication token.
+ * @returns {JSX.Element} The Login component.
+ */
+const Login: React.FC<LoginProps> = ({ token, setToken }): JSX.Element => {
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
 
@@ -28,6 +45,9 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
         }
     }, [token, navigate]);
 
+    /**
+     * Validates the login form fields.
+     */
     const validate = () => {
         let err: any = {};
         if (!credentials.username.trim()) err.username = "Le pseudo est requis.";
@@ -37,6 +57,11 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
         return Object.keys(err).length === 0;
     };
 
+    /**
+     * Handles input field changes.
+     *
+     * @param e - The change event from the input field.
+     */
     const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setCredentials({ ...credentials, [name]: value });
@@ -47,6 +72,11 @@ const Login: React.FC<LoginProps> = ({ token, setToken }) => {
         }
     };
 
+    /**
+     * Handles form submission for login.
+     *
+     * @param e - The form submission event.
+     */
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 

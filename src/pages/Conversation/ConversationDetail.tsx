@@ -1,6 +1,6 @@
 import { useNavigate, useParams, useLocation } from "react-router";
 import type { MessageData, UserData } from "../../types";
-import { useEffect, useRef, useState } from "react";
+import {type JSX, useEffect, useRef, useState} from "react";
 import { getConversation, getMe, getUser, sendMessage, createOrGetConversation } from "../../services";
 import SockJSClient from 'sockjs-client';
 import { Client } from "@stomp/stompjs";
@@ -11,7 +11,12 @@ import { Avatar } from "primereact/avatar";
 import { Toast } from "primereact/toast";
 import GoBack from "../../components/GoBack.tsx";
 
-const ConversationDetail = () => {
+/**
+ * ConversationDetail component that displays the details of a conversation and allows sending messages.
+ *
+ * @returns {JSX.Element} The ConversationDetail component.
+ */
+const ConversationDetail = (): JSX.Element => {
     const { id, userId: newUserId } = useParams(); // id = existing conv, newUserId = new conv with user
     const location = useLocation();
     const navigate = useNavigate();
@@ -154,7 +159,7 @@ const ConversationDetail = () => {
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 dark:border-gray-800 h-screen bg-white dark:bg-gray-900 text-black dark:text-white font-sans flex flex-col transition-colors duration-300">
             <Toast ref={toast} />
 
-            {/* Header Sticky */}
+            {/* Header */}
             <div className="sticky top-14 sm:top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 transition-colors">
                 <GoBack/>
                 <div className="flex items-center gap-3 flex-1">
@@ -167,7 +172,6 @@ const ConversationDetail = () => {
                         label={!otherUser?.avatarUrl ? otherUser?.username?.charAt(0).toUpperCase() : undefined}
                     />
                     <div className="flex flex-col">
-                        {/* Le texte hérite de dark:text-white du parent */}
                         <h2 className="text-base font-bold leading-tight m-0">{otherUser?.name || "Conversation"}</h2>
                         <span className="text-xs text-gray-500 dark:text-gray-400">@{otherUser?.username || "user"}</span>
                     </div>
@@ -208,8 +212,8 @@ const ConversationDetail = () => {
                                 )}
                                 <div
                                     className={`max-w-[70%] px-4 py-2 rounded-3xl text-[15px] shadow-sm break-words ${isMe
-                                        ? 'bg-[#1d3557] text-white rounded-br-md' // Message envoyé (reste bleu/foncé)
-                                        : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700 rounded-bl-md' // Message reçu (devient gris foncé)
+                                        ? 'bg-[#1d3557] text-white rounded-br-md'
+                                        : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700 rounded-bl-md'
                                     }`}
                                 >
                                     <p className="m-0 leading-relaxed">{msg.text}</p>

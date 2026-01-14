@@ -1,7 +1,14 @@
 import {Button} from "primereact/button";
 import {useNavigate} from "react-router";
+import React, {type JSX} from "react";
 
-const GoBack: React.FC<{ path?: string }> = ({ path }) => {
+/**
+ * A button component that navigates back to the previous page or to a specified path.
+ *
+ * @param path - (Optional) The path to navigate to. If not provided, navigates back to the previous page.
+ * @returns {JSX.Element} The GoBack button component.
+ */
+const GoBack: React.FC<{ path?: string }> = ({ path }): JSX.Element => {
     const navigate = useNavigate();
 
     return (

@@ -1,7 +1,5 @@
-import type { ConversationData, MessageData } from "../types";
+import type { ConversationData } from "../types";
 import { API_URL } from "../utils/constant";
-
-// Conversations / Messages
 
 /**
  * Get the conversations of a user
@@ -74,6 +72,13 @@ export const deleteConversation = async (conversationId: string): Promise<void> 
     }
 }
 
+/**
+ * Get a conversation by its id
+ *
+ * @param conversationId - The id of the conversation
+ * @returns {Promise<ConversationData>} The conversation data
+ * @throws {Error} If the conversation cannot be loaded
+ */
 export const getConversation = async (conversationId: string): Promise<ConversationData> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/messages/conversations/${conversationId}`, {
@@ -83,14 +88,15 @@ export const getConversation = async (conversationId: string): Promise<Conversat
     return res.json();
 };
 
-export const getMessages = async (conversationId: string): Promise<MessageData[]> => {
-    const token = localStorage.getItem('authToken');
-    const res = await fetch(`${API_URL}/messages/conversations/${conversationId}/messages`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (!res.ok) throw new Error("Impossible de charger les messages");
-    return res.json();
-};
+/**
+ * Send a message to a conversation
+ *
+ * @param conversationId - The id of the conversation
+ * @param text - The text of the message
+ * @param userId - The id of the user sending the message (optional)
+ * @returns {Promise<void>} void
+ * @throws {Error} If the message cannot be sent
+ */
 export const sendMessage = async (conversationId: string, text: string, userId?: string | null): Promise<void> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/messages/conversations/${conversationId}/messages?fromUserId=${userId}&text=${encodeURIComponent(text)}`, {
@@ -101,6 +107,15 @@ export const sendMessage = async (conversationId: string, text: string, userId?:
         throw new Error("Impossible d'envoyer un message a la conversation");}
     return res.json();
 }
+
+/**
+ * Get a conversation between two users
+ *
+ * @param userId1 - The id of the first user
+ * @param userId2 - The id of the second user
+ * @returns {Promise<ConversationData | null>} The conversation data or null if not found
+ * @throws {Error} If the conversation cannot be retrieved
+ */
 export const getConversationBetween = async (userId1: string | undefined, userId2: string): Promise<ConversationData | null> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/messages/conversations/between?userId1=${userId1}&userId2=${userId2}`, {
@@ -115,6 +130,15 @@ export const getConversationBetween = async (userId1: string | undefined, userId
     }
     return res.json();
 }
+
+/**
+ * Create a conversation between two users
+ *
+ * @param userId1 - The id of the first user
+ * @param userId2 - The id of the second user
+ * @returns {Promise<ConversationData>} The created conversation data
+ * @throws {Error} If the conversation cannot be created
+ */
 export const createConversation = async (userId1: string | undefined, userId2: string | undefined): Promise<ConversationData> => {
     const token = localStorage.getItem('authToken');
 
