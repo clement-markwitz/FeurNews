@@ -31,6 +31,7 @@ import type { MessageData, UserData } from "./types";
 import MobileNavbar from "./components/MobileNavBar.tsx";
 import logo from './assets/Logo.png';
 import ThemeSwitcher from "./components/ThemeSwitcher.tsx";
+import logoDark from './assets/feurnews_white.png';
 
 /**
  * The main component of the application
@@ -154,7 +155,16 @@ function App() {
                                     <img
                                         src={logo}
                                         alt="FeurNews"
-                                        className="h-16 w-auto object-contain cursor-pointer"
+                                        className="h-16 w-auto object-contain cursor-pointer dark:hidden"
+                                        onClick={() => {
+                                            navigate('/home');
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                        }}
+                                    />
+                                    <img
+                                        src={logoDark}
+                                        alt="FeurNews"
+                                        className="h-16 w-auto object-contain cursor-pointer dark:block"
                                         onClick={() => {
                                             navigate('/home');
                                             window.scrollTo({ top: 0, behavior: 'smooth' });
