@@ -216,8 +216,14 @@ export const kickMemberFromPage = async (pageId: string, userId: string): Promis
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
-// Ajoutez cette fonction
-export const getMyFollowedPages = async (): Promise<PageData[]> => { // Assurez-vous d'avoir un type PageData ou PageDTO
+
+/**
+ * Get my followed pages
+ *
+ * @returns {Promise<PageData[]>} The followed pages
+ * @throws {Error} If the user is not logged in
+ */
+export const getMyFollowedPages = async (): Promise<PageData[]> => {
     const token = localStorage.getItem('authToken');
     if (!token) throw new Error("Non authentifié");
 
