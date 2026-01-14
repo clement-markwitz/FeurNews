@@ -98,21 +98,37 @@ export default function PageDetail() {
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const canEdit = isCreator || isAdmin;
 
-    const dangerItemRenderer = (item: MenuItem, options: MenuItemOptions) => {
+    // --- Templates pour le Menu (DA identique à NavBar/Post) ---
+
+    const normalItemTemplate = (item: MenuItem, options: any) => {
         const handleClick = (e: React.MouseEvent) => {
-            if (options.onClick) {
-                options.onClick(e);
-            }
+            if (options.onClick) options.onClick(e);
         };
 
         return (
             <a
-                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline"
+                className="p-menuitem-link flex align-items-center gap-2 text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer p-3 w-full no-underline rounded-t-xl transition-all"
+                onClick={handleClick}
+            >
+                <span className={`${item.icon} text-gray-600 dark:text-white`}></span>
+                <span className="text-gray-700 dark:text-white font-medium">{item.label}</span>
+            </a>
+        );
+    }
+
+    const redItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) options.onClick(e);
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline rounded-b-xl transition-all"
                 onClick={handleClick}
                 style={{ color: '#dc2626' }}
             >
                 <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
-                <span className="font-bold !text-red-600 mx-2" style={{ color: '#dc2626' }}>{item.label}</span>
+                <span className="font-bold !text-red-600" style={{ color: '#dc2626' }}>{item.label}</span>
             </a>
         );
     };
@@ -168,21 +184,16 @@ export default function PageDetail() {
 
     const menuItems: MenuItem[] = [
         {
-            label: 'Options de la page',
-            items: [
-                {
-                    label: 'Modifier',
-                    icon: 'pi pi-pencil',
-                    command: () => openEditDialog(),
-                },
-                {
-                    label: 'Supprimer',
-                    icon: 'pi pi-trash',
-                    className: 'text-red-600',
-                    command: confirmDelete,
-                    template: dangerItemRenderer
-                }
-            ]
+            label: 'Modifier',
+            icon: 'pi pi-pencil',
+            command: () => openEditDialog(),
+            template: normalItemTemplate
+        },
+        {
+            label: 'Supprimer',
+            icon: 'pi pi-trash',
+            command: confirmDelete,
+            template: redItemTemplate
         }
     ];
 
@@ -258,8 +269,22 @@ export default function PageDetail() {
 
     const renderEditFooter = () => (
         <div className="flex justify-end gap-2 dark:bg-gray-900">
-            <Button label="Annuler" icon="pi pi-times" text onClick={() => setShowUpdateDialog(false)} className="text-gray-600 dark:text-gray-400" />
-            <Button label="Enregistrer" icon="pi pi-check" onClick={handleSavePage} loading={updating} autoFocus />
+            <Button
+                label="Annuler"
+                icon="pi pi-times"
+                text
+                onClick={() => setShowUpdateDialog(false)}
+                className="!text-gray-600 dark:!text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
+            />
+            <Button
+                label="Enregistrer"
+                icon="pi pi-check"
+                onClick={handleSavePage}
+                loading={updating}
+                autoFocus
+                className="!border-none px-6 font-bold rounded-full hover:opacity-90 transition-opacity"
+                style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
+            />
         </div>
     );
 
@@ -272,7 +297,17 @@ export default function PageDetail() {
     return (
         <div className="min-h-screen bg-white dark:bg-gray-900 pb-20 transition-colors duration-300">
             <Toast ref={toast} />
-            <Menu model={menuItems} popup ref={menuRef} id="popup_menu_page" />
+
+            <Menu
+                model={menuItems}
+                popup
+                ref={menuRef}
+                id="popup_menu_page"
+                style={{ borderRadius: '15px', padding: 0, overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                pt={{
+                    menu: { className: 'dark:bg-gray-900 border dark:border-gray-800' }
+                }}
+            />
 
             <div className="sticky top-14 sm:top-0 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
                 <Button

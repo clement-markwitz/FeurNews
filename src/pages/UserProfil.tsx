@@ -343,8 +343,21 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
      */
     const renderEditFooter = () => (
         <div className="flex justify-end gap-2 dark:bg-gray-900">
-            <Button label="Annuler" icon="pi pi-times" text onClick={() => setShowUpdateDialog(false)} className="text-gray-600 dark:text-gray-400" />
-            <Button label="Enregistrer" icon="pi pi-check" onClick={handleSaveProfile} autoFocus />
+            <Button
+                label="Annuler"
+                icon="pi pi-times"
+                text
+                onClick={() => setShowUpdateDialog(false)}
+                className="!text-gray-600 dark:!text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
+            />
+            <Button
+                label="Enregistrer"
+                icon="pi pi-check"
+                onClick={handleSaveProfile}
+                autoFocus
+                className="!border-none px-6 font-bold rounded-full hover:opacity-90 transition-opacity"
+                style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
+            />
         </div>
     );
 
@@ -704,13 +717,16 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                 >
                     <TabPanel
                         header="Posts"
-                        headerClassName="flex-1 flex justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                        headerClassName="flex-1"
                         pt={{
                             content: { className: 'dark:bg-gray-900 !p-0' },
-                            header: { className: 'dark:bg-gray-900' }
+                            header: { className: 'dark:bg-gray-900 !p-0 border-none' }
                         }}
                         headerTemplate={(options) => (
-                            <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                            <div
+                                onClick={options.onClick}
+                                className={`w-full h-full flex justify-center items-center p-4 font-semibold text-[15px] cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
+                            >
                                 Posts
                             </div>
                         )}
@@ -729,13 +745,16 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     {isSelf && (
                         <TabPanel
                             header="J'aime"
-                            headerClassName="flex-1 flex justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                            headerClassName="flex-1"
                             pt={{
                                 content: { className: 'dark:bg-gray-900 !p-0' },
-                                header: { className: 'dark:bg-gray-900' }
+                                header: { className: 'dark:bg-gray-900 !p-0 border-none' }
                             }}
                             headerTemplate={(options) => (
-                                <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                                <div
+                                    onClick={options.onClick}
+                                    className={`w-full h-full flex justify-center items-center p-4 font-semibold text-[15px] cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
+                                >
                                     J'aime
                                 </div>
                             )}
