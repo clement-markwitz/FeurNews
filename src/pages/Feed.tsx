@@ -255,12 +255,12 @@ const Feed: React.FC = () => {
                             />
                             <Button
                                 label="Poster"
-                                className="bg-[#e63946] border-none px-5 py-2 font-bold rounded-full text-sm"
+                                className="!border-none !outline-none px-5 py-2 font-bold rounded-full text-sm shadow-md focus:!shadow-md focus:!outline-none focus:!ring-0 focus:!border-none transition-all hover:opacity-90 disabled:opacity-50"
+                                style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
                                 onClick={handlePostSubmit}
                                 loading={loading}
                                 disabled={!text.trim() && selectedImages.length === 0}
-                            />
-                        </div>
+                            /></div>
                     </div>
                 </div>
             </div>

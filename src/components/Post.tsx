@@ -26,6 +26,7 @@ import {
     deletePost
 } from "../services";
 import PostImages from "./PostImages.tsx";
+import type { MenuItem } from "primereact/menuitem";
 
 interface PostParams {
     post: PostData;
@@ -110,7 +111,45 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
 
     const canEdit: boolean | null = currentUser && (currentUser.userId === post.userId || currentUser.role === 'ROLE_ADMIN');
 
-    const menuItems = [
+    // --- Templates pour le Menu (DA identique à NavBar) ---
+
+    const normalItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer p-3 w-full no-underline rounded-t-xl transition-all"
+                onClick={handleClick}
+            >
+                <span className={`${item.icon} text-gray-600 dark:text-white`}></span>
+                <span className="text-gray-700 dark:text-white font-medium">{item.label}</span>
+            </a>
+        );
+    }
+
+    const redItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline rounded-b-xl transition-all"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="!text-red-600" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    }
+
+    const menuItems: MenuItem[] = [
         {
             label: 'Modifier',
             icon: 'pi pi-pencil',
@@ -119,13 +158,14 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                 setEditedTheme(localPost.theme || "");
                 setEditedImages(localPost.images || []);
                 setShowEditDialog(true);
-            }
+            },
+            template: normalItemTemplate
         },
         {
             label: 'Supprimer',
             icon: 'pi pi-trash',
-            className: 'text-red-600',
-            command: () => confirmDelete()
+            command: () => confirmDelete(),
+            template: redItemTemplate
         }
     ];
 
@@ -290,7 +330,16 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
             onClick={() => handlePostClick(localPost)}
         >
             <Toast ref={toast} />
-            <Menu model={menuItems} popup ref={menuRef} id={`popup_menu_${localPost.postId}`} />
+            <Menu
+                model={menuItems}
+                popup
+                ref={menuRef}
+                id={`popup_menu_${localPost.postId}`}
+                style={{ borderRadius: '15px', padding: 0, overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                pt={{
+                    menu: { className: 'dark:bg-gray-900 border dark:border-gray-800' }
+                }}
+            />
 
             <style>{`
                 .custom-yellow-rating .p-rating-item.p-rating-item-active .p-rating-icon { color: #eab308 !important; }
@@ -370,11 +419,11 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                         {/* Rating */}
                         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
 
-                                <div className="flex items-center gap-1 text-[#eab308] font-semibold">
-                                    <i className="pi pi-star-fill"></i>
-                                    <span>{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
-                                    <span className="text-gray-400 dark:text-gray-500 text-xs font-normal">/5</span>
-                                </div>
+                            <div className="flex items-center gap-1 text-[#eab308] font-semibold">
+                                <i className="pi pi-star-fill"></i>
+                                <span>{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
+                                <span className="text-gray-400 dark:text-gray-500 text-xs font-normal">/5</span>
+                            </div>
 
                         </div>
                     </div>
