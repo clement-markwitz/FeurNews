@@ -1,4 +1,3 @@
-// src/components/Post.tsx
 import React, { useEffect, useRef, useState } from "react";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
@@ -35,18 +34,22 @@ interface PostParams {
 }
 
 const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
+    // Prime / Router Hooks
     const navigate = useNavigate();
     const menuRef = useRef<Menu>(null);
     const toast = useRef<Toast>(null);
 
+    // Data States
     const [user, setUser] = useState<UserData | null>(null);
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [localPost, setLocalPost] = useState<PostData>(post);
 
+    // Like & Comment States
     const [countLikePost, setCountLikePost] = useState(0);
     const [isLikedByMe, setIsLikedByMe] = useState(false);
     const [commentCount, setCommentCount] = useState(0);
 
+    // Rating State
     const [averageRating, setAverageRating] = useState<number | null>(null);
 
     // Edit Logic
@@ -57,6 +60,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     const [saving, setSaving] = useState(false);
     const fileUploadRef = useRef<FileUpload>(null);
 
+    // Loading state
     const [loading, setLoading] = useState<boolean>(true);
 
     useEffect(() => {
@@ -66,7 +70,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         setEditedImages(post.images || []);
     }, [post]);
 
-    // Chargement initial
+    // Intial data fetch
     useEffect(() => {
         const init = async () => {
             setLoading(true);
@@ -104,7 +108,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         init();
     }, [post.postId, post.userId]);
 
-    const canEdit = currentUser && (currentUser.userId === post.userId || currentUser.role === 'ROLE_ADMIN');
+    const canEdit: boolean | null = currentUser && (currentUser.userId === post.userId || currentUser.role === 'ROLE_ADMIN');
 
     const menuItems = [
         {
@@ -126,9 +130,10 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     ];
 
     /**
-     * Convertit un fichier en base64
+     * Convert a File to a Base64 string
      *
-     * @param file Le fichier à convertir
+     * @param {file} the file to convert
+     * @return {Promise<string>} A promise that resolves to the Base64 string
      */
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -140,11 +145,12 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     };
 
     /**
-     * Gestion de la sélection d'images lors de l'édition
+     * Handle the selection of images in the edit dialog
      *
-     * @param e L'événement de sélection de fichiers
+     * @param {FileUploadSelectEvent} e The file upload select event
+     * @return {Promise<void>}
      */
-    const onEditImageSelect = async (e: FileUploadSelectEvent) => {
+    const onEditImageSelect = async (e: FileUploadSelectEvent): Promise<void> => {
         if (!e.files?.length) return;
         try {
             const newImages = await Promise.all(e.files.map(fileToBase64));
@@ -156,11 +162,22 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         }
     };
 
-    const removeEditImage = (index: number) => {
+    /**
+     * Remove an image from the edited images list
+     *
+     * @param index The index of the image to remove
+     * @return {void} nothing
+     */
+    const removeEditImage = (index: number): void => {
         setEditedImages(prev => prev.filter((_, i) => i !== index));
     };
 
-    const handleUpdate = async () => {
+    /**
+     * Handle the update of the post
+     *
+     * @return {Promise<void>} nothing
+     */
+    const handleUpdate = async (): Promise<void> => {
         if (!localPost.postId) return;
         setSaving(true);
         try {
@@ -182,7 +199,12 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         }
     };
 
-    const confirmDelete = () => {
+    /**
+     * Show confirmation dialog before deleting a post
+     *
+     * @return {void} nothing
+     */
+    const confirmDelete = (): void => {
         confirmDialog({
             message: 'Voulez-vous vraiment supprimer ce post ?',
             header: 'Confirmation',
@@ -202,16 +224,32 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         });
     };
 
-    const handlePostClick = (p: PostData) => {
+    /**
+     * Handle click on the post to navigate to its detail page
+     *
+     * @return {void} nothing
+     * @param p The post data
+     */
+    const handlePostClick = (p: PostData): void => {
         if (p.postId) navigate(`/posts/${p.postId}`);
     };
 
-    const handleUserClick = (e: React.MouseEvent) => {
+    /**
+     * Handle click on the user avatar or name to navigate to their profile
+     *
+     * @param e The mouse event
+     */
+    const handleUserClick = (e: React.MouseEvent): void => {
         e.stopPropagation();
         if (user?.userId) navigate(`/${user.userId}`);
     };
 
-    const handleLike = async (e: React.MouseEvent) => {
+    /**
+     * Handle like/unlike action
+     *
+     * @param e The mouse event
+     */
+    const handleLike = async (e: React.MouseEvent): Promise<void> => {
         e.stopPropagation();
         if (!localPost.postId) return;
 
@@ -231,8 +269,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         }
     };
 
-    // Gestion de la date sécurisée (Correction du bug createdAt)
-    // On force le type 'any' si la propriété n'est pas dans l'interface, ou on utilise une date par défaut
+    // TODO : Use real createdAt from backend
     const postDate = (localPost as any).createdAt
         ? new Date((localPost as any).createdAt)
         : new Date();
@@ -311,7 +348,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                     <PostImages images={localPost.images || []} />
 
                     <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-8 mt-3 text-gray-500 dark:text-gray-400">
-                        {/* Commentaires */}
+                        {/* Comments */}
                         <div className="flex items-center gap-2 hover:text-[#1da1f2] transition group">
                             <div className="p-2 rounded-full group-hover:bg-[#1da1f2]/10 dark:group-hover:bg-[#1da1f2]/20 transition">
                                 <i className="pi pi-comment"></i>

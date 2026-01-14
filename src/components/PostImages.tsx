@@ -17,7 +17,7 @@ const PostImages = ({ images }: { images: string[] }) => {
         return (
             <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800">
                 {images.map((src, i) => (
-                    <div key={i} className="w-1/2 relative h-full"><img src={src} className={imgClass} /></div>
+                    <div key={i} className="w-1/2 relative h-full"><img src={src} className={imgClass} alt="Post 1"/></div>
                 ))}
             </div>
         );
@@ -27,10 +27,10 @@ const PostImages = ({ images }: { images: string[] }) => {
     if (count === 3) {
         return (
             <div className="mt-3 flex gap-0.5 h-64 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800">
-                <div className="w-1/2 relative h-full"><img src={images[0]} className={imgClass} /></div>
+                <div className="w-1/2 relative h-full"><img src={images[0]} alt="Post 1" className={imgClass} /></div>
                 <div className="w-1/2 flex flex-col gap-0.5 h-full">
-                    <div className="relative h-1/2 w-full"><img src={images[1]} className={imgClass} /></div>
-                    <div className="relative h-1/2 w-full"><img src={images[2]} className={imgClass} /></div>
+                    <div className="relative h-1/2 w-full"><img src={images[1]} className={imgClass} alt="Post 2"/></div>
+                    <div className="relative h-1/2 w-full"><img src={images[2]} className={imgClass} alt="Post 3"/></div>
                 </div>
             </div>
         );
@@ -41,7 +41,7 @@ const PostImages = ({ images }: { images: string[] }) => {
         <div className="mt-3 grid grid-cols-2 gap-0.5 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800">
             {images.slice(0, 4).map((src, i) => (
                 <div key={i} className="relative w-full h-36">
-                    <img src={src} className={imgClass} />
+                    <img src={src} className={imgClass} alt="Post"/>
                     {i === 3 && count > 4 && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl pointer-events-none">+{count - 4}</div>
                     )}

@@ -27,7 +27,7 @@ import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dialog } from "primereact/dialog";
-import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
+import { confirmDialog } from "primereact/confirmdialog";
 import { Tag } from 'primereact/tag';
 import { Menu } from "primereact/menu";
 import type { MenuItem, MenuItemOptions } from "primereact/menuitem";
@@ -435,7 +435,6 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
         };
 
         return (
-            // AJOUT: dark:hover:!bg-red-900/20 pour le survol sombre
             <a
                 className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline"
                 onClick={handleClick}
@@ -494,9 +493,9 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     label: 'Déconnexion',
                     icon: 'pi pi-sign-out',
                     visible: isSelf,
-                    command: ()=>{logout()}
+                    command: () => { logout() }
                 },
-            ]
+            ] as MenuItem[]
         }
     ];
 
@@ -508,9 +507,9 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     label: 'Déconnexion',
                     icon: 'pi pi-sign-out',
                     visible: isSelf,
-                    command: ()=>{logout()}
+                    command: () => { logout() }
                 },
-            ]
+            ] as MenuItem[]
         }
     ];
 
@@ -523,7 +522,6 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     }
 
     return (
-        // AJOUT: dark:bg-gray-900 dark:text-white dark:border-gray-800
         <div className="max-w-[600px] w-full mx-auto border-x border-gray-200 dark:border-gray-800 min-h-screen bg-white dark:bg-gray-900 text-black dark:text-white font-sans transition-colors duration-300">
             <Toast ref={toast} />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
@@ -558,7 +556,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                         icon="pi pi-ellipsis-v"
                         rounded
                         text
-                        className="ml-auto !text-black hover:!bg-gray-100"
+                        className="!ml-auto justify-end !text-white hover:!bg-gray-100"
                         onClick={(event) => menuRefAdmin.current?.toggle(event)}
                         aria-controls="popup_menu_left_admin"
                         aria-haspopup
@@ -589,7 +587,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                             {isFollowing ? (
                                 <>
                                     <Button
-                                        label="Se désabonner"
+                                        label="Se désabofnner"
                                         icon="pi pi-times"
                                         loading={followLoading}
                                         onClick={handleFollow}
@@ -700,13 +698,18 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
             <div className="mt-2 border-t border-gray-100 dark:border-gray-800">
                 <TabView
                     pt={{
-                        nav: { className: 'flex border-b border-gray-200 dark:border-gray-800' },
-                        inkbar: { className: 'bg-primary h-1' }
+                        nav: { className: 'flex border-b border-gray-200 dark:border-gray-800 dark:bg-gray-900' },
+                        inkbar: { className: 'bg-primary h-1' },
+                        panelContainer: { className: '!bg-white dark:!bg-gray-900' }
                     }}
                 >
                     <TabPanel
                         header="Posts"
                         headerClassName="flex-1 flex justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                        pt={{
+                            content: { className: 'dark:bg-gray-900 !p-0' },
+                            header: { className: 'dark:bg-gray-900' }
+                        }}
                         headerTemplate={(options) => (
                             <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
                                 Posts
@@ -728,6 +731,10 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                         <TabPanel
                             header="J'aime"
                             headerClassName="flex-1 flex justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                            pt={{
+                                content: { className: 'dark:bg-gray-900 !p-0' },
+                                header: { className: 'dark:bg-gray-900' }
+                            }}
                             headerTemplate={(options) => (
                                 <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
                                     J'aime
