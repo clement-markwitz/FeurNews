@@ -166,6 +166,12 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
         };
 
         checkUserRole();
+
+        window.addEventListener('userUpdated', checkUserRole);
+
+        return () => {
+            window.removeEventListener('userUpdated', checkUserRole);
+        };
     }, [token]);
 
     const navItems: {label: string, icon: string, path: string}[] = [
@@ -295,11 +301,13 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
                             className="flex items-center gap-3 p-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full cursor-pointer transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 select-none"
                         >
                             <Avatar
-                                image={avatarUrl}
-                                icon={!avatarUrl ? "pi pi-user" : undefined}
+                                image={avatarUrl || undefined}
+                                label={(!avatarUrl && username) ? username.charAt(0).toUpperCase() : undefined}
+                                icon={(!avatarUrl && !username) ? "pi pi-user" : undefined}
                                 size="large"
                                 shape="circle"
-                                className="bg-gray-200"
+                                className="flex-shrink-0 font-bold text-white flex items-center justify-center"
+                                style={{ backgroundColor: !avatarUrl ? '#e63946' : '#e5e7eb' }}
                             />
                             <div className="hidden xl:flex flex-col">
                                 <div className="flex items-center gap-2">
