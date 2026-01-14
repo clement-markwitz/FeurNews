@@ -62,15 +62,13 @@ export default function PageDetail() {
                 const pageData = await getPage(id);
                 setPage(pageData);
 
-                // 2. Charger les posts de cette page (AJOUT)
                 try {
-                    const pagePosts = await getPosts(id); // On passe l'ID de la page
+                    const pagePosts = await getPosts(id);
                     setPosts(Array.isArray(pagePosts) ? [...pagePosts].reverse() : []);
                 } catch (e) {
                     console.error("Erreur chargement posts page", e);
                 }
 
-                // 3. Charger l'utilisateur courant
                 try {
                     const userData = await getMe();
                     const realUserId = userData.userId;
@@ -82,7 +80,7 @@ export default function PageDetail() {
                         setIsMember(memberStatus);
                     }
                 } catch (e) {
-                    console.log("Utilisateur non connecté ou erreur /me");
+                    console.log("Utilisateur non connecté ou erreur /me", e);
                 }
             } catch (err) {
                 console.error(err);
@@ -207,8 +205,9 @@ export default function PageDetail() {
             setShowInviteDialog(false);
             setSearchQuery('');
             setSearchResults([]);
-        } catch (error: any) {
-            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: error.message || "Impossible d'ajouter.", life: 3000 });
+        } catch (e :any) {
+            toast.current?.show({ severity: 'error', summary: 'Erreur', detail: e.message || "Impossible d'ajouter.", life: 3000 });
+            console.log(e);
         } finally { setInvitingUser(null); }
     }
 

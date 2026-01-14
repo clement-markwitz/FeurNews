@@ -333,6 +333,8 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
             setUser(newUser);
             toast.current?.show({ severity: 'success', summary: 'Succès', detail: 'Profil mis à jour !' });
             setShowUpdateDialog(false);
+
+            window.dispatchEvent(new Event('userUpdated'));
         } catch (error) {
             console.error(error);
             toast.current?.show({ severity: 'error', summary: 'Erreur', detail: 'Impossible de modifier le profil.' });
@@ -587,7 +589,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                             {isFollowing ? (
                                 <>
                                     <Button
-                                        label="Se désabofnner"
+                                        label="Se désabonner"
                                         icon="pi pi-times"
                                         loading={followLoading}
                                         onClick={handleFollow}
@@ -607,7 +609,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                             )}
                             {!isSelf && (
                                 <Button
-                                    label={conversation ? "message" : "creer conversation"}
+                                    label={conversation ? "Message" : "Créer conversation"}
                                     icon="pi pi-envelope"
                                     className="!bg-white dark:!bg-gray-800 !border !border-gray-300 dark:!border-gray-600 !text-gray-800 dark:!text-white !font-bold !rounded-full !px-5 hover:!bg-gray-50 dark:hover:!bg-gray-700 hover:!border-gray-400 hover:shadow-md transition-all duration-200"
                                     size="small"
