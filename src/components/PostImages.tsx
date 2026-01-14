@@ -1,4 +1,12 @@
-const PostImages = ({ images }: { images: string[] }) => {
+import type {JSX} from "react";
+
+/**
+ * Component to display post images in different layouts based on the number of images.
+ *
+ * @param images - An array of image URLs to be displayed.
+ * @returns {JSX.Element | null} The PostImages component or null if no images are provided.
+ */
+const PostImages = ({ images }: { images: string[] }): JSX.Element | null => {
     const count = images.length;
     if (count === 0) return null;
     const imgClass = "absolute inset-0 w-full h-full object-cover hover:opacity-95 cursor-pointer transition-opacity";

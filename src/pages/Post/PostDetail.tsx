@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, {useEffect, useState, useRef, type JSX} from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -13,7 +13,15 @@ import { getPostWithNotes, createNote, getMe, deleteNote, updateNote,
 import type { PostWithNotes, UserData, NoteDTO } from '../../types';
 import GoBack from "../../components/GoBack.tsx";
 
-const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }) => {
+/**
+ * StarRating component for displaying and selecting star ratings.
+ *
+ * @param value - Current rating value
+ * @param onChange - Callback when rating changes
+ * @param readonly - If true, the rating is read-only
+ * @returns {JSX.Element} The StarRating component.
+ */
+const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }): JSX.Element => {
     return (
         <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((star) => (
@@ -31,7 +39,12 @@ const StarRating: React.FC<{ value: number; onChange: (value: number) => void; r
     );
 };
 
-const PostDetail: React.FC = () => {
+/**
+ * PostDetail component displays the details of a post along with its comments/notes.
+ *
+ * @returns {JSX.Element} The PostDetail component.
+ */
+const PostDetail: React.FC = (): JSX.Element => {
     const { id } = useParams();
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
@@ -135,12 +148,20 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    /**
+     * Handle comment author click to navigate to their profile
+     *
+     * @param note - The note whose author was clicked
+     */
     const handleCommentClick = (note : NoteDTO): void => {
         if( note && note.userId ) {
             navigate(`/${note.userId}`);
         }
     }
 
+    /**
+     * Handle like/unlike action
+     */
     const handleLike = async () => {
         if (!id) return;
         const previousLikedState = isLikedByMe;
@@ -164,6 +185,9 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    /**
+     * Handle sending a new comment/note
+     */
     const handleSendComment = async () => {
         if (!newComment.trim() || !id) return;
         setSubmitting(true);
@@ -191,6 +215,11 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    /**
+     * Handle deleting a comment/note
+     *
+     * @param noteId - ID of the note to delete
+     */
     const handleDeleteComment = async (noteId: string) => {
         if (!id || !noteId) return;
 
@@ -280,7 +309,7 @@ const PostDetail: React.FC = () => {
                                 className="font-bold text-black dark:text-white hover:underline cursor-pointer"
                                 onClick={handleUserClick}
                             >
-                                {author?.name || author?.username || 'Utilisateur'}
+                                {author?.name ?? author?.username ?? 'Utilisateur'}
                             </span>
 
                             {/* The badge theme */}
@@ -292,7 +321,7 @@ const PostDetail: React.FC = () => {
                         </div>
 
                         <span className="text-gray-500 dark:text-gray-400 text-sm">
-                            @{author?.username || '...'}
+                            @{author?.username ?? '...'}
                         </span>
                     </div>
                 </div>
@@ -355,7 +384,6 @@ const PostDetail: React.FC = () => {
                             autoResize
                             rows={1}
                         />
-                        {/* Add a note with stars aligned to the left */}
                         <div className="flex justify-between items-center w-full">
 
                             {/* Left part - the note */}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, {type JSX, useEffect, useRef, useState} from "react";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
 import { Menu } from 'primereact/menu';
@@ -26,15 +26,39 @@ import {
     deletePost
 } from "../services";
 import PostImages from "./PostImages.tsx";
-import type { MenuItem } from "primereact/menuitem";
+import type {MenuItem, MenuItemOptions} from "primereact/menuitem";
 
+/**
+ * Props for the Post component.
+ */
 interface PostParams {
+    /**
+     * The post data to display.
+     */
     post: PostData;
+    /**
+     * Callback function invoked when the post is updated.
+     *
+     * @param updatedPost - The updated post data.
+     */
     onPostUpdated?: (updatedPost: PostData) => void;
+    /**
+     * Callback function invoked when the post is deleted.
+     *
+     * @param postId - The ID of the deleted post.
+     */
     onPostDeleted?: (postId: string) => void;
 }
 
-const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
+/**
+ * A component that displays a social media post with user information, likes, comments, and editing capabilities.
+ *
+ * @param post - The post data to display.
+ * @param onPostUpdated - Callback function invoked when the post is updated.
+ * @param onPostDeleted - Callback function invoked when the post is deleted.
+ * @returns {JSX.Element} The Post component.
+ */
+const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }): JSX.Element | null => {
     // Prime / Router Hooks
     const navigate = useNavigate();
     const menuRef = useRef<Menu>(null);
@@ -111,9 +135,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
 
     const canEdit: boolean | null = currentUser && (currentUser.userId === post.userId || currentUser.role === 'ROLE_ADMIN');
 
-    // --- Templates pour le Menu (DA identique à NavBar) ---
-
-    const normalItemTemplate = (item: MenuItem, options: any) => {
+    const normalItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
         const handleClick = (e: React.MouseEvent) => {
             if (options.onClick) {
                 options.onClick(e);
@@ -131,7 +153,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         );
     }
 
-    const redItemTemplate = (item: MenuItem, options: any) => {
+    const redItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
         const handleClick = (e: React.MouseEvent) => {
             if (options.onClick) {
                 options.onClick(e);
@@ -170,10 +192,10 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     ];
 
     /**
-     * Convert a File to a Base64 string
+     * Converts an uploaded File object to a Base64 string for API transmission.
      *
-     * @param {file} the file to convert
-     * @return {Promise<string>} A promise that resolves to the Base64 string
+     * @param {File} file - The file object from the input.
+     * @returns {Promise<string>} A promise resolving to the Base64 string representation of the file.
      */
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -206,7 +228,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
      * Remove an image from the edited images list
      *
      * @param index The index of the image to remove
-     * @return {void} nothing
+     * @return {void}
      */
     const removeEditImage = (index: number): void => {
         setEditedImages(prev => prev.filter((_, i) => i !== index));
@@ -215,7 +237,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     /**
      * Handle the update of the post
      *
-     * @return {Promise<void>} nothing
+     * @return {Promise<void>}
      */
     const handleUpdate = async (): Promise<void> => {
         if (!localPost.postId) return;
@@ -242,7 +264,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     /**
      * Show confirmation dialog before deleting a post
      *
-     * @return {void} nothing
+     * @return {void}
      */
     const confirmDelete = (): void => {
         confirmDialog({
@@ -267,7 +289,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     /**
      * Handle click on the post to navigate to its detail page
      *
-     * @return {void} nothing
+     * @return {void}
      * @param p The post data
      */
     const handlePostClick = (p: PostData): void => {
@@ -309,10 +331,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         }
     };
 
-    // TODO : Use real createdAt from backend
-    const postDate = (localPost as any).createdAt
-        ? new Date((localPost as any).createdAt)
-        : new Date();
+    const postDate: Date = localPost.createdAt ? new Date(localPost.createdAt) : new Date();
 
     // Show spinner while loading
     if (loading) {

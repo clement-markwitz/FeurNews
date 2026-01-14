@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 
 /**
- * The 404 page component
+ * The component which displays a 404 error page.
+ *
  * @returns {JSX.Element} The 404 page component
  */
 const Page404: React.FC = (): JSX.Element => {
