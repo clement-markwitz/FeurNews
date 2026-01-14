@@ -1,3 +1,4 @@
+// typescript
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
@@ -35,15 +36,12 @@ const PostDetail: React.FC = () => {
     const toast = useRef<Toast>(null);
     const [post, setPost] = useState<PostWithNotes | null>(null);
     const [author, setAuthor] = useState<UserData | null>(null);
-    const [commentAuthors, setCommentAuthors] = useState<Record<string, UserData>>({});
+    const [commentUsers, setCommentUsers] = useState<Record<string, UserData>>({});
     const [loading, setLoading] = useState(true);
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [newComment, setNewComment] = useState('');
     const [newScore, setNewScore] = useState(0);
     const [submitting, setSubmitting] = useState(false);
-
-    // Stockage des infos utilisateurs pour les commentaires (id -> UserData)
-    const [commentUsers, setCommentUsers] = useState<Record<string, UserData>>({});
 
     const [countLikePost, setCountLikePost] = useState(0);
     const [isLikedByMe, setIsLikedByMe] = useState(false);
@@ -55,96 +53,49 @@ const PostDetail: React.FC = () => {
     const [editScore, setEditScore] = useState(5);
     const [saving, setSaving] = useState(false);
 
-    useEffect(() => {
-        if (id) {
-            loadPostData(id);
-            loadStatsData(id);
-            getMe().then(setCurrentUser).catch(console.error);
-        }
-    }, [id]);
+    // Charge les données du post et les auteurs des commentaires
+    const loadPostData = async (postId: string): Promise<void> => {
+        setLoading(true);
+        try {
+            const data = await getPostWithNotes(postId);
+            setPost(data);
 
-    // Effet pour charger les infos des utilisateurs des commentaires
-    useEffect(() => {
-        if (post && post.notes) {
-            const fetchCommentAuthors = async () => {
-                // Identifier les ID uniques qui ne sont pas encore chargés
-                const userIdsToFetch = Array.from(new Set(
-                    post.notes
-                        .map(n => n.userId)
-                        .filter(uid => uid && !commentUsers[uid])
-                )) as string[];
+            // auteur du post
+            if (data.userId) {
+                try {
+                    const authorData = await getUser(data.userId);
+                    setAuthor(authorData);
+                } catch (err) {
+                    console.error("Impossible de charger l'auteur", err);
+                }
+            }
 
-                if (userIdsToFetch.length === 0) return;
+            // auteurs des commentaires (fetch en parallèle, uniquement ceux manquants)
+            const userIds = Array.from(new Set(data.notes.map(n => n.userId).filter(Boolean))) as string[];
+            const userIdsToFetch = userIds.filter(uid => !commentUsers[uid]);
 
-                const newUsersMap: Record<string, UserData> = {};
-
-                // Récupérer les infos en parallèle
+            if (userIdsToFetch.length > 0) {
+                const fetchedMap: Record<string, UserData> = {};
                 await Promise.all(userIdsToFetch.map(async (uid) => {
                     try {
-                        const userData = await getUser(uid);
-                        if (userData) {
-                            newUsersMap[uid] = userData;
-                        }
-                    } catch (err) {
-                        console.error(`Impossible de charger l'user ${uid}`, err);
+                        const u = await getUser(uid);
+                        if (u) fetchedMap[uid] = u;
+                    } catch (e) {
+                        console.error(`Impossible de charger l'user ${uid}`, e);
                     }
                 }));
-
-                // Mettre à jour le state seulement si on a récupéré de nouvelles données
-                if (Object.keys(newUsersMap).length > 0) {
-                    setCommentUsers(prev => ({ ...prev, ...newUsersMap }));
+                if (Object.keys(fetchedMap).length > 0) {
+                    setCommentUsers(prev => ({ ...prev, ...fetchedMap }));
                 }
-            };
-
-            fetchCommentAuthors();
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setLoading(false);
         }
-    }, [post?.notes]); // Se déclenche quand les notes changent
-
-    const loadPostData = (postId: string) => {
-    /**
-     * Load post data along with author information
-     *
-     * @param postId ID of the post to load
-     */
-    const loadPostData = (postId: string): void => {
-        getPostWithNotes(postId)
-            .then(async (data) => {
-                setPost(data);
-
-                if (data.userId) {
-                    try {
-                        const authorData = await getUser(data.userId);
-                        setAuthor(authorData);
-                    } catch (err) {
-                        console.error("Impossible de charger l'auteur", err);
-                    }
-                }
-
-                for (const note of data.notes) {
-                    if (note.userId && !commentAuthors[note.userId]) {
-                        try {
-                            const noteAuthor = await getUser(note.userId);
-                            setCommentAuthors(prev => ({ ...prev, [note.userId!]: noteAuthor }));
-                        } catch (err) {
-                            console.error("Impossible de charger l'auteur du commentaire", err);
-                        }
-                    }
-                }
-
-                setLoading(false);
-            })
-            .catch(err => {
-                console.error(err);
-                setLoading(false);
-            });
     };
 
-    /**
-     * Load statistics data: likes count, user like status, average rating
-     *
-     * @param postId ID of the post to load stats for
-     * @return void
-     */
+    // Charge les stats : likes, état like de l'utilisateur et note moyenne
     const loadStatsData = async (postId: string): Promise<void> => {
         try {
             const [likesCount, liked, avgRating] = await Promise.all([
@@ -155,25 +106,48 @@ const PostDetail: React.FC = () => {
 
             setCountLikePost(likesCount);
             setIsLikedByMe(liked);
-            setAverageRating(avgRating);
-
+            setAverageRating(avgRating ?? null);
         } catch (e) {
             console.error("Erreur chargement stats post", e);
         }
     };
 
+    useEffect(() => {
+        if (id) {
+            loadPostData(id);
+            loadStatsData(id);
+            getMe().then(setCurrentUser).catch(console.error);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id]);
+
+    useEffect(() => {
+        if (post && post.notes) {
+            // si de nouvelles notes apparaissent, tenter de charger leurs auteurs
+            const fetchMissing = async () => {
+                const userIds = Array.from(new Set(post.notes.map(n => n.userId).filter(Boolean))) as string[];
+                const toFetch = userIds.filter(uid => !commentUsers[uid]);
+                if (toFetch.length === 0) return;
+
+                const map: Record<string, UserData> = {};
+                await Promise.all(toFetch.map(async (uid) => {
+                    try {
+                        const u = await getUser(uid);
+                        if (u) map[uid] = u;
+                    } catch (e) {
+                        console.error(`Impossible de charger l'user ${uid}`, e);
+                    }
+                }));
+                if (Object.keys(map).length > 0) setCommentUsers(prev => ({ ...prev, ...map }));
+            };
+            fetchMissing();
+        }
+    }, [post?.notes, commentUsers]);
+
     const handleUserClick = (targetUserId?: string) => {
         const uid = targetUserId || author?.userId;
-        if (uid) {
-            navigate(`/${uid}`);
-        }
+        if (uid) navigate(`/${uid}`);
     };
-
-    const handleCommentClick = (note : NoteDTO): void => {
-        if( note && note.userId ) {
-            navigate(`/${note.userId}`);
-        }
-    }
 
     const handleLike = async () => {
         if (!id) return;
@@ -201,7 +175,7 @@ const PostDetail: React.FC = () => {
     const handleSendComment = async () => {
         if (!newComment.trim() || !id) return;
         setSubmitting(true);
-        if(!newScore){
+        if (!newScore) {
             toast.current?.show({ severity: 'warn', summary: 'Attention', detail: 'Veuillez attribuer une note avant de soumettre votre commentaire.' });
             setSubmitting(false);
             return;
@@ -232,7 +206,7 @@ const PostDetail: React.FC = () => {
             await deleteNote(id, noteId);
             const newAvg = await getAverageRating(id);
             setAverageRating(newAvg);
-            loadPostData(id);
+            await loadPostData(id);
             toast.current?.show({ severity: 'success', summary: 'Supprimé', detail: 'Commentaire supprimé' });
         } catch (error) {
             console.error(error);
@@ -260,7 +234,7 @@ const PostDetail: React.FC = () => {
             await updateNote(id, editingNoteId, editComment, editScore);
             const newAvg = await getAverageRating(id);
             setAverageRating(newAvg);
-            loadPostData(id);
+            await loadPostData(id);
             setEditingNoteId(null);
             setEditComment('');
             setEditScore(5);
@@ -282,7 +256,7 @@ const PostDetail: React.FC = () => {
         <div className="bg-white dark:bg-gray-900 min-h-screen pb-20 transition-colors duration-300">
             <style>{`
                 .custom-yellow-rating .p-rating-item.p-rating-item-active .p-rating-icon {
-                    color: #eab308 !important; 
+                    color: #eab308 !important;
                 }
                 .custom-yellow-rating .p-rating-item .p-rating-icon:hover {
                     color: #eab308 !important;
@@ -359,13 +333,11 @@ const PostDetail: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2">
-
-                            <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">
-                                <i className="pi pi-star-fill text-xl"></i>
-                                <span className="text-lg">{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
-                                <span className="text-gray-400 dark:text-gray-500 text-sm font-normal">/5</span>
-                            </div>
-
+                        <div className="flex items-center gap-1 text-[#eab308] font-semibold" title="Note moyenne">
+                            <i className="pi pi-star-fill text-xl"></i>
+                            <span className="text-lg">{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
+                            <span className="text-gray-400 dark:text-gray-500 text-sm font-normal">/5</span>
+                        </div>
                     </div>
                 </div>
 
@@ -387,10 +359,7 @@ const PostDetail: React.FC = () => {
                             autoResize
                             rows={1}
                         />
-                        {/* Add a note with stars aligned to the left */}
                         <div className="flex justify-between items-center w-full">
-
-                            {/* Left part - the note */}
                             <div className="flex items-center gap-2">
                                 <span className="text-sm text-gray-600">Note :</span>
                                 <StarRating value={newScore} onChange={setNewScore} />
@@ -418,11 +387,8 @@ const PostDetail: React.FC = () => {
                     </div>
                 ) : (
                     [...commentsToDisplay].reverse().map((note, idx) => {
-                        // Check if this note belongs to the current user
                         const isOwnNote = note.userId && currentUser?.userId && note.userId === currentUser.userId;
                         const isEditing = editingNoteId === note.id;
-
-                        // Récupérer les infos de l'utilisateur qui a commenté
                         const commentAuthor = note.userId ? commentUsers[note.userId] : null;
 
                         return (
@@ -457,7 +423,6 @@ const PostDetail: React.FC = () => {
 
                                             {isOwnNote && note.id && !isEditing && (
                                                 <div className="flex gap-1">
-
                                                     <Button
                                                         icon="pi pi-pencil"
                                                         rounded
