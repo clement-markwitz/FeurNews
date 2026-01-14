@@ -12,7 +12,7 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation, getPosts, deletePost
+    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation,getPosts, deletePost, getLikedPostsByUser
 } from '../services';
 
 // PrimeReact
@@ -122,7 +122,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
 
                     setLoadingPost(true);
                     getPostByUser(userData.userId).then((postData) => {
-                        setPost(postData);
+                        setPost(postData.reverse());
                         setLoadingPost(false);
                     }).catch(() => setLoadingPost(false));
                 }
@@ -157,11 +157,9 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
      */
     useEffect(() => {
         if (currentUser && user && (id === 'me' || currentUser.userId === user.userId)) {
-            getPosts().then((allPosts) => {
-                const myLikes = allPosts.filter(p =>
-                    p.likedBy && p.likedBy.includes(currentUser.userId!)
-                );
-                setLikedPosts(myLikes.reverse());
+            // UTILISATION DU NOUVEAU SERVICE
+            getLikedPostsByUser(user.userId).then((sortedLikes) => {
+                setLikedPosts(sortedLikes);
             }).catch(err => console.error("Erreur chargement likes", err));
 
         } else {

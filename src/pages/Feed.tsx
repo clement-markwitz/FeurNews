@@ -110,7 +110,8 @@ const Feed: React.FC = () => {
         return () => window.removeEventListener('refreshFeed', handleRefresh);
     }, []);
 
-    /** * Add images to the post
+    /** 
+     * Add images to the post
      * @param {FileUploadSelectEvent} e The event
      */
     const onImageSelect = async (e: FileUploadSelectEvent) => {
@@ -223,6 +224,7 @@ const Feed: React.FC = () => {
                                 className="p-inputtext-sm border-none shadow-none text-primary font-bold p-0 w-full focus:ring-0 bg-transparent text-black dark:text-white dark:placeholder-gray-500"
                             />
                         </div>
+                        <InputTextarea value={text} onChange={(e) => setText(e.target.value)} rows={2} autoResize placeholder={activeTab ? "Partagez quelque chose avec la communauté..." : "Quoi de neuf ?!"} className="w-full border-none shadow-none text-xl p-0 focus:ring-0" />
 
                         {/* Textarea */}
                         <InputTextarea
@@ -255,12 +257,12 @@ const Feed: React.FC = () => {
                             />
                             <Button
                                 label="Poster"
-                                className="bg-[#e63946] border-none px-5 py-2 font-bold rounded-full text-sm"
+                                className="!border-none !outline-none px-5 py-2 font-bold rounded-full text-sm shadow-md focus:!shadow-md focus:!outline-none focus:!ring-0 focus:!border-none transition-all hover:opacity-90 disabled:opacity-50"
+                                style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
                                 onClick={handlePostSubmit}
                                 loading={loading}
                                 disabled={!text.trim() && selectedImages.length === 0}
-                            />
-                        </div>
+                            /></div>
                     </div>
                 </div>
             </div>

@@ -248,8 +248,6 @@ export const getUserNote = async (postId: string, userId: string): Promise<NoteD
     return res.json();
 }
 
-// src/services/posts.ts
-
 export const updatePost = async (postId: string, data: Partial<PostData>): Promise<PostData> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/posts/${postId}`, {
@@ -276,3 +274,19 @@ export const deletePost = async (postId: string): Promise<void> => {
 
     if (!res.ok) throw new Error("Erreur suppression post");
 };
+/**
+ * Get posts liked by user (sorted by date)
+ */
+export const getLikedPostsByUser = async (userId: string): Promise<PostData[]> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/user/${userId}/liked`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}

@@ -1,3 +1,4 @@
+// src/components/Post.tsx
 import React, { useEffect, useRef, useState } from "react";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
@@ -26,6 +27,7 @@ import {
     deletePost
 } from "../services";
 import PostImages from "./PostImages.tsx";
+import type {MenuItem} from "primereact/menuitem";
 
 interface PostParams {
     post: PostData;
@@ -34,22 +36,18 @@ interface PostParams {
 }
 
 const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
-    // Prime / Router Hooks
     const navigate = useNavigate();
     const menuRef = useRef<Menu>(null);
     const toast = useRef<Toast>(null);
 
-    // Data States
     const [user, setUser] = useState<UserData | null>(null);
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [localPost, setLocalPost] = useState<PostData>(post);
 
-    // Like & Comment States
     const [countLikePost, setCountLikePost] = useState(0);
     const [isLikedByMe, setIsLikedByMe] = useState(false);
     const [commentCount, setCommentCount] = useState(0);
 
-    // Rating State
     const [averageRating, setAverageRating] = useState<number | null>(null);
 
     // Edit Logic
@@ -60,7 +58,6 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     const [saving, setSaving] = useState(false);
     const fileUploadRef = useRef<FileUpload>(null);
 
-    // Loading state
     const [loading, setLoading] = useState<boolean>(true);
 
     useEffect(() => {
@@ -70,7 +67,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         setEditedImages(post.images || []);
     }, [post]);
 
-    // Intial data fetch
+    // Chargement initial
     useEffect(() => {
         const init = async () => {
             setLoading(true);
@@ -110,6 +107,44 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
 
     const canEdit: boolean | null = currentUser && (currentUser.userId === post.userId || currentUser.role === 'ROLE_ADMIN');
 
+
+    const normalItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 text-gray-700 hover:bg-gray-100 cursor-pointer p-3 w-full no-underline rounded-t-xl transition-all"
+                onClick={handleClick}
+            >
+                <span className={`${item.icon} text-gray-600`}></span>
+                <span className="text-gray-700 font-medium">{item.label}</span>
+            </a>
+        );
+    };
+
+
+    const redItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 cursor-pointer p-3 w-full no-underline rounded-b-xl transition-all"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="!text-red-600" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    };
     const menuItems = [
         {
             label: 'Modifier',
@@ -119,13 +154,15 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                 setEditedTheme(localPost.theme || "");
                 setEditedImages(localPost.images || []);
                 setShowEditDialog(true);
-            }
+            },
+            template: normalItemTemplate
         },
         {
             label: 'Supprimer',
             icon: 'pi pi-trash',
             className: 'text-red-600',
-            command: () => confirmDelete()
+            command: () => confirmDelete(),
+            template: redItemTemplate
         }
     ];
 
@@ -269,7 +306,12 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         }
     };
 
-    // TODO : Use real createdAt from backend
+
+
+
+
+    // Gestion de la date sécurisée (Correction du bug createdAt)
+    // On force le type 'any' si la propriété n'est pas dans l'interface, ou on utilise une date par défaut
     const postDate = (localPost as any).createdAt
         ? new Date((localPost as any).createdAt)
         : new Date();
@@ -290,7 +332,8 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
             onClick={() => handlePostClick(localPost)}
         >
             <Toast ref={toast} />
-            <Menu model={menuItems} popup ref={menuRef} id={`popup_menu_${localPost.postId}`} />
+
+            <Menu model={menuItems} popup ref={menuRef} id={`popup_menu_${localPost.postId}`} style={{ borderRadius: '30px', padding: 0, overflow: 'hidden' }}/>
 
             <style>{`
                 .custom-yellow-rating .p-rating-item.p-rating-item-active .p-rating-icon { color: #eab308 !important; }

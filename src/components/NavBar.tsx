@@ -219,16 +219,62 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
         navigate("/me");
     };
 
+
+    const normalItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 text-gray-700 hover:bg-gray-100 cursor-pointer p-3 w-full no-underline rounded-t-xl transition-all"
+                onClick={handleClick}
+            >
+                <span className={`${item.icon} text-gray-600`}></span>
+                <span className="text-gray-700 font-medium">{item.label}</span>
+            </a>
+        );
+    }
+
+    const redItemTemplate = (item: MenuItem, options: any) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 cursor-pointer p-3 w-full no-underline rounded-b-xl transition-all"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span
+                    className={`${item.icon} !text-red-600`}
+                    style={{ color: '#dc2626' }}
+                ></span>
+                <span
+                    className="!text-red-600"
+                    style={{ color: '#dc2626' }}
+                >
+                    {item.label}
+                </span>
+            </a>
+        );
+    }
     const menuItems: MenuItem[] = [
-        {
-            label: 'Déconnexion',
-            icon: 'pi pi-sign-out',
-            command: handleLogout
-        },
         {
             label: 'Profil',
             icon: 'pi pi-user',
-            command: handleProfil
+            command: handleProfil,
+            template: normalItemTemplate
+        },
+        {
+            label: 'Déconnexion',
+            icon: 'pi pi-sign-out',
+            command: handleLogout,
+            template: redItemTemplate
         }
     ];
 
@@ -247,7 +293,13 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
     return (
         <div className="flex flex-col h-screen sticky top-0 p-4 bg-white dark:bg-gray-900 transition-colors duration-300">
             <Toast ref={toast} baseZIndex={1000000} appendTo={document.body} />
-            <Menu model={menuItems} popup ref={menu} id="popup_menu" />
+            <Menu
+                model={menuItems}
+                popup
+                ref={menu}
+                id="popup_menu"
+                style={{ marginTop: '-10px', borderRadius: '30px', padding: 0, overflow: 'hidden' }}
+            />
 
             <div className="mb-6 flex justify-center xl:justify-start">
                 <img
@@ -282,7 +334,7 @@ export default function Navbar({ token, setToken }: Readonly<NavbarProps>) {
                     onClick={() => isConnected ? setVisible(true) : navigate('/login')}
                     className={`mt-4 hidden xl:block ${primaryBtnClass}`}
                 >
-                    Post
+                    Poster
                 </button>
             </div>
 

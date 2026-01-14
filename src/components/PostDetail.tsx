@@ -42,7 +42,9 @@ const PostDetail: React.FC = () => {
     const [newScore, setNewScore] = useState(0);
     const [submitting, setSubmitting] = useState(false);
 
-    // Like state
+    // Stockage des infos utilisateurs pour les commentaires (id -> UserData)
+    const [commentUsers, setCommentUsers] = useState<Record<string, UserData>>({});
+
     const [countLikePost, setCountLikePost] = useState(0);
     const [isLikedByMe, setIsLikedByMe] = useState(false);
     const [averageRating, setAverageRating] = useState<number | null>(null);
@@ -61,6 +63,44 @@ const PostDetail: React.FC = () => {
         }
     }, [id]);
 
+    // Effet pour charger les infos des utilisateurs des commentaires
+    useEffect(() => {
+        if (post && post.notes) {
+            const fetchCommentAuthors = async () => {
+                // Identifier les ID uniques qui ne sont pas encore chargés
+                const userIdsToFetch = Array.from(new Set(
+                    post.notes
+                        .map(n => n.userId)
+                        .filter(uid => uid && !commentUsers[uid])
+                )) as string[];
+
+                if (userIdsToFetch.length === 0) return;
+
+                const newUsersMap: Record<string, UserData> = {};
+
+                // Récupérer les infos en parallèle
+                await Promise.all(userIdsToFetch.map(async (uid) => {
+                    try {
+                        const userData = await getUser(uid);
+                        if (userData) {
+                            newUsersMap[uid] = userData;
+                        }
+                    } catch (err) {
+                        console.error(`Impossible de charger l'user ${uid}`, err);
+                    }
+                }));
+
+                // Mettre à jour le state seulement si on a récupéré de nouvelles données
+                if (Object.keys(newUsersMap).length > 0) {
+                    setCommentUsers(prev => ({ ...prev, ...newUsersMap }));
+                }
+            };
+
+            fetchCommentAuthors();
+        }
+    }, [post?.notes]); // Se déclenche quand les notes changent
+
+    const loadPostData = (postId: string) => {
     /**
      * Load post data along with author information
      *
@@ -122,14 +162,10 @@ const PostDetail: React.FC = () => {
         }
     };
 
-    /**
-     * Handle user avatar or name click to navigate to their profile
-     *
-     * @return void
-     */
-    const handleUserClick = (): void => {
-        if (author && author.username) {
-            navigate(`/${author.userId}`);
+    const handleUserClick = (targetUserId?: string) => {
+        const uid = targetUserId || author?.userId;
+        if (uid) {
+            navigate(`/${uid}`);
         }
     };
 
@@ -274,19 +310,18 @@ const PostDetail: React.FC = () => {
                         shape="circle"
                         className="bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-300 flex-shrink-0 cursor-pointer hover:brightness-90 transition"
                         label={!author?.avatarUrl && author?.username ? author.username.charAt(0).toUpperCase() : undefined}
-                        onClick={handleUserClick}
+                        onClick={() => handleUserClick(author?.userId)}
                     />
 
                     <div className="flex flex-col justify-center">
                         <div className="flex items-center gap-2">
                             <span
-                                className="font-bold text-black dark:text-white hover:underline cursor-pointer"
-                                onClick={handleUserClick}
+                                className="font-bold text-black hover:underline cursor-pointer"
+                                onClick={() => handleUserClick(author?.userId)}
                             >
                                 {author?.name || author?.username || 'Utilisateur'}
                             </span>
 
-                            {/* The badge theme */}
                             {post.theme && post.theme !== 'Général' && (
                                 <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300 text-xs px-2 py-0.5 rounded-full">
                                     {post.theme}
@@ -383,29 +418,46 @@ const PostDetail: React.FC = () => {
                     </div>
                 ) : (
                     [...commentsToDisplay].reverse().map((note, idx) => {
+                        // Check if this note belongs to the current user
                         const isOwnNote = note.userId && currentUser?.userId && note.userId === currentUser.userId;
                         const isEditing = editingNoteId === note.id;
+
+                        // Récupérer les infos de l'utilisateur qui a commenté
+                        const commentAuthor = note.userId ? commentUsers[note.userId] : null;
 
                         return (
                             <div key={note.id ?? idx} className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
                                 <div className="flex gap-3">
-                                    <Avatar icon="pi pi-user" shape="circle" image={commentAuthors[note.userId || '']?.avatarUrl}
-                                            className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300"
-                                            onClick={(e) => handleCommentClick(note)}/>
+                                    <Avatar
+                                        image={commentAuthor?.avatarUrl}
+                                        icon={!commentAuthor?.avatarUrl ? "pi pi-user" : undefined}
+                                        label={!commentAuthor?.avatarUrl && commentAuthor?.username ? commentAuthor.username.charAt(0).toUpperCase() : undefined}
+                                        shape="circle"
+                                        className="bg-gray-100 text-gray-400 flex-shrink-0 cursor-pointer"
+                                        onClick={() => handleUserClick(note.userId)}
+                                    />
                                     <div className="flex-1">
                                         <div className="flex justify-between items-start">
-                                            <div className="flex items-center gap-2">
-                                                <span
-                                                    className="font-bold text-base text-black dark:text-white hover:underline cursor-pointer"
-                                                    onClick={(e) => handleCommentClick(note)}>
-                                                    {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
+                                            <div className="flex flex-col">
+                                                <div className="flex items-center gap-2">
+                                                    <span
+                                                        className="font-bold text-sm cursor-pointer hover:underline"
+                                                        onClick={() => handleUserClick(note.userId)}
+                                                    >
+                                                        {commentAuthor?.username || (isOwnNote && currentUser?.username ? currentUser.username : 'Utilisateur')}
+                                                    </span>
+                                                    {!isEditing && note.score && (
+                                                        <StarRating value={note.score} onChange={() => { }} readonly />
+                                                    )}
+                                                </div>
+                                                <span className="text-gray-500 text-xs">
+                                                    @{commentAuthor?.username || (isOwnNote && currentUser?.username ? currentUser.username : '...')}
                                                 </span>
-                                                {!isEditing && note.score && (
-                                                    <StarRating value={note.score} onChange={() => { }} readonly />
-                                                )}
                                             </div>
+
                                             {isOwnNote && note.id && !isEditing && (
                                                 <div className="flex gap-1">
+
                                                     <Button
                                                         icon="pi pi-pencil"
                                                         rounded
