@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { createPage } from '../../services';
+import GoBack from "../../components/GoBack.tsx";
+import PageHeader from "../../components/PageHeader.tsx";
 
 /**
  * The create page component
  * @returns {JSX.Element} The create page component
  */
-export default function CreatePage() {
+export default function PageCreate() {
     const navigate = useNavigate();
     const [theme, setTheme] = useState('');
     const [loading, setLoading] = useState(false);
@@ -30,19 +32,16 @@ export default function CreatePage() {
     };
 
     return (
-        <div className="p-4 max-w-lg mx-auto min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
-            <div className="flex items-center gap-2 mb-8">
-                <Button
-                    icon="pi pi-arrow-left"
-                    text
-                    rounded
-                    className="text-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
-                    onClick={() => navigate('/pages')}
-                />
-                <h1 className="text-2xl font-bold text-black dark:text-white">Nouvelle communauté</h1>
-            </div>
+        <div className="  mx-auto min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <PageHeader>
+                <div className="flex items-center gap-2">
+                    <GoBack path={'/pages'} />
+                    <h1>Nouvelle communauté</h1>
+                </div>
+            </PageHeader>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6 p-4 ">
                 <div className="flex flex-col gap-2">
                     <label htmlFor="theme" className="font-semibold text-gray-700 dark:text-gray-200">
                         Thème

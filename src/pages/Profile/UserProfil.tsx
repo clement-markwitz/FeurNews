@@ -36,6 +36,8 @@ import Page404 from "../Page404.tsx";
 
 // === Types ===
 import type { ConversationData, PostData, UserData } from "../../types";
+import GoBack from "../../components/GoBack.tsx";
+import PageHeader from "../../components/PageHeader.tsx";
 
 /**
  * The user profil component
@@ -538,44 +540,38 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
             <Toast ref={toast} />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
             <Menu model={menuItemsAdmin} popup ref={menuRefAdmin} id="popup_menu_admin" />
-            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:bg-gray-900/85  dark:border-gray-800 transition-colors">
-                <Button
-                    icon="pi pi-arrow-left"
-                    text
-                    rounded
-                    aria-label="Retour"
-                    className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800 !w-9 !h-9"
-                    onClick={() => { navigate(-1); }}
-                />
-                <div className="flex flex-col">
-                    <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">{post?.length || 0} posts</span>
+            <PageHeader>
+                {/* Groupe Gauche : Retour + Nom + Compteur */}
+                <div className="flex items-center gap-4">
+                    <GoBack />
+                    <div className="flex flex-col">
+                        <h2 className="text-lg font-bold leading-tight m-0 text-black dark:text-white">{user.name}</h2>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">{post?.length || 0} posts</span>
+                    </div>
                 </div>
 
-                {!(isSelf && isAdmin) && (
-                    <Button
-                        icon="pi pi-ellipsis-v"
-                        rounded
-                        text
-                        className="ml-auto !text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
-                        onClick={(event) => menuRef.current?.toggle(event)}
-                        aria-controls="popup_menu_left"
-                        aria-haspopup
-                    />
-                )}
-                {isSelf && isAdmin && (
-                    <Button
-                        icon="pi pi-ellipsis-v"
-                        rounded
-                        text
-                        className="ml-auto !text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
-                        onClick={(event) => menuRefAdmin.current?.toggle(event)}
-                        aria-controls="popup_menu_left_admin"
-                        aria-haspopup
-                    />
-                )}
-
-            </div>
+                {/* Groupe Droite : Menus */}
+                <div className="flex gap-1">
+                    {!(isSelf && isAdmin) && (
+                        <Button
+                            icon="pi pi-ellipsis-v"
+                            rounded
+                            text
+                            className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
+                            onClick={(event) => menuRef.current?.toggle(event)}
+                        />
+                    )}
+                    {isSelf && isAdmin && (
+                        <Button
+                            icon="pi pi-ellipsis-v"
+                            rounded
+                            text
+                            className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
+                            onClick={(event) => menuRefAdmin.current?.toggle(event)}
+                        />
+                    )}
+                </div>
+            </PageHeader>
 
             {/* Banner */}
             <div className="h-48 bg-gray-200 dark:bg-gray-700 w-full relative transition-colors"></div>

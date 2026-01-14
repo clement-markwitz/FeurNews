@@ -12,15 +12,15 @@ import AdminRoute from "./components/AdminRoute.tsx";
 import AdminDashboard from "./pages/Admin/AdminDashboard.tsx";
 import UserProfil from "./pages/Profile/UserProfil.tsx";
 import Pages from "./pages/Page/Pages.tsx";
-import CreatePage from "./pages/Page/CreatePage.tsx";
+import PageCreate from "./pages/Page/PageCreate.tsx";
 import PageDetail from "./pages/Page/PageDetail.tsx";
 import PostDetail from "./pages/Post/PostDetail.tsx";
 import Search from "./pages/Search/Search.tsx";
 import Feed from "./pages/Post/Feed.tsx";
 import Following from "./pages/Profile/Following.tsx";
-import Conversations from "./pages/Conversation/Conversations.tsx";
+import ConversationsList from "./pages/Conversation/ConversationsList.tsx";
 import Suggestions from "./components/Suggestions.tsx";
-import ConversationPage from "./pages/Conversation/ConversationPage.tsx";
+import ConversationDetail from "./pages/Conversation/ConversationDetail.tsx";
 import Page404 from "./pages/Page404.tsx";
 import { Toast } from 'primereact/toast';
 import { Avatar } from 'primereact/avatar';
@@ -185,10 +185,10 @@ function App() {
                                         <Route path="/search" element={<Search />} />
                                         <Route path="/posts/:id" element={<PostDetail />} />
                                         <Route path="/pages" element={<Pages />} />
-                                        <Route path="/pages/create" element={<CreatePage />} />
+                                        <Route path="/pages/create" element={<PageCreate />} />
                                         <Route path="/pages/:id" element={<PageDetail />} />
                                         <Route path="/following/:id" element={<Following />} />
-                                        <Route path="/messages" element={<Conversations />} />
+                                        <Route path="/messages" element={<ConversationsList />} />
                                         <Route path="/dashboard" element={
                                             <AdminRoute token={token}>
                                                 <AdminDashboard token={token} />
@@ -196,8 +196,8 @@ function App() {
                                         }
                                         />
                                         <Route path="/:id" element={<UserProfil setToken={saveToken} />} />
-                                        <Route path="/conv/new/:userId" element={<ConversationPage />} />
-                                        <Route path="/conv/:id" element={<ConversationPage />} />
+                                        <Route path="/conv/new/:userId" element={<ConversationDetail />} />
+                                        <Route path="/conv/:id" element={<ConversationDetail />} />
                                     </Routes>
                                 </main>
 

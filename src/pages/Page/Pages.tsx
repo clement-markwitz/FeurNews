@@ -4,6 +4,7 @@ import type {PageData} from "../../types";
 import {getPages} from "../../services";
 import {Button} from "primereact/button";
 import {Avatar} from "primereact/avatar";
+import PageHeader from "../../components/PageHeader.tsx";
 
 /**
  * The pages component
@@ -33,17 +34,17 @@ export default function Pages() {
     return (
         <div className="pages-container w-full pb-20 min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
 
-            <div className="sticky top-0 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md p-4 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center transition-colors">
-                <h2 className="text-xl font-bold text-black dark:text-white">Communautés</h2>
+            <PageHeader>
+                <h2>Communautés</h2>
                 <Button
                     icon="pi pi-plus"
                     label="Créer"
                     rounded
                     size="small"
-                    className="bg-black dark:bg-white border-none hover:bg-zinc-800 dark:hover:bg-gray-200 text-white dark:text-black font-bold"
+                    className="!bg-[#fc5522] !border-[#fc5522] border-none hover:bg-zinc-800 dark:hover:bg-gray-200 text-white dark:text-black font-bold"
                     onClick={() => navigate('/pages/create')}
                 />
-            </div>
+            </PageHeader>
 
             <div className="p-4 border-b border-gray-100 dark:border-gray-800">
                 <h1 className="text-2xl font-bold mb-1 text-black dark:text-white">Explorez vos passions</h1>
@@ -86,7 +87,7 @@ export default function Pages() {
                                             label={page.theme.charAt(0).toUpperCase()}
                                             size="large"
                                             shape="circle"
-                                            className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white"
+                                            className="bg-gradient-to-br from-indigo-500  to-purple-600 text-white"
                                         />
                                     )}
                                 </div>

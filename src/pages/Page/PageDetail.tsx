@@ -6,7 +6,7 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
-import type { MenuItem, MenuItemOptions } from 'primereact/menuitem';
+import type { MenuItem } from 'primereact/menuitem';
 import {
     getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage, getPosts,
     deletePage, kickMemberFromPage
@@ -16,6 +16,8 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { confirmDialog } from "primereact/confirmdialog";
 
 import Post from '../../components/Post.tsx';
+import GoBack from "../../components/GoBack.tsx";
+import PageHeader from '../../components/PageHeader.tsx';
 
 /**
  * The page detail component
@@ -309,16 +311,14 @@ export default function PageDetail() {
                 }}
             />
 
-            <div className="sticky top-14 sm:top-0 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
-                <Button
-                    icon="pi pi-arrow-left"
-                    text
-                    rounded
-                    onClick={() => navigate('/pages')}
-                    className="text-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
-                />
-                <h1 className="text-xl font-bold capitalize flex-1 text-black dark:text-white">{page.theme}</h1>
+            <PageHeader>
+                {/* Groupe Gauche */}
+                <div className="flex items-center gap-4 min-w-0">
+                    <GoBack />
+                    <h1 className="text-xl font-bold capitalize truncate text-black dark:text-white">{page.theme}</h1>
+                </div>
 
+                {/* Élément Droite */}
                 {canEdit && (
                     <Button
                         icon="pi pi-ellipsis-v"
@@ -326,11 +326,9 @@ export default function PageDetail() {
                         text
                         className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
                         onClick={(event) => menuRef.current?.toggle(event)}
-                        aria-controls="popup_menu_page"
-                        aria-haspopup
                     />
                 )}
-            </div>
+            </PageHeader>
 
             {/* Banner */}
             <div className="relative h-48 bg-gradient-to-r from-indigo-100 to-purple-50 dark:from-gray-800 dark:to-gray-700">
