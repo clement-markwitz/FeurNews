@@ -17,7 +17,7 @@ export default function MobileNavbar() {
             const userData = await getMe();
             setUser(userData);
         })();
-    }, [user]);
+    }, []);
 
     const navItems = [
         { label: 'Home', icon: 'pi pi-home', path: '/home' },
