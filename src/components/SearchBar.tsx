@@ -77,7 +77,6 @@ const SearchBar: React.FC = () => {
                 </button>
             </div>
 
-            {/* Toggle Dark Mode Custom */}
             <ThemeSwitcher />
         </div>
     );

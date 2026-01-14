@@ -88,7 +88,6 @@ const Register: React.FC<RegisterProps> = ({ setToken }) => {
         }
     };
 
-    // --- Adaptation Dark Mode pour le Header/Footer du mot de passe ---
     const passwordHeader = <h6 className="mb-2 font-bold text-sm sm:text-base dark:text-gray-200">Prérequis du mot de passe :</h6>;
 
     const passwordFooter = (
@@ -104,7 +103,6 @@ const Register: React.FC<RegisterProps> = ({ setToken }) => {
         </>
     );
 
-    // --- Style des Inputs (Dark Mode inclus) ---
     const inputStyle = `
         w-full px-4 py-3 text-base rounded-lg transition-all duration-200 appearance-none
         
@@ -116,7 +114,6 @@ const Register: React.FC<RegisterProps> = ({ setToken }) => {
     `;
 
     return (
-        // Container Principal : Fond sombre en dark mode
         <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900 px-4 py-8 sm:px-0 transition-colors duration-300">
             <Toast ref={toast} />
 
