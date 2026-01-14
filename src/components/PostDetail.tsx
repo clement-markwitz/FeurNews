@@ -342,7 +342,13 @@ const PostDetail: React.FC = () => {
             {/* Comment zone */}
             <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-gray-800/30">
                 <div className="flex gap-3">
-                    <Avatar icon="pi pi-user" shape="circle" className="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300 mt-1" />
+                    <Avatar
+                        image={currentUser?.avatarUrl}
+                        label={(!currentUser?.avatarUrl && currentUser?.username) ? currentUser.username.charAt(0).toUpperCase() : undefined}
+                        icon={(!currentUser?.avatarUrl && !currentUser?.username) ? "pi pi-user" : undefined}
+                        shape="circle"
+                        className="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300 mt-1 flex-shrink-0"
+                    />
                     <div className="flex-1">
                         <InputTextarea
                             value={newComment}
@@ -361,10 +367,11 @@ const PostDetail: React.FC = () => {
                                 <StarRating value={newScore} onChange={setNewScore} />
                             </div>
 
-                            <div className="flex justify-end gap-2">
+                            <div className="flex justify-end gap-2 mt-4">
                                 <Button
                                     label="Répondre"
-                                    className="bg-[#1da1f2] border-none px-4 py-1.5 font-bold rounded-full text-sm hover:bg-[#1a91da]"
+                                    className="!border-none px-4 py-1.5 font-bold rounded-full text-sm hover:opacity-90 transition-opacity"
+                                    style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
                                     onClick={handleSendComment}
                                     disabled={!newComment.trim() || submitting}
                                     loading={submitting}
@@ -375,7 +382,6 @@ const PostDetail: React.FC = () => {
                 </div>
             </div>
 
-            {/* List of comment */}
             <div>
                 {commentsToDisplay.length === 0 ? (
                     <div className="p-8 text-center text-gray-500 dark:text-gray-400">
@@ -385,25 +391,32 @@ const PostDetail: React.FC = () => {
                     [...commentsToDisplay].reverse().map((note, idx) => {
                         const isOwnNote = note.userId && currentUser?.userId && note.userId === currentUser.userId;
                         const isEditing = editingNoteId === note.id;
+                        const noteAuthor = (note.userId && commentAuthors[note.userId]) ? commentAuthors[note.userId] : (isOwnNote ? currentUser : null);
 
                         return (
                             <div key={note.id ?? idx} className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
                                 <div className="flex gap-3">
-                                    <Avatar icon="pi pi-user" shape="circle" image={commentAuthors[note.userId || '']?.avatarUrl}
+                                    <Avatar icon="pi pi-user" shape="circle" image={noteAuthor?.avatarUrl}
                                             className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300"
                                             onClick={(e) => handleCommentClick(note)}/>
                                     <div className="flex-1">
                                         <div className="flex justify-between items-start">
-                                            <div className="flex items-center gap-2">
-                                                <span
-                                                    className="font-bold text-base text-black dark:text-white hover:underline cursor-pointer"
-                                                    onClick={(e) => handleCommentClick(note)}>
-                                                    {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
+                                            <div className="flex flex-col">
+                                                <div className="flex items-center gap-2">
+                                                    <span
+                                                        className="font-bold text-base text-black dark:text-white hover:underline cursor-pointer"
+                                                        onClick={(e) => handleCommentClick(note)}>
+                                                        {noteAuthor?.username || 'Utilisateur'}
+                                                    </span>
+                                                    {!isEditing && note.score && (
+                                                        <StarRating value={note.score} onChange={() => { }} readonly />
+                                                    )}
+                                                </div>
+                                                <span className="text-gray-500 dark:text-gray-400 text-xs">
+                                                    @{noteAuthor?.username || '...'}
                                                 </span>
-                                                {!isEditing && note.score && (
-                                                    <StarRating value={note.score} onChange={() => { }} readonly />
-                                                )}
                                             </div>
+
                                             {isOwnNote && note.id && !isEditing && (
                                                 <div className="flex gap-1">
                                                     <Button
@@ -435,7 +448,7 @@ const PostDetail: React.FC = () => {
                                                     autoResize
                                                     rows={2}
                                                 />
-                                                <div className="flex items-center justify-between">
+                                                <div className="flex items-center justify-between mt-4">
                                                     <div className="flex items-center gap-2">
                                                         <span className="text-sm text-gray-600 dark:text-gray-400">Note :</span>
                                                         <StarRating value={editScore} onChange={setEditScore} />
@@ -451,8 +464,8 @@ const PostDetail: React.FC = () => {
                                                         />
                                                         <Button
                                                             label="Enregistrer"
-                                                            size="small"
-                                                            className="bg-[#1da1f2] border-none"
+                                                            className="!border-none px-4 py-1.5 font-bold rounded-full text-sm hover:opacity-90 transition-opacity"
+                                                            style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
                                                             onClick={handleEditComment}
                                                             disabled={!editComment.trim() || saving}
                                                             loading={saving}
