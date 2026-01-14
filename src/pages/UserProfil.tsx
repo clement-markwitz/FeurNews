@@ -487,7 +487,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                 {
                     label: isSelf ? 'Supprimer mon compte' : 'Supprimer',
                     icon: 'pi pi-trash',
-                    visible: (isAdmin && !isSelf) || (isSelf && !isAdmin),
+                    visible: (isAdmin && !isSelf && user?.role!="ROLE_ADMIN") || (isSelf && !isAdmin),
                     command: handleDeleteUser,
                     template: dangerItemRenderer
                 },
@@ -558,7 +558,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                         icon="pi pi-ellipsis-v"
                         rounded
                         text
-                        className="!ml-auto justify-end !text-white hover:!bg-gray-100"
+                        className="ml-auto !text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
                         onClick={(event) => menuRefAdmin.current?.toggle(event)}
                         aria-controls="popup_menu_left_admin"
                         aria-haspopup
