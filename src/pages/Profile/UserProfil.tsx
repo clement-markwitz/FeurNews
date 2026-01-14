@@ -13,7 +13,7 @@ import {
     getUser,
     getBlockedUsers,
     unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation, getPosts, deletePost, getLikedPostsByUser
-} from '../services';
+} from '../../services';
 
 // PrimeReact
 import { Link, useNavigate, useParams } from "react-router";
@@ -31,11 +31,11 @@ import { confirmDialog } from "primereact/confirmdialog";
 import { Tag } from 'primereact/tag';
 import { Menu } from "primereact/menu";
 import type { MenuItem, MenuItemOptions } from "primereact/menuitem";
-import Post from "../components/Post.tsx";
-import Page404 from "./Page404.tsx";
+import Post from "../../components/Post.tsx";
+import Page404 from "../Page404.tsx";
 
 // === Types ===
-import type { ConversationData, PostData, UserData } from "../types";
+import type { ConversationData, PostData, UserData } from "../../types";
 
 /**
  * The user profil component

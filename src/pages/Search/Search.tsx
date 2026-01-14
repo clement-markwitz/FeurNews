@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import {useLocation, useSearchParams, Link} from "react-router";
-import { searchPages, searchPosts, searchUsers } from "../services";
-import type { PageData, PostData, UserData } from "../types";
-import Post from "../components/Post.tsx";
-import SearchBar from "../components/SearchBar.tsx";
+import { searchPages, searchPosts, searchUsers } from "../../services";
+import type { PageData, PostData, UserData } from "../../types";
+import Post from "../../components/Post.tsx";
+import SearchBar from "../../components/SearchBar.tsx";
 
 /**
  * The search component

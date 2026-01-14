@@ -5,10 +5,10 @@ import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
-import Post from "../components/Post.tsx";
-import { getMyFollowedPages } from "../services/pages";
-import type { PostsData, PostData, PageData } from "../types";
-import { getPosts, createPost, getBlockedUsers, getMe } from "../services";
+import Post from "../../components/Post.tsx";
+import { getMyFollowedPages } from "../../services/pages.ts";
+import type { PostsData, PostData, PageData } from "../../types";
+import { getPosts, createPost, getBlockedUsers, getMe } from "../../services";
 
 /**
  * Convert a file to a base64 string

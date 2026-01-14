@@ -1,7 +1,7 @@
 import { useNavigate, useParams, useLocation } from "react-router";
-import type { MessageData, UserData } from "../types";
+import type { MessageData, UserData } from "../../types";
 import { useEffect, useRef, useState } from "react";
-import { getConversation, getMe, getUser, sendMessage, createOrGetConversation } from "../services";
+import { getConversation, getMe, getUser, sendMessage, createOrGetConversation } from "../../services";
 import SockJSClient from 'sockjs-client';
 import { Client } from "@stomp/stompjs";
 import { ProgressSpinner } from "primereact/progressspinner";

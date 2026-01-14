@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { Button } from 'primereact/button';
-import { Avatar } from 'primereact/avatar';
-import { getPages } from '../services';
-import type { PageData } from '../types';
+import {useNavigate} from "react-router";
+import {useEffect, useState} from "react";
+import type {PageData} from "../../types";
+import {getPages} from "../../services";
+import {Button} from "primereact/button";
+import {Avatar} from "primereact/avatar";
 
-export default function PageList() {
+/**
+ * The pages component
+ * @returns {JSX.Element} The pages component
+ */
+export default function Pages() {
     const navigate = useNavigate();
     const [pages, setPages] = useState<PageData[]>([]);
     const [loading, setLoading] = useState(true);
@@ -27,7 +31,7 @@ export default function PageList() {
     if (loading) return <div className="p-4 text-center text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-900 min-h-screen">Chargement des communautés...</div>;
 
     return (
-        <div className="pb-20 min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div className="pages-container w-full pb-20 min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
 
             <div className="sticky top-0 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md p-4 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center transition-colors">
                 <h2 className="text-xl font-bold text-black dark:text-white">Communautés</h2>

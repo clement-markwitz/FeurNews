@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { ConversationData, UserData } from "../types";
-import { getConversations, getMe, getUser, deleteConversation, searchUsers } from "../services";
+import type { ConversationData, UserData } from "../../types";
+import { getConversations, getMe, getUser, deleteConversation, searchUsers } from "../../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";

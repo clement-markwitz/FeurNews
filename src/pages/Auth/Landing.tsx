@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
-import logo from "../assets/Logo.png";
-import logoWhite from "../assets/feurnews_white.png";
+import logo from "../../assets/Logo.png";
+import logoWhite from "../../assets/feurnews_white.png";
 
 /**
  * Landing Page Component

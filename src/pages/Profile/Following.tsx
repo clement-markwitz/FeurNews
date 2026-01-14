@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import type { UserData } from "../types";
-import { getAbonnement } from "../services";
+import type { UserData } from "../../types";
+import { getAbonnement } from "../../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
 import { useNavigate, useParams } from "react-router"; // Attention: react-router-dom
