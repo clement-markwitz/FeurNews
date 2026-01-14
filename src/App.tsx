@@ -163,8 +163,7 @@ function App() {
                                     <div className="absolute right-4 w-8"></div>
                                 </div>
 
-                                <header className="hidden sm:flex flex-col items-end flex-grow-0 sm:w-20 xl:w-72 sticky top-0 h-screen overflow-y-auto z-20 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800">
-                                    <div className="w-full h-full flex flex-col xl:items-start items-center p-2 xl:pr-8">
+                                <header className="hidden sm:flex flex-col items-end flex-grow-0 sm:w-20 xl:w-72 sticky top-0 h-screen overflow-y-auto z-20 no-scrollbar">                                    <div className="w-full h-full flex flex-col xl:items-start items-center p-2 xl:pr-8">
                                         <Navbar token={token} setToken={saveToken} />
                                     </div>
                                 </header>
