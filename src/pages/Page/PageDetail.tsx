@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, {useEffect, useState, useRef, type JSX} from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
@@ -6,22 +6,25 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Menu } from 'primereact/menu';
-import type { MenuItem, MenuItemOptions } from 'primereact/menuitem';
+import type {MenuItem, MenuItemOptions} from 'primereact/menuitem';
 import {
     getPage, joinPage, searchUsers, isUserMemberOfPage, getMe, getUser, getPageMembers, updatePage, getPosts,
     deletePage, kickMemberFromPage
-} from '../services';
-import type { PageData, PostsData, UserData } from '../types';
+} from '../../services';
+import type { PageData, PostsData, UserData } from '../../types';
 import { ProgressSpinner } from "primereact/progressspinner";
 import { confirmDialog } from "primereact/confirmdialog";
 
-import Post from '../components/Post.tsx';
+import Post from '../../components/Post.tsx';
+import GoBack from "../../components/GoBack.tsx";
+import PageHeader from '../../components/PageHeader.tsx';
 
 /**
- * The page detail component
- * @returns {JSX.Element} The page detail component
+ * PageDetail component displays the details of a community page, including posts and member management.
+ *
+ * @returns {JSX.Element} The PageDetail component.
  */
-export default function PageDetail() {
+const PageDetail = (): JSX.Element => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
@@ -31,7 +34,6 @@ export default function PageDetail() {
     const [loading, setLoading] = useState(true);
     const [isMember, setIsMember] = useState(false);
 
-    // ÉTAT POUR LES POSTS AJOUTÉ
     const [posts, setPosts] = useState<PostsData>([]);
 
     const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -46,13 +48,15 @@ export default function PageDetail() {
     const [members, setMembers] = useState<UserData[]>([]);
     const [loadingMembers, setLoadingMembers] = useState(false);
 
-    // === États pour la modification ===
     const [showUpdateDialog, setShowUpdateDialog] = useState(false);
     const [editTheme, setEditTheme] = useState("");
     const [editImage, setEditImage] = useState("");
     const [updating, setUpdating] = useState(false);
     const [imageError, setImageError] = useState(false);
 
+    /**
+     * Effect to load page data, posts, and user membership status on component mount or when the page ID changes.
+     */
     useEffect(() => {
         const loadAllData = async () => {
             if (!id) return;
@@ -93,30 +97,47 @@ export default function PageDetail() {
         loadAllData();
     }, [id]);
 
-    // === Permissions ===
     const isCreator = page?.userId && currentUser?.userId && page.userId === currentUser.userId;
     const isAdmin = currentUser?.role === 'ROLE_ADMIN';
     const canEdit = isCreator || isAdmin;
 
-    const dangerItemRenderer = (item: MenuItem, options: MenuItemOptions) => {
+
+    const normalItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
         const handleClick = (e: React.MouseEvent) => {
-            if (options.onClick) {
-                options.onClick(e);
-            }
+            if (options.onClick) options.onClick(e);
         };
 
         return (
             <a
-                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline"
+                className="p-menuitem-link flex align-items-center gap-2 text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer p-3 w-full no-underline rounded-t-xl transition-all"
+                onClick={handleClick}
+            >
+                <span className={`${item.icon} text-gray-600 dark:text-white`}></span>
+                <span className="text-gray-700 dark:text-white font-medium">{item.label}</span>
+            </a>
+        );
+    }
+
+    const redItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) options.onClick(e);
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline rounded-b-xl transition-all"
                 onClick={handleClick}
                 style={{ color: '#dc2626' }}
             >
                 <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
-                <span className="font-bold !text-red-600 mx-2" style={{ color: '#dc2626' }}>{item.label}</span>
+                <span className="font-bold !text-red-600" style={{ color: '#dc2626' }}>{item.label}</span>
             </a>
         );
     };
 
+    /**
+     * Handles the deletion of the page after confirmation.
+     */
     const handleDeletePage = async () => {
         if (!page) return;
 
@@ -132,6 +153,9 @@ export default function PageDetail() {
         }
     }
 
+    /**
+     * Shows a confirmation dialog before deleting the page.
+     */
     const confirmDelete = () => {
         confirmDialog({
             message: 'Êtes-vous sûr de vouloir supprimer cette page ? Cette action est irréversible.',
@@ -144,7 +168,12 @@ export default function PageDetail() {
         });
     };
 
-    const handleKickMember = (userId: string) => {
+    /**
+     * Handles kicking a member from the page after confirmation.
+     *
+     * @param userId - The ID of the user to be kicked.
+     */
+    const handleKickMember = (userId: string): void => {
         confirmDialog({
             message: 'Êtes-vous sûr de vouloir expulser ce membre de la page ?',
             header: 'Confirmation d\'expulsion',
@@ -168,24 +197,24 @@ export default function PageDetail() {
 
     const menuItems: MenuItem[] = [
         {
-            label: 'Options de la page',
-            items: [
-                {
-                    label: 'Modifier',
-                    icon: 'pi pi-pencil',
-                    command: () => openEditDialog(),
-                },
-                {
-                    label: 'Supprimer',
-                    icon: 'pi pi-trash',
-                    className: 'text-red-600',
-                    command: confirmDelete,
-                    template: dangerItemRenderer
-                }
-            ]
+            label: 'Modifier',
+            icon: 'pi pi-pencil',
+            command: () => openEditDialog(),
+            template: normalItemTemplate
+        },
+        {
+            label: 'Supprimer',
+            icon: 'pi pi-trash',
+            command: confirmDelete,
+            template: redItemTemplate
         }
     ];
 
+    /**
+     * Handles user search for invitations.
+     *
+     * @param query - The search query string.
+     */
     const handleSearch = async (query: string) => {
         setSearchQuery(query);
         if (query.length > 1) {
@@ -196,6 +225,11 @@ export default function PageDetail() {
         } else { setSearchResults([]); }
     };
 
+    /**
+     * Handles inviting a user to the page.
+     *
+     * @param targetUserId - The ID of the user to invite.
+     */
     const handleInvite = async (targetUserId: string) => {
         if (!page) return;
         setInvitingUser(targetUserId);
@@ -211,6 +245,9 @@ export default function PageDetail() {
         } finally { setInvitingUser(null); }
     }
 
+    /**
+     * Handles viewing members of the page.
+     */
     const handleViewMembers = async () => {
         if (!page) return;
         setShowMembersDialog(true);
@@ -226,6 +263,9 @@ export default function PageDetail() {
         } finally { setLoadingMembers(false); }
     };
 
+    /**
+     * Opens the edit dialog with current page data.
+     */
     const openEditDialog = () => {
         if (page) {
             setEditTheme(page.theme || "");
@@ -234,6 +274,9 @@ export default function PageDetail() {
         }
     };
 
+    /**
+     * Handles saving the updated page data.
+     */
     const handleSavePage = async () => {
         if (!page) return;
         setUpdating(true);
@@ -256,10 +299,27 @@ export default function PageDetail() {
         }
     };
 
+    /**
+     * Renders the footer for the edit dialog.
+     */
     const renderEditFooter = () => (
         <div className="flex justify-end gap-2 dark:bg-gray-900">
-            <Button label="Annuler" icon="pi pi-times" text onClick={() => setShowUpdateDialog(false)} className="text-gray-600 dark:text-gray-400" />
-            <Button label="Enregistrer" icon="pi pi-check" onClick={handleSavePage} loading={updating} autoFocus />
+            <Button
+                label="Annuler"
+                icon="pi pi-times"
+                text
+                onClick={() => setShowUpdateDialog(false)}
+                className="!text-gray-600 dark:!text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
+            />
+            <Button
+                label="Enregistrer"
+                icon="pi pi-check"
+                onClick={handleSavePage}
+                loading={updating}
+                autoFocus
+                className="!border-none px-6 font-bold rounded-full hover:opacity-90 transition-opacity"
+                style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
+            />
         </div>
     );
 
@@ -272,18 +332,26 @@ export default function PageDetail() {
     return (
         <div className="min-h-screen bg-white dark:bg-gray-900 pb-20 transition-colors duration-300">
             <Toast ref={toast} />
-            <Menu model={menuItems} popup ref={menuRef} id="popup_menu_page" />
 
-            <div className="sticky top-14 sm:top-0 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md p-4 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
-                <Button
-                    icon="pi pi-arrow-left"
-                    text
-                    rounded
-                    onClick={() => navigate('/pages')}
-                    className="text-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
-                />
-                <h1 className="text-xl font-bold capitalize flex-1 text-black dark:text-white">{page.theme}</h1>
+            <Menu
+                model={menuItems}
+                popup
+                ref={menuRef}
+                id="popup_menu_page"
+                style={{ borderRadius: '15px', padding: 0, overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                pt={{
+                    menu: { className: 'dark:bg-gray-900 border dark:border-gray-800' }
+                }}
+            />
 
+            <PageHeader>
+                {/* Left */}
+                <div className="flex items-center gap-4 min-w-0">
+                    <GoBack />
+                    <h1 className="text-xl font-bold capitalize truncate text-black dark:text-white">{page.theme}</h1>
+                </div>
+
+                {/* Right */}
                 {canEdit && (
                     <Button
                         icon="pi pi-ellipsis-v"
@@ -291,11 +359,9 @@ export default function PageDetail() {
                         text
                         className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
                         onClick={(event) => menuRef.current?.toggle(event)}
-                        aria-controls="popup_menu_page"
-                        aria-haspopup
                     />
                 )}
-            </div>
+            </PageHeader>
 
             {/* Banner */}
             <div className="relative h-48 bg-gradient-to-r from-indigo-100 to-purple-50 dark:from-gray-800 dark:to-gray-700">
@@ -453,3 +519,5 @@ export default function PageDetail() {
         </div>
     );
 }
+
+export default PageDetail;

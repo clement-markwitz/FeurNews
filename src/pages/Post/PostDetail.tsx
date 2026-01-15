@@ -1,17 +1,27 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, {useEffect, useState, useRef, type JSX} from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
+import PageHeader from '../../components/PageHeader.tsx';
 
 import { getPostWithNotes, createNote, getMe, deleteNote, updateNote,
     likePost,
     unlikePost,
-    getAverageRating, checkUserLiked, getCountPost, getUser } from '../services';
-import type { PostWithNotes, UserData, NoteDTO } from '../types';
+    getAverageRating, checkUserLiked, getCountPost, getUser } from '../../services';
+import type { PostWithNotes, UserData, NoteDTO } from '../../types';
+import GoBack from "../../components/GoBack.tsx";
 
-const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }) => {
+/**
+ * StarRating component for displaying and selecting star ratings.
+ *
+ * @param value - Current rating value
+ * @param onChange - Callback when rating changes
+ * @param readonly - If true, the rating is read-only
+ * @returns {JSX.Element} The StarRating component.
+ */
+const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ value, onChange, readonly = false }): JSX.Element => {
     return (
         <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((star) => (
@@ -29,7 +39,12 @@ const StarRating: React.FC<{ value: number; onChange: (value: number) => void; r
     );
 };
 
-const PostDetail: React.FC = () => {
+/**
+ * PostDetail component displays the details of a post along with its comments/notes.
+ *
+ * @returns {JSX.Element} The PostDetail component.
+ */
+const PostDetail: React.FC = (): JSX.Element => {
     const { id } = useParams();
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
@@ -133,12 +148,20 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    /**
+     * Handle comment author click to navigate to their profile
+     *
+     * @param note - The note whose author was clicked
+     */
     const handleCommentClick = (note : NoteDTO): void => {
         if( note && note.userId ) {
             navigate(`/${note.userId}`);
         }
     }
 
+    /**
+     * Handle like/unlike action
+     */
     const handleLike = async () => {
         if (!id) return;
         const previousLikedState = isLikedByMe;
@@ -162,6 +185,9 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    /**
+     * Handle sending a new comment/note
+     */
     const handleSendComment = async () => {
         if (!newComment.trim() || !id) return;
         setSubmitting(true);
@@ -189,6 +215,11 @@ const PostDetail: React.FC = () => {
         }
     };
 
+    /**
+     * Handle deleting a comment/note
+     *
+     * @param noteId - ID of the note to delete
+     */
     const handleDeleteComment = async (noteId: string) => {
         if (!id || !noteId) return;
 
@@ -253,17 +284,12 @@ const PostDetail: React.FC = () => {
                 }
             `}</style>
             <Toast ref={toast} />
-
-            <div className="sticky top-14 sm:top-0 z-10 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 p-3 flex items-center gap-4 transition-colors">
-                <Button
-                    icon="pi pi-arrow-left"
-                    rounded text severity="secondary"
-                    onClick={() => navigate(-1)}
-                    aria-label="Retour"
-                    className="dark:text-white"
-                />
-                <h2 className="text-xl font-bold text-black dark:text-white">Post</h2>
-            </div>
+            <PageHeader>
+                <div className="flex items-center gap-4">
+                    <GoBack />
+                    <h2>Post</h2>
+                </div>
+            </PageHeader>
 
             <div className="p-4 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex gap-3 mb-3">
@@ -283,7 +309,7 @@ const PostDetail: React.FC = () => {
                                 className="font-bold text-black dark:text-white hover:underline cursor-pointer"
                                 onClick={handleUserClick}
                             >
-                                {author?.name || author?.username || 'Utilisateur'}
+                                {author?.name ?? author?.username ?? 'Utilisateur'}
                             </span>
 
                             {/* The badge theme */}
@@ -295,7 +321,7 @@ const PostDetail: React.FC = () => {
                         </div>
 
                         <span className="text-gray-500 dark:text-gray-400 text-sm">
-                            @{author?.username || '...'}
+                            @{author?.username ?? '...'}
                         </span>
                     </div>
                 </div>
@@ -342,7 +368,13 @@ const PostDetail: React.FC = () => {
             {/* Comment zone */}
             <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-gray-800/30">
                 <div className="flex gap-3">
-                    <Avatar icon="pi pi-user" shape="circle" className="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300 mt-1" />
+                    <Avatar
+                        image={currentUser?.avatarUrl}
+                        label={(!currentUser?.avatarUrl && currentUser?.username) ? currentUser.username.charAt(0).toUpperCase() : undefined}
+                        icon={(!currentUser?.avatarUrl && !currentUser?.username) ? "pi pi-user" : undefined}
+                        shape="circle"
+                        className="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300 mt-1 flex-shrink-0"
+                    />
                     <div className="flex-1">
                         <InputTextarea
                             value={newComment}
@@ -352,7 +384,6 @@ const PostDetail: React.FC = () => {
                             autoResize
                             rows={1}
                         />
-                        {/* Add a note with stars aligned to the left */}
                         <div className="flex justify-between items-center w-full">
 
                             {/* Left part - the note */}
@@ -361,10 +392,11 @@ const PostDetail: React.FC = () => {
                                 <StarRating value={newScore} onChange={setNewScore} />
                             </div>
 
-                            <div className="flex justify-end gap-2">
+                            <div className="flex justify-end gap-2 mt-4">
                                 <Button
                                     label="Répondre"
-                                    className="bg-[#1da1f2] border-none px-4 py-1.5 font-bold rounded-full text-sm hover:bg-[#1a91da]"
+                                    className="!border-none px-4 py-1.5 font-bold rounded-full text-sm hover:opacity-90 transition-opacity"
+                                    style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
                                     onClick={handleSendComment}
                                     disabled={!newComment.trim() || submitting}
                                     loading={submitting}
@@ -375,7 +407,6 @@ const PostDetail: React.FC = () => {
                 </div>
             </div>
 
-            {/* List of comment */}
             <div>
                 {commentsToDisplay.length === 0 ? (
                     <div className="p-8 text-center text-gray-500 dark:text-gray-400">
@@ -385,25 +416,32 @@ const PostDetail: React.FC = () => {
                     [...commentsToDisplay].reverse().map((note, idx) => {
                         const isOwnNote = note.userId && currentUser?.userId && note.userId === currentUser.userId;
                         const isEditing = editingNoteId === note.id;
+                        const noteAuthor = (note.userId && commentAuthors[note.userId]) ? commentAuthors[note.userId] : (isOwnNote ? currentUser : null);
 
                         return (
                             <div key={note.id ?? idx} className="p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
                                 <div className="flex gap-3">
-                                    <Avatar icon="pi pi-user" shape="circle" image={commentAuthors[note.userId || '']?.avatarUrl}
+                                    <Avatar icon="pi pi-user" shape="circle" image={noteAuthor?.avatarUrl}
                                             className="bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300"
-                                            onClick={(e) => handleCommentClick(note)}/>
+                                            onClick={() => handleCommentClick(note)}/>
                                     <div className="flex-1">
                                         <div className="flex justify-between items-start">
-                                            <div className="flex items-center gap-2">
-                                                <span
-                                                    className="font-bold text-base text-black dark:text-white hover:underline cursor-pointer"
-                                                    onClick={(e) => handleCommentClick(note)}>
-                                                    {isOwnNote && currentUser?.username ? currentUser.username : 'Anonyme'}
+                                            <div className="flex flex-col">
+                                                <div className="flex items-center gap-2">
+                                                    <span
+                                                        className="font-bold text-base text-black dark:text-white hover:underline cursor-pointer"
+                                                        onClick={() => handleCommentClick(note)}>
+                                                        {noteAuthor?.username || 'Utilisateur'}
+                                                    </span>
+                                                    {!isEditing && note.score && (
+                                                        <StarRating value={note.score} onChange={() => { }} readonly />
+                                                    )}
+                                                </div>
+                                                <span className="text-gray-500 dark:text-gray-400 text-xs">
+                                                    @{noteAuthor?.username || '...'}
                                                 </span>
-                                                {!isEditing && note.score && (
-                                                    <StarRating value={note.score} onChange={() => { }} readonly />
-                                                )}
                                             </div>
+
                                             {isOwnNote && note.id && !isEditing && (
                                                 <div className="flex gap-1">
                                                     <Button
@@ -435,7 +473,7 @@ const PostDetail: React.FC = () => {
                                                     autoResize
                                                     rows={2}
                                                 />
-                                                <div className="flex items-center justify-between">
+                                                <div className="flex items-center justify-between mt-4">
                                                     <div className="flex items-center gap-2">
                                                         <span className="text-sm text-gray-600 dark:text-gray-400">Note :</span>
                                                         <StarRating value={editScore} onChange={setEditScore} />
@@ -451,8 +489,8 @@ const PostDetail: React.FC = () => {
                                                         />
                                                         <Button
                                                             label="Enregistrer"
-                                                            size="small"
-                                                            className="bg-[#1da1f2] border-none"
+                                                            className="!border-none px-4 py-1.5 font-bold rounded-full text-sm hover:opacity-90 transition-opacity"
+                                                            style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
                                                             onClick={handleEditComment}
                                                             disabled={!editComment.trim() || saving}
                                                             loading={saving}

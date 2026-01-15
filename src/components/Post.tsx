@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, {type JSX, useEffect, useRef, useState} from "react";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
 import { Menu } from 'primereact/menu';
@@ -26,14 +26,39 @@ import {
     deletePost
 } from "../services";
 import PostImages from "./PostImages.tsx";
+import type {MenuItem, MenuItemOptions} from "primereact/menuitem";
 
+/**
+ * Props for the Post component.
+ */
 interface PostParams {
+    /**
+     * The post data to display.
+     */
     post: PostData;
+    /**
+     * Callback function invoked when the post is updated.
+     *
+     * @param updatedPost - The updated post data.
+     */
     onPostUpdated?: (updatedPost: PostData) => void;
+    /**
+     * Callback function invoked when the post is deleted.
+     *
+     * @param postId - The ID of the deleted post.
+     */
     onPostDeleted?: (postId: string) => void;
 }
 
-const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
+/**
+ * A component that displays a social media post with user information, likes, comments, and editing capabilities.
+ *
+ * @param post - The post data to display.
+ * @param onPostUpdated - Callback function invoked when the post is updated.
+ * @param onPostDeleted - Callback function invoked when the post is deleted.
+ * @returns {JSX.Element} The Post component.
+ */
+const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }): JSX.Element | null => {
     // Prime / Router Hooks
     const navigate = useNavigate();
     const menuRef = useRef<Menu>(null);
@@ -110,7 +135,43 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
 
     const canEdit: boolean | null = currentUser && (currentUser.userId === post.userId || currentUser.role === 'ROLE_ADMIN');
 
-    const menuItems = [
+    const normalItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer p-3 w-full no-underline rounded-t-xl transition-all"
+                onClick={handleClick}
+            >
+                <span className={`${item.icon} text-gray-600 dark:text-white`}></span>
+                <span className="text-gray-700 dark:text-white font-medium">{item.label}</span>
+            </a>
+        );
+    }
+
+    const redItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline rounded-b-xl transition-all"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="!text-red-600" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    }
+
+    const menuItems: MenuItem[] = [
         {
             label: 'Modifier',
             icon: 'pi pi-pencil',
@@ -119,21 +180,22 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                 setEditedTheme(localPost.theme || "");
                 setEditedImages(localPost.images || []);
                 setShowEditDialog(true);
-            }
+            },
+            template: normalItemTemplate
         },
         {
             label: 'Supprimer',
             icon: 'pi pi-trash',
-            className: 'text-red-600',
-            command: () => confirmDelete()
+            command: () => confirmDelete(),
+            template: redItemTemplate
         }
     ];
 
     /**
-     * Convert a File to a Base64 string
+     * Converts an uploaded File object to a Base64 string for API transmission.
      *
-     * @param {file} the file to convert
-     * @return {Promise<string>} A promise that resolves to the Base64 string
+     * @param {File} file - The file object from the input.
+     * @returns {Promise<string>} A promise resolving to the Base64 string representation of the file.
      */
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -166,7 +228,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
      * Remove an image from the edited images list
      *
      * @param index The index of the image to remove
-     * @return {void} nothing
+     * @return {void}
      */
     const removeEditImage = (index: number): void => {
         setEditedImages(prev => prev.filter((_, i) => i !== index));
@@ -175,7 +237,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     /**
      * Handle the update of the post
      *
-     * @return {Promise<void>} nothing
+     * @return {Promise<void>}
      */
     const handleUpdate = async (): Promise<void> => {
         if (!localPost.postId) return;
@@ -202,7 +264,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     /**
      * Show confirmation dialog before deleting a post
      *
-     * @return {void} nothing
+     * @return {void}
      */
     const confirmDelete = (): void => {
         confirmDialog({
@@ -227,7 +289,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
     /**
      * Handle click on the post to navigate to its detail page
      *
-     * @return {void} nothing
+     * @return {void}
      * @param p The post data
      */
     const handlePostClick = (p: PostData): void => {
@@ -269,10 +331,7 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
         }
     };
 
-    // TODO : Use real createdAt from backend
-    const postDate = (localPost as any).createdAt
-        ? new Date((localPost as any).createdAt)
-        : new Date();
+    const postDate: Date = localPost.createdAt ? new Date(localPost.createdAt) : new Date();
 
     // Show spinner while loading
     if (loading) {
@@ -290,7 +349,16 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
             onClick={() => handlePostClick(localPost)}
         >
             <Toast ref={toast} />
-            <Menu model={menuItems} popup ref={menuRef} id={`popup_menu_${localPost.postId}`} />
+            <Menu
+                model={menuItems}
+                popup
+                ref={menuRef}
+                id={`popup_menu_${localPost.postId}`}
+                style={{ borderRadius: '15px', padding: 0, overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                pt={{
+                    menu: { className: 'dark:bg-gray-900 border dark:border-gray-800' }
+                }}
+            />
 
             <style>{`
                 .custom-yellow-rating .p-rating-item.p-rating-item-active .p-rating-icon { color: #eab308 !important; }
@@ -370,11 +438,11 @@ const Post: React.FC<PostParams> = ({ post, onPostUpdated, onPostDeleted }) => {
                         {/* Rating */}
                         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
 
-                                <div className="flex items-center gap-1 text-[#eab308] font-semibold">
-                                    <i className="pi pi-star-fill"></i>
-                                    <span>{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
-                                    <span className="text-gray-400 dark:text-gray-500 text-xs font-normal">/5</span>
-                                </div>
+                            <div className="flex items-center gap-1 text-[#eab308] font-semibold">
+                                <i className="pi pi-star-fill"></i>
+                                <span>{averageRating !== null && averageRating > 0 ? averageRating.toFixed(1) : "-"}</span>
+                                <span className="text-gray-400 dark:text-gray-500 text-xs font-normal">/5</span>
+                            </div>
 
                         </div>
                     </div>

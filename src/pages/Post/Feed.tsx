@@ -1,14 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {type JSX, useEffect, useRef, useState} from 'react';
 import { Avatar } from "primereact/avatar";
 import { InputTextarea } from 'primereact/inputtextarea';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { FileUpload, type FileUploadSelectEvent } from 'primereact/fileupload';
 import { Toast } from 'primereact/toast';
-import Post from "../components/Post.tsx";
-import { getMyFollowedPages } from "../services/pages";
-import type { PostsData, PostData, PageData } from "../types";
-import { getPosts, createPost, getBlockedUsers, getMe } from "../services";
+import Post from "../../components/Post.tsx";
+import { getMyFollowedPages } from "../../services/pages.ts";
+import type { PostsData, PostData, PageData } from "../../types";
+import { getPosts, createPost, getBlockedUsers, getMe } from "../../services";
 
 /**
  * Convert a file to a base64 string
@@ -24,12 +24,26 @@ const fileToBase64 = (file: File): Promise<string> => {
     });
 };
 
+/**
+ * Feed component displays a feed of posts and allows users to create new posts.
+ */
 interface Community {
+    /**
+     * The unique identifier of the community.
+     */
     id: string;
+    /**
+     * The name of the community.
+     */
     name: string;
 }
 
-const Feed: React.FC = () => {
+/**
+ * Feed component that displays posts and allows creating new posts.
+ *
+ * @returns {JSX.Element} The Feed component.
+ */
+const Feed: React.FC = (): JSX.Element => {
     const [posts, setPosts] = useState<PostsData>([]);
     const [activeTab, setActiveTab] = useState<string | null>(null);
     const [myCommunities, setMyCommunities] = useState<Community[]>([]);
@@ -234,7 +248,7 @@ const Feed: React.FC = () => {
                             className="w-full border-none shadow-none text-xl p-0 focus:ring-0 bg-transparent text-black dark:text-white dark:placeholder-gray-500"
                         />
 
-                        {/* Prévisualisation Images */}
+                        {/* Visualization of the images */}
                         {selectedImages.length > 0 && (
                             <div className="flex gap-2 overflow-x-auto py-2">
                                 {selectedImages.map((img, i) => (
@@ -246,7 +260,7 @@ const Feed: React.FC = () => {
                             </div>
                         )}
 
-                        {/* Boutons actions */}
+                        {/* Actions button */}
                         <div className="flex justify-between items-center mt-2 border-t border-gray-50 dark:border-gray-800 pt-3">
                             <FileUpload
                                 mode="basic" ref={fileUploadRef} name="images[]" accept="image/*" maxFileSize={2000000} multiple auto={false}
@@ -255,12 +269,12 @@ const Feed: React.FC = () => {
                             />
                             <Button
                                 label="Poster"
-                                className="bg-[#e63946] border-none px-5 py-2 font-bold rounded-full text-sm"
+                                className="!border-none !outline-none px-5 py-2 font-bold rounded-full text-sm shadow-md focus:!shadow-md focus:!outline-none focus:!ring-0 focus:!border-none transition-all hover:opacity-90 disabled:opacity-50"
+                                style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
                                 onClick={handlePostSubmit}
                                 loading={loading}
                                 disabled={!text.trim() && selectedImages.length === 0}
-                            />
-                        </div>
+                            /></div>
                     </div>
                 </div>
             </div>

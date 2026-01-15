@@ -1,21 +1,24 @@
-import React, { useEffect, useRef, useState } from "react";
-import type { ConversationData, UserData } from "../types";
-import { getConversations, getMe, getUser, deleteConversation, searchUsers } from "../services";
+import React, {type JSX, useEffect, useRef, useState} from "react";
+import type { ConversationData, UserData } from "../../types";
+import { getConversations, getMe, getUser, deleteConversation, searchUsers } from "../../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
 import { useNavigate } from "react-router";
 import { Button } from "primereact/button";
 import { Menu } from "primereact/menu";
 import { Toast } from "primereact/toast";
-import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
+import { confirmDialog } from "primereact/confirmdialog";
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
+import type {MenuItem, MenuItemOptions} from "primereact/menuitem";
+import PageHeader from "../../components/PageHeader.tsx";
 
 /**
- * The conversations page
- * @returns {JSX.Element} The conversations page
+ * Component that displays a list of conversations and allows users to manage them.
+ *
+ * @returns {JSX.Element} The ConversationsList component.
  */
-const Conversations: React.FC = () => {
+const ConversationsList: React.FC = (): JSX.Element => {
     const [conversations, setConversations] = useState<(ConversationData & { otherUser?: UserData })[]>([]);
     const [loading, setLoading] = useState(true);
     const [me, setMe] = useState<UserData | null>(null);
@@ -120,50 +123,64 @@ const Conversations: React.FC = () => {
         });
     };
 
-    const menuItems = [
-        { label: "Supprimer", icon: "pi pi-trash", className: "text-red-600", command: handleDelete }
+
+    const redItemTemplate = (item: MenuItem, options: MenuItemOptions) => {
+        const handleClick = (e: React.MouseEvent) => {
+            if (options.onClick) {
+                options.onClick(e);
+            }
+        };
+        return (
+            <a
+                className="p-menuitem-link flex align-items-center gap-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/20 cursor-pointer p-3 w-full no-underline transition-all"
+                onClick={handleClick}
+                style={{ color: '#dc2626' }}
+            >
+                <span className={`${item.icon} !text-red-600`} style={{ color: '#dc2626' }}></span>
+                <span className="!text-red-600 font-medium" style={{ color: '#dc2626' }}>{item.label}</span>
+            </a>
+        );
+    }
+
+    const menuItems: MenuItem[] = [
+        {
+            label: "Supprimer",
+            icon: "pi pi-trash",
+            command: handleDelete,
+            template: redItemTemplate
+        }
     ];
 
     if (loading) return (
-        // AJOUT: dark:bg-gray-900 pour le fond du spinner
         <div className="flex justify-center items-center h-screen bg-white dark:bg-gray-900">
             <ProgressSpinner />
         </div>
     );
 
     return (
-        <div className="flex flex-col static    min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div className="flex flex-col static min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
             <Toast ref={toast} />
-            <ConfirmDialog />
-            <Menu model={menuItems} popup ref={menu} />
 
-            {/* Header Sticky */}
-            <div className="hidden sm:flex relative top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 items-center justify-between border-b border-gray-100 dark:border-gray-800 transition-colors">
-                <div className="flex items-center gap-4">
-                    <Button
-                        icon="pi pi-arrow-left"
-                        text
-                        rounded
-                        className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800 !w-9 !h-9"
-                        onClick={() => navigate(-1)}
-                    />
-                    <span className="text-lg font-bold text-black dark:text-white">Messages</span>
-                </div>
+            <Menu
+                model={menuItems}
+                popup
+                ref={menu}
+                style={{ borderRadius: '15px', padding: 0, overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                pt={{
+                    menu: { className: 'dark:bg-gray-900 border dark:border-gray-800' }
+                }}
+            />
+
+            <PageHeader>
+                <h1>Messages</h1>
                 <Button
-                    icon="pi pi-plus"
+                    icon="pi pi-send"
                     rounded
-                    className="!bg-[#fc5522] !border-[#fc5522] "
+                    className="!bg-[#fc5522] !border-[#fc5522]"
                     onClick={() => setShowNewDialog(true)}
                     tooltip="Nouvelle conversation"
                 />
-            </div>
-
-            <Button
-                icon="pi pi-plus"
-                rounded
-                className="sticky top-[20px] left-4/5 z-50 shadow-lg !bg-[#fc5522] !border-[#fc5522] !w-14 !h-14 sm:!hidden"
-                onClick={() => setShowNewDialog(true)}
-            />
+            </PageHeader>
 
             {/* New conversation dialog - search only */}
             <Dialog
@@ -177,7 +194,7 @@ const Conversations: React.FC = () => {
                 <div className="flex flex-col gap-4">
                     <div className="relative">
                         <span className="p-input-icon-left w-full">
-                            <i className="pi pi-search text-gray-400" />
+                            <i className="pi pi-search text-gray-400 ml-4" />
                             <InputText
                                 value={searchQuery}
                                 onChange={(e) => handleSearch(e.target.value)}
@@ -279,4 +296,4 @@ const Conversations: React.FC = () => {
     );
 };
 
-export default Conversations;
+export default ConversationsList;

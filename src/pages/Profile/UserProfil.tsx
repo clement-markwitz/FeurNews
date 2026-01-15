@@ -1,6 +1,6 @@
 import 'primeicons/primeicons.css';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, {type JSX, useEffect, useRef, useState} from 'react';
 import {
     blockUser,
     unbanUser,
@@ -12,8 +12,8 @@ import {
     getPostByUser,
     getUser,
     getBlockedUsers,
-    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation, getPosts, deletePost
-} from '../services';
+    unfollowUser, unblockUser, deleteUser, getConversationBetween, createConversation, deletePost, getLikedPostsByUser
+} from '../../services';
 
 // PrimeReact
 import { Link, useNavigate, useParams } from "react-router";
@@ -31,21 +31,33 @@ import { confirmDialog } from "primereact/confirmdialog";
 import { Tag } from 'primereact/tag';
 import { Menu } from "primereact/menu";
 import type { MenuItem, MenuItemOptions } from "primereact/menuitem";
-import Post from "../components/Post.tsx";
-import Page404 from "./Page404.tsx";
+import Post from "../../components/Post.tsx";
+import Page404 from "../Page404.tsx";
 
 // === Types ===
-import type { ConversationData, PostData, UserData } from "../types";
+import type { ConversationData, PostData, UserData } from "../../types";
+import GoBack from "../../components/GoBack.tsx";
+import PageHeader from "../../components/PageHeader.tsx";
 
 /**
- * The user profil component
- * @returns {JSX.Element} The user profil component
+ * Props for the UserProfil component.
  */
-
 interface UserProfilProps {
+    /**
+     * Function to set the authentication token.
+     *
+     * @param token - The new authentication token or null to clear it.
+     */
     setToken: (token: string | null) => void;
 }
-const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
+
+/**
+ * A component that displays a user's profile, including their posts, followers, and options to follow, block, or ban the user.
+ *
+ * @param setToken - Function to set the authentication token.
+ * @returns {JSX.Element} The UserProfil component.
+ */
+const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps): JSX.Element => {
     const { id } = useParams();
     const [user, setUser] = useState<UserData | null>(null);
     const [post, setPost] = useState<PostData[] | null>(null);
@@ -62,7 +74,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
     const isSelf = id === 'me' || (currentUser?.username && user?.username && currentUser.username === user.username);
 
     // Follow
-    const [isFollowing, setFollowing] = useState<boolean>(false);
+    const [following, setFollowing] = useState<boolean>(false);
     const [followLoading, setFollowLoading] = useState<boolean>(false);
 
     // Ban
@@ -157,11 +169,8 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
      */
     useEffect(() => {
         if (currentUser && user && (id === 'me' || currentUser.userId === user.userId)) {
-            getPosts().then((allPosts) => {
-                const myLikes = allPosts.filter(p =>
-                    p.likedBy && p.likedBy.includes(currentUser.userId!)
-                );
-                setLikedPosts(myLikes.reverse());
+            getLikedPostsByUser(user.userId).then((sortedLikes) => {
+                setLikedPosts(sortedLikes);
             }).catch(err => console.error("Erreur chargement likes", err));
 
         } else {
@@ -177,7 +186,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
 
         setFollowLoading(true);
         try {
-            if (isFollowing) {
+            if (following) {
                 await unfollowUser(user.userId);
                 setFollowing(false);
                 setFollowers(prev => prev ? prev.filter(f => f.username !== currentUser?.username) : []);
@@ -346,8 +355,21 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
      */
     const renderEditFooter = () => (
         <div className="flex justify-end gap-2 dark:bg-gray-900">
-            <Button label="Annuler" icon="pi pi-times" text onClick={() => setShowUpdateDialog(false)} className="text-gray-600 dark:text-gray-400" />
-            <Button label="Enregistrer" icon="pi pi-check" onClick={handleSaveProfile} autoFocus />
+            <Button
+                label="Annuler"
+                icon="pi pi-times"
+                text
+                onClick={() => setShowUpdateDialog(false)}
+                className="!text-gray-600 dark:!text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
+            />
+            <Button
+                label="Enregistrer"
+                icon="pi pi-check"
+                onClick={handleSaveProfile}
+                autoFocus
+                className="!border-none px-6 font-bold rounded-full hover:opacity-90 transition-opacity"
+                style={{ background: 'linear-gradient(90deg, #e63946, #fca311)' }}
+            />
         </div>
     );
 
@@ -487,7 +509,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                 {
                     label: isSelf ? 'Supprimer mon compte' : 'Supprimer',
                     icon: 'pi pi-trash',
-                    visible: (isAdmin && !isSelf) || (isSelf && !isAdmin),
+                    visible: (isAdmin && !isSelf && user?.role!="ROLE_ADMIN") || (isSelf && !isAdmin),
                     command: handleDeleteUser,
                     template: dangerItemRenderer
                 },
@@ -528,44 +550,36 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
             <Toast ref={toast} />
             <Menu model={menuItems} popup ref={menuRef} id="popup_menu_left" />
             <Menu model={menuItemsAdmin} popup ref={menuRefAdmin} id="popup_menu_admin" />
-            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:bg-gray-900/85  dark:border-gray-800 transition-colors">
-                <Button
-                    icon="pi pi-arrow-left"
-                    text
-                    rounded
-                    aria-label="Retour"
-                    className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800 !w-9 !h-9"
-                    onClick={() => { navigate(-1); }}
-                />
-                <div className="flex flex-col">
-                    <h2 className="text-lg font-bold leading-tight m-0">{user.name}</h2>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">{post?.length || 0} posts</span>
+            <PageHeader>
+                <div className="flex items-center gap-4">
+                    <GoBack />
+                    <div className="flex flex-col">
+                        <h2 className="text-lg font-bold leading-tight m-0 text-black dark:text-white">{user.name}</h2>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">{post?.length || 0} posts</span>
+                    </div>
                 </div>
 
-                {!(isSelf && isAdmin) && (
-                    <Button
-                        icon="pi pi-ellipsis-v"
-                        rounded
-                        text
-                        className="ml-auto !text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
-                        onClick={(event) => menuRef.current?.toggle(event)}
-                        aria-controls="popup_menu_left"
-                        aria-haspopup
-                    />
-                )}
-                {isSelf && isAdmin && (
-                    <Button
-                        icon="pi pi-ellipsis-v"
-                        rounded
-                        text
-                        className="!ml-auto justify-end !text-white hover:!bg-gray-100"
-                        onClick={(event) => menuRefAdmin.current?.toggle(event)}
-                        aria-controls="popup_menu_left_admin"
-                        aria-haspopup
-                    />
-                )}
-
-            </div>
+                <div className="flex gap-1">
+                    {!(isSelf && isAdmin) && (
+                        <Button
+                            icon="pi pi-ellipsis-v"
+                            rounded
+                            text
+                            className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
+                            onClick={(event) => menuRef.current?.toggle(event)}
+                        />
+                    )}
+                    {isSelf && isAdmin && (
+                        <Button
+                            icon="pi pi-ellipsis-v"
+                            rounded
+                            text
+                            className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800"
+                            onClick={(event) => menuRefAdmin.current?.toggle(event)}
+                        />
+                    )}
+                </div>
+            </PageHeader>
 
             {/* Banner */}
             <div className="h-48 bg-gray-200 dark:bg-gray-700 w-full relative transition-colors"></div>
@@ -586,7 +600,7 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     </div>
                     {!isSelf && (
                         <div className="mt-4 flex gap-2">
-                            {isFollowing ? (
+                            {following ? (
                                 <>
                                     <Button
                                         label="Se désabonner"
@@ -707,13 +721,16 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                 >
                     <TabPanel
                         header="Posts"
-                        headerClassName="flex-1 flex justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                        headerClassName="flex-1"
                         pt={{
                             content: { className: 'dark:bg-gray-900 !p-0' },
-                            header: { className: 'dark:bg-gray-900' }
+                            header: { className: 'dark:bg-gray-900 !p-0 border-none' }
                         }}
                         headerTemplate={(options) => (
-                            <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                            <div
+                                onClick={options.onClick}
+                                className={`w-full h-full flex justify-center items-center p-4 font-semibold text-[15px] cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
+                            >
                                 Posts
                             </div>
                         )}
@@ -732,13 +749,16 @@ const UserProfil: React.FC<UserProfilProps> = ({setToken}:UserProfilProps) => {
                     {isSelf && (
                         <TabPanel
                             header="J'aime"
-                            headerClassName="flex-1 flex justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                            headerClassName="flex-1"
                             pt={{
                                 content: { className: 'dark:bg-gray-900 !p-0' },
-                                header: { className: 'dark:bg-gray-900' }
+                                header: { className: 'dark:bg-gray-900 !p-0 border-none' }
                             }}
                             headerTemplate={(options) => (
-                                <div onClick={options.onClick} className={`p-4 font-semibold text-[15px] cursor-pointer ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                                <div
+                                    onClick={options.onClick}
+                                    className={`w-full h-full flex justify-center items-center p-4 font-semibold text-[15px] cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ${options.selected ? 'text-black dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
+                                >
                                     J'aime
                                 </div>
                             )}

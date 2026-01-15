@@ -11,7 +11,6 @@ export const getPosts = async (pageId?: string): Promise<PostsData> => {
 
     if (!token) throw new Error('No auth token found');
 
-    // Construction de l'URL avec le paramètre
     let url = `${API_URL}/posts`;
     if (pageId) {
         url += `?pageId=${pageId}`;
@@ -31,6 +30,7 @@ export const getPosts = async (pageId?: string): Promise<PostsData> => {
 
 /**
  * Get posts by user
+ *
  * @param id The id of the user
  * @returns {Promise<PostData[]>} The posts of the user
  * @throws {Error} If the user is not logged in
@@ -42,6 +42,7 @@ export const getPostByUser = async (id: string): Promise<PostData[]> => {
 
 /**
  * Create a post
+ *
  * @param postData The post data to create
  * @param token The token of the user
  * @returns {Promise<PostData>} The created post
@@ -68,6 +69,7 @@ export const createPost = async (postData: PostData, token: string | null) => {
 
 /**
  * Search posts
+ *
  * @param query The query to search
  * @returns {Promise<PostData[]>} The posts that match the query
  * @throws {Error} If the user is not logged in
@@ -89,6 +91,7 @@ export const searchPosts = async (query: string): Promise<PostData[]> => {
 
 /**
  * Get a post with its notes
+ *
  * @param postId The id of the post
  * @returns {Promise<PostWithNotes>} The post with its notes
  * @throws {Error} If the user is not logged in
@@ -110,6 +113,7 @@ export const getPostWithNotes = async (postId: string): Promise<PostWithNotes> =
 
 /**
  * Create a note
+ *
  * @param postId The id of the post
  * @param comment The comment of the note
  * @param score The score of the note
@@ -133,6 +137,7 @@ export const createNote = async (postId: string, comment: string, score: number 
 
 /**
  * Delete a note
+ *
  * @param postId The id of the post
  * @param noteId The id of the note
  * @returns {Promise<void>}
@@ -156,6 +161,7 @@ export const deleteNote = async (postId: string, noteId: string): Promise<void> 
 
 /**
  * Update a note
+ *
  * @param postId The id of the post
  * @param noteId The id of the note
  * @param comment The updated comment
@@ -184,6 +190,7 @@ export const updateNote = async (postId: string, noteId: string, comment: string
 
 /**
  * Get the average rating of a post
+ *
  * @param postId The id of the post
  * @returns {Promise<number>} The average rating of the post
  * @throws {Error} If the user is not logged in
@@ -199,11 +206,12 @@ export const getAverageRating = async (postId: string): Promise<number> => {
     });
     if (!res.ok) return 0;
     const data = await res.json();
-    return data.averageScore || 0;
+    return data.averageScore ?? 0;
 }
 
 /**
  * Get the comment count of a post
+ *
  * @param postId The id of the post
  * @returns {Promise<number>} The comment count of the post
  * @throws {Error} If the user is not logged in
@@ -225,6 +233,7 @@ export const getCommentCount = async (postId: string): Promise<number> => {
 
 /**
  * Get the user note of a post
+ *
  * @param postId The id of the post
  * @param userId The id of the user
  * @returns {Promise<NoteDTO | null>} The user note of the post
@@ -248,12 +257,18 @@ export const getUserNote = async (postId: string, userId: string): Promise<NoteD
     return res.json();
 }
 
-// src/services/posts.ts
-
+/**
+ * Update a post
+ *
+ * @param postId - The id of the post
+ * @param data - The post data to update
+ * @returns {Promise<PostData>} The updated post
+ * @throws {Error} If the user is not logged in
+ */
 export const updatePost = async (postId: string, data: Partial<PostData>): Promise<PostData> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/posts/${postId}`, {
-        method: 'PUT', // ou PATCH selon votre backend
+        method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -265,6 +280,13 @@ export const updatePost = async (postId: string, data: Partial<PostData>): Promi
     return res.json();
 };
 
+/**
+ * Delete a post
+ *
+ * @param postId - The id of the post
+ * @returns {Promise<void>} - void
+ * @throws {Error} If the user is not logged in
+ */
 export const deletePost = async (postId: string): Promise<void> => {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`${API_URL}/posts/${postId}`, {
@@ -276,3 +298,24 @@ export const deletePost = async (postId: string): Promise<void> => {
 
     if (!res.ok) throw new Error("Erreur suppression post");
 };
+
+/**
+ * Get liked posts by user
+ *
+ * @param userId - The id of the user
+ * @returns {Promise<PostData[]>} The liked posts by the user
+ * @throws {Error} If the user is not logged in
+ */
+export const getLikedPostsByUser = async (userId: string): Promise<PostData[]> => {
+    const token = localStorage.getItem('authToken');
+    const res = await fetch(`${API_URL}/posts/user/${userId}/liked`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}

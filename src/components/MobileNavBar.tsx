@@ -2,14 +2,39 @@ import { useNavigate, useLocation } from "react-router";
 import { Button } from "primereact/button";
 import { Ripple } from "primereact/ripple";
 import { classNames } from "primereact/utils";
-import {useEffect, useState} from "react";
+import React, {type JSX, useEffect, useState} from "react";
 import { getMe} from "../services";
 import type {UserData} from "../types";
 
-export default function MobileNavbar() {
+/**
+ * Represents the configuration for a single navigation item within the MobileNavbar.
+ */
+interface NavItemsProps {
+    /**
+     * The visible text displayed to the user.
+     */
+    label: string;
+    /**
+     * The CSS class string for the icon (specifically PrimeIcons).
+     * @example "pi pi-home"
+     */
+    icon: string;
+    /**
+     * The target route path to navigate to when the item is clicked.
+     * @example "/dashboard"
+     */
+    path: string;
+}
+
+/**
+ * A mobile navigation bar component that provides quick access to main sections of the app.
+ *
+ * @returns {JSX.Element} The MobileNavbar component.
+ */
+const MobileNavbar: React.FC = (): JSX.Element => {
     const navigate = useNavigate();
     const location = useLocation();
-    const currentPath = location.pathname;
+    const currentPath: string = location.pathname;
     const [user,setUser]= useState<UserData | null>(null);
 
     useEffect(() => {
@@ -17,9 +42,9 @@ export default function MobileNavbar() {
             const userData = await getMe();
             setUser(userData);
         })();
-    }, [user]);
+    }, []);
 
-    const navItems = [
+    const navItems: NavItemsProps[] = [
         { label: 'Home', icon: 'pi pi-home', path: '/home' },
         { label: 'Search', icon: 'pi pi-search', path: '/search' },
         { label: 'Pages', icon: 'pi pi-users', path: '/pages' },
@@ -27,10 +52,15 @@ export default function MobileNavbar() {
         {label:'Dashboard', icon: 'pi pi-chart-bar', path: '/dashboard' },
     ];
 
-    const isActive = (path: string) => {
+    /**
+     * Checks if the navigation item corresponds to the current route.
+     * Used to apply active styling (color, scale, indicator).
+     * @param {string} path - The path of the nav item.
+     * @returns {boolean} True if the current location matches or starts with the path.
+     */
+    const isActive = (path: string): boolean => {
         if (currentPath === path) return true;
         return currentPath.startsWith(path + '/');
-
     };
 
     return (
@@ -62,6 +92,7 @@ export default function MobileNavbar() {
                                 )}></i>
                                 <Ripple />
                             </Button>
+                            {/* Button indicator */}
                             {active && (
                                 <span className="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#e63946] to-[#fca311]"></span>
                             )}
@@ -72,3 +103,5 @@ export default function MobileNavbar() {
         </div>
     );
 }
+
+export default MobileNavbar;

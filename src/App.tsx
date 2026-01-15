@@ -1,26 +1,26 @@
 import './App.css'
-import { useState, useEffect, useRef } from "react";
+import {useState, useEffect, useRef, type JSX} from "react";
 import { Route, Routes, Navigate, useNavigate } from "react-router";
-import Register from "./components/Register.tsx";
+import Register from "./pages/Auth/Register.tsx";
 import Navbar from "./components/NavBar.tsx";
-import Login from "./components/Login.tsx";
-import Landing from "./pages/Landing.tsx";
+import Login from "./pages/Auth/Login.tsx";
+import Landing from "./pages/Auth/Landing.tsx";
 import { Button } from "primereact/button";
 import { ConfirmDialog } from "primereact/confirmdialog";
 import SearchBar from "./components/SearchBar.tsx";
 import AdminRoute from "./components/AdminRoute.tsx";
-import AdminDashboard from "./pages/AdminDashboard.tsx";
-import UserProfil from "./pages/UserProfil.tsx";
-import Pages from "./pages/Pages.tsx";
-import CreatePage from "./pages/CreatePage.tsx";
-import PageDetail from "./pages/PageDetail.tsx";
-import PostDetail from "./components/PostDetail.tsx";
-import Search from "./pages/Search.tsx";
-import Feed from "./pages/Feed.tsx";
-import Following from "./pages/Following.tsx";
-import Conversations from "./pages/Conversations.tsx";
+import AdminDashboard from "./pages/Admin/AdminDashboard.tsx";
+import UserProfil from "./pages/Profile/UserProfil.tsx";
+import Pages from "./pages/Page/Pages.tsx";
+import PageCreate from "./pages/Page/PageCreate.tsx";
+import PageDetail from "./pages/Page/PageDetail.tsx";
+import PostDetail from "./pages/Post/PostDetail.tsx";
+import Search from "./pages/Search/Search.tsx";
+import Feed from "./pages/Post/Feed.tsx";
+import Following from "./pages/Profile/Following.tsx";
+import ConversationsList from "./pages/Conversation/ConversationsList.tsx";
 import Suggestions from "./components/Suggestions.tsx";
-import ConversationPage from "./pages/ConversationPage.tsx";
+import ConversationDetail from "./pages/Conversation/ConversationDetail.tsx";
 import Page404 from "./pages/Page404.tsx";
 import { Toast } from 'primereact/toast';
 import { Avatar } from 'primereact/avatar';
@@ -30,12 +30,15 @@ import { getUser, getMe, getConversationBetween } from "./services";
 import type { MessageData, UserData } from "./types";
 import MobileNavbar from "./components/MobileNavBar.tsx";
 import logo from './assets/Logo.png';
+import ThemeSwitcher from "./components/ThemeSwitcher.tsx";
+import logoDark from './assets/feurnews_white.png';
 
 /**
  * The main component of the application
- * @returns The main component of the application
+ *
+ * @returns {JSX.Element} The main App component
  */
-function App() {
+const App = (): JSX.Element => {
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
     const toastBC = useRef<Toast>(null);
     const navigate = useNavigate();
@@ -140,7 +143,7 @@ function App() {
                             <div className="flex justify-center max-w-[1265px] mx-auto">
 
                                 <div className="fixed top-0 left-0 right-0 h-14 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md z-50 flex items-center justify-center border-b border-gray-100 dark:border-gray-800 sm:hidden px-4 transition-colors">
-                                    <div className="absolute left-4">
+                                    <div className="absolute flex left-4">
                                         <Avatar
                                             image={currentUser?.avatarUrl}
                                             label={!currentUser?.avatarUrl ? currentUser?.username?.charAt(0).toUpperCase() : undefined}
@@ -153,14 +156,23 @@ function App() {
                                     <img
                                         src={logo}
                                         alt="FeurNews"
-                                        className="h-16 w-auto object-contain cursor-pointer"
+                                        className="h-16 w-auto object-contain cursor-pointer dark:hidden"
+                                        onClick={() => {
+                                            navigate('/home');
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                        }}
+                                    />
+                                    <img
+                                        src={logoDark}
+                                        alt="FeurNews"
+                                        className="h-16 w-auto object-contain cursor-pointer hidden dark:block "
                                         onClick={() => {
                                             navigate('/home');
                                             window.scrollTo({ top: 0, behavior: 'smooth' });
                                         }}
                                     />
 
-                                    <div className="absolute right-4 w-8"></div>
+                                    <div className="absolute right-4 "><ThemeSwitcher width={9} height={9}/></div>
                                 </div>
 
                                 <header className="hidden sm:flex flex-col items-end flex-grow-0 sm:w-20 xl:w-72 sticky top-0 h-screen overflow-y-auto z-20 no-scrollbar">                                    <div className="w-full h-full flex flex-col xl:items-start items-center p-2 xl:pr-8">
@@ -174,10 +186,10 @@ function App() {
                                         <Route path="/search" element={<Search />} />
                                         <Route path="/posts/:id" element={<PostDetail />} />
                                         <Route path="/pages" element={<Pages />} />
-                                        <Route path="/pages/create" element={<CreatePage />} />
+                                        <Route path="/pages/create" element={<PageCreate />} />
                                         <Route path="/pages/:id" element={<PageDetail />} />
                                         <Route path="/following/:id" element={<Following />} />
-                                        <Route path="/messages" element={<Conversations />} />
+                                        <Route path="/messages" element={<ConversationsList />} />
                                         <Route path="/dashboard" element={
                                             <AdminRoute token={token}>
                                                 <AdminDashboard token={token} />
@@ -185,15 +197,16 @@ function App() {
                                         }
                                         />
                                         <Route path="/:id" element={<UserProfil setToken={saveToken} />} />
-                                        <Route path="/conv/new/:userId" element={<ConversationPage />} />
-                                        <Route path="/conv/:id" element={<ConversationPage />} />
+                                        <Route path="/conv/new/:userId" element={<ConversationDetail />} />
+                                        <Route path="/conv/:id" element={<ConversationDetail />} />
                                     </Routes>
                                 </main>
 
-                                <aside className="hidden lg:block w-[290px] xl:w-[350px] pl-4 xl:pl-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
+                                <aside className="hidden lg:block w-[290px] xl:w-[400px] pl-4 xl:px-8 py-4 sticky top-0 h-screen flex-grow-0 overflow-y-auto no-scrollbar bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
                                     <div className="flex flex-col gap-6 pb-10">
-                                        <div className="sticky top-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm z-10 py-1 transition-colors">
+                                        <div className="sticky top-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm z-10 py-1 transition-colors flex items-center gap-3 w-full max-w-lg">
                                             <SearchBar />
+                                            <ThemeSwitcher width={12} height={12}/>
                                         </div>
 
                                         <div className="w-full">
@@ -202,6 +215,7 @@ function App() {
 
                                     </div>
                                 </aside>
+
 
                             </div>
 

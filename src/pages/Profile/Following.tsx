@@ -1,18 +1,20 @@
-import React, { useEffect, useState } from "react";
-import type { UserData } from "../types";
-import { getAbonnement } from "../services";
+import React, {type JSX, useEffect, useState} from "react";
+import type { UserData } from "../../types";
+import { getAbonnement } from "../../services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Avatar } from "primereact/avatar";
-import { useNavigate, useParams } from "react-router"; // Attention: react-router-dom
+import { useNavigate, useParams } from "react-router";
 import { Button } from "primereact/button";
+import GoBack from "../../components/GoBack.tsx";
+import PageHeader from "../../components/PageHeader.tsx";
 
 /**
  * The following page component
  * @returns {JSX.Element} The following page component
  */
-const FollowingPage: React.FC = () => {
+const FollowingPage: React.FC = (): JSX.Element => {
     const [following, setFollowing] = useState<UserData[] | null>(null);
-    const [loading, setFollowLoading] = useState<boolean>(false);
+    const [followLoading, setFollowLoading] = useState<boolean>(false);
     const navigate = useNavigate();
     const { id } = useParams();
 
@@ -31,7 +33,7 @@ const FollowingPage: React.FC = () => {
         fetchData();
     }, [id])
 
-    if (loading) {
+    if (followLoading) {
         return (
             <div className="flex justify-center items-center h-screen bg-white dark:bg-gray-900">
                 <ProgressSpinner />
@@ -41,32 +43,31 @@ const FollowingPage: React.FC = () => {
 
     if (!following || following.length === 0) {
         return (
+            <>
+            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
+                <GoBack/>
+            </div>
             <div className="p-8 text-center min-h-screen bg-white dark:bg-gray-900 transition-colors">
                 <p className="text-xl font-bold text-black dark:text-white">C'est un peu vide ici.</p>
                 <p className="text-gray-500 dark:text-gray-400">Cet utilisateur n'a pas encore d'abonnements.</p>
             </div>
+            </>
         );
     }
 
     return (
         <div className="flex flex-col min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
 
-            {/* Header Sticky */}
-            <div className="sticky top-14 sm:top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 py-2 flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
-                <Button
-                    icon="pi pi-arrow-left"
-                    text
-                    rounded
-                    aria-label="Retour"
-                    className="!text-black dark:!text-white hover:!bg-gray-100 dark:hover:!bg-gray-800 !w-9 !h-9"
-                    onClick={() => { navigate(-1); }}
-                />
-                <div className="flex flex-col">
-                    <span className="text-lg font-bold leading-tight m-0 text-black dark:text-white">Les abonnés</span>
+            <PageHeader>
+                <div className="flex items-center gap-4">
+                    <GoBack />
+                    <div className="flex flex-col">
+                        <span className="leading-tight m-0">Les abonnés</span>
+                    </div>
                 </div>
-            </div>
+            </PageHeader>
 
-            {/* Liste */}
+            {/* List */}
             {following.map((user) => (
                 <div
                     key={user.userId}

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
-import React, { useRef, useState } from "react";
-import { register } from "../services";
+import React, {type JSX, useRef, useState} from "react";
+import { register } from "../../services";
 import { Toast } from 'primereact/toast';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
@@ -8,11 +8,25 @@ import { Calendar } from 'primereact/calendar';
 import { classNames } from 'primereact/utils';
 import { Divider } from "primereact/divider";
 
+/**
+ * Props for the Register component.
+ */
 interface RegisterProps {
+    /**
+     * Function to set the authentication token.
+     *
+     * @param token - The new authentication token or null to clear it.
+     */
     setToken: (token: string | null) => void;
 }
 
-const Register: React.FC<RegisterProps> = ({ setToken }) => {
+/**
+ * Register component that handles user registration.
+ *
+ * @param setToken - Function to update the authentication token.
+ * @returns {JSX.Element} The Register component.
+ */
+const Register: React.FC<RegisterProps> = ({ setToken }): JSX.Element => {
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
     const today = new Date();
@@ -85,14 +99,16 @@ const Register: React.FC<RegisterProps> = ({ setToken }) => {
             }
         } catch (error: any) {
             toast.current?.show({ severity: 'error', summary: 'Oups !', detail: error.message || "Erreur lors de l'inscription", life: 4000 });
+            console.error("Erreur lors de l'inscription", error);
         }
     };
 
-    const passwordHeader = <h6 className="mb-2 font-bold text-sm sm:text-base">Prérequis du mot de passe :</h6>;
+    const passwordHeader = <h6 className="mb-2 font-bold text-sm sm:text-base dark:text-gray-200">Prérequis du mot de passe :</h6>;
+
     const passwordFooter = (
         <>
-            <Divider />
-            <ul className="pl-4 ml-2 mt-0 line-height-3 text-xs sm:text-sm list-disc text-gray-600">
+            <Divider className="dark:border-gray-600" />
+            <ul className="pl-4 ml-2 mt-0 line-height-3 text-xs sm:text-sm list-disc text-gray-600 dark:text-gray-300">
                 <li>Au moins une majuscule</li>
                 <li>Au moins une minuscule</li>
                 <li>Au moins un chiffre</li>
@@ -102,14 +118,24 @@ const Register: React.FC<RegisterProps> = ({ setToken }) => {
         </>
     );
 
-    const inputStyle = "w-full px-4 py-3 text-base text-gray-700 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#e63946] focus:ring-1 focus:ring-[#e63946] transition-all duration-200 appearance-none";
+    const inputStyle = `
+        w-full px-4 py-3 text-base rounded-lg transition-all duration-200 appearance-none
+        
+        bg-gray-50 text-gray-700 border border-gray-200 
+        focus:bg-white focus:outline-none focus:border-[#e63946] focus:ring-1 focus:ring-[#e63946]
+        
+        dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700 
+        dark:focus:bg-gray-950 dark:placeholder-gray-500
+    `;
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8 sm:px-0">
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900 px-4 py-8 sm:px-0 transition-colors duration-300">
             <Toast ref={toast} />
 
-            <div className="w-full max-w-md p-6 sm:p-8 bg-white rounded-2xl shadow-xl">
-                <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-extrabold text-center text-[#1d3557]">
+            <div className="w-full max-w-md p-6 sm:p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:border dark:border-gray-700 transition-colors">
+
+                {/* Title */}
+                <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-extrabold text-center text-[#1d3557] dark:text-white">
                     Rejoins <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e63946] to-[#fca311]">FeurNews</span>
                 </h2>
 
@@ -155,7 +181,7 @@ const Register: React.FC<RegisterProps> = ({ setToken }) => {
                             dateFormat="dd/mm/yy"
                             showIcon
                             maxDate={today}
-                            touchUI={window.innerWidth < 768} // Active le mode "modal" sur mobile pour une meilleure UX
+                            touchUI={window.innerWidth < 768}
                         />
                         {errors.birth_date && <small className="ml-1 font-bold !text-red-600">{errors.birth_date}</small>}
                     </div>
@@ -188,7 +214,7 @@ const Register: React.FC<RegisterProps> = ({ setToken }) => {
                         S'inscrire
                     </button>
 
-                    <p className="mt-2 text-sm text-center text-gray-500">
+                    <p className="mt-2 text-sm text-center text-gray-500 dark:text-gray-400">
                         Déjà un compte ? <span onClick={() => navigate("/login")} className="font-bold text-[#e63946] cursor-pointer hover:underline p-1">Se connecter</span>
                     </p>
                 </form>

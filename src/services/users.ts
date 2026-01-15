@@ -1,7 +1,6 @@
 import type { UserData } from "../types";
 import { API_URL } from "./../utils/constant";
 
-// === Auth ===
 /**
  * Get the current user id
  * @returns {string | null} The current user id
@@ -13,13 +12,13 @@ export const getCurrentUserId = (): string | null => {
     if (!token) return null;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
-        return payload.userId || payload.id || null;
+        return payload.userId ?? payload.id ?? null;
     } catch (e) {
+        console.error("Erreur lors de la récupération de l'ID utilisateur à partir du token", e);
         return null;
     }
 }
 
-// === CRUD ===
 
 /**
  * Delete a user
@@ -319,32 +318,6 @@ export const unblockUser = async (userId: string): Promise<void> => {
 
 
 // === Recommendation ===
-
-/**
- * Get the user recommendations
- * @param userId The id of the user
- * @returns {Promise<UserData[]>} The user recommendations
- * @throws {Error} If the user is not logged in
- */
-export const getUserRecommendations = async (userId: string): Promise<UserData[]> => {
-    const token = localStorage.getItem('authToken');
-
-    const res = await fetch(`${API_URL}/users/recommendations/users/${userId}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        },
-    });
-
-    if (res.status === 404) {
-        return [];
-    }
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    return res.json();
-}
 
 /**
  * Get random users

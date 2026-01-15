@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react';
+import {type JSX, useEffect, useState} from 'react';
 import { Avatar } from 'primereact/avatar';
 import { Button } from 'primereact/button';
 import { useNavigate } from 'react-router';
-// Assurez-vous d'importer getAbonnement et getBlockedUsers
 import { followUser, getMe, getUserRandom, getBlockedUsers, getAbonnement } from '../services';
 import type { UserData } from '../types';
 
-export default function Suggestions() {
+/**
+ * A component that displays user suggestions to follow.
+ *
+ * @returns {JSX.Element} The Suggestions component.
+ */
+const Suggestions = (): JSX.Element=> {
     const navigate = useNavigate();
     const [suggestions, setSuggestions] = useState<UserData[]>([]);
     const [loading, setLoading] = useState(true);
@@ -35,7 +39,7 @@ export default function Suggestions() {
                             const amIFollowing = followers && me && followers.some(f => f.userId === me.userId);
                             return amIFollowing ? null : u;
                         } catch (e) {
-                            return null;
+                            console.error("Erreur lors de la vérification des abonnements", e);
                         }
                     })
                 );
@@ -113,3 +117,5 @@ export default function Suggestions() {
         </div>
     );
 }
+
+export default Suggestions;

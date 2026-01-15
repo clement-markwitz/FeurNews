@@ -1,8 +1,6 @@
 import type { StatsData } from "../types";
 import { API_URL } from "../utils/constant";
 
-// Method to fetch a specific stat
-
 /**
  * Fetch a specific stat
  * @param endpoint The endpoint to fetch
@@ -29,6 +27,7 @@ const fetchStat = async (endpoint: string, token: string): Promise<number> => {
 
 /**
  * Get the age stats of users
+ *
  * @param token The token of the user
  * @returns {Promise<{ plus18: number, plus25: number, plus40: number }>} The age stats of users
  * @throws {Error} If the user is not logged in
@@ -43,6 +42,12 @@ export const getUserAgeStats = async (token: string) => {
     return { plus18, plus25, plus40 };
 };
 
+/**
+ * Get the count of users under a specific age
+ *
+ * @param token - The token of the user
+ * @param age - The age to filter users
+ */
 export const getUsersUnderAge = async (token: string, age: number): Promise<number> => {
     const res = await fetch(`${API_URL}/stats/users/younger/${age}`, {
         method: 'GET',
@@ -61,6 +66,7 @@ export const getUsersUnderAge = async (token: string, age: number): Promise<numb
 
 /**
  * Get the count of likes of a post
+ *
  * @param postId The id of the post
  * @returns {Promise<number>} The count of likes of the post
  * @throws {Error} If the user is not logged in
@@ -82,6 +88,7 @@ export const getCountPost = async (postId: string) => {
 
 /**
  * Get the total count of users
+ *
  * @param token The token of the user
  * @returns {Promise<number>} The total count of users
  * @throws {Error} If the user is not logged in
@@ -113,6 +120,7 @@ export const getTotalUsers = async (token: string | null): Promise<number> => {
 
 /**
  * Get the total count of posts
+ *
  * @param token The token of the user
  * @returns {Promise<number>} The total count of posts
  * @throws {Error} If the user is not logged in
@@ -143,6 +151,7 @@ export const getTotalPosts = async (token: string | null): Promise<number> => {
 
 /**
  * Get all stats
+ *
  * @param token The token of the user
  * @returns {Promise<StatsData | null>} The stats
  * @throws {Error} If the user is not logged in

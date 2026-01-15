@@ -1,42 +1,24 @@
-import React, { useState, useEffect } from "react";
+import React, {type JSX, useState} from "react";
 import { AutoComplete, type AutoCompleteCompleteEvent } from "primereact/autocomplete";
 import { useNavigate, Link } from "react-router";
 import { searchUsers } from "../services";
 import type { UserData } from "../types";
 
-const SearchBar: React.FC = () => {
-
+/**
+ * A search bar component that provides user search functionality with autocomplete suggestions.
+ *
+ * @returns {JSX.Element} The SearchBar component.
+ */
+const SearchBar: React.FC = (): JSX.Element => {
     const [value, setValue] = useState<string | UserData>("");
     const [items, setItems] = useState<UserData[]>([]);
-
-    const [darkMode, setDarkMode] = useState(document.documentElement.classList.contains('dark'));
     const navigate = useNavigate();
 
-    useEffect(() => {
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                if (mutation.type === "attributes" && mutation.attributeName === "class") {
-                    setDarkMode(document.documentElement.classList.contains('dark'));
-                }
-            });
-        });
-        observer.observe(document.documentElement, { attributes: true });
-        return () => observer.disconnect();
-    }, []);
-
-    const toggleDarkMode = () => {
-        const isNowDark = !darkMode;
-        setDarkMode(isNowDark);
-
-        if (isNowDark) {
-            document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
-        }
-    };
-
+    /**
+     * Fetches user suggestions based on the input query.
+     *
+     * @param event - The autocomplete complete event containing the query.
+     */
     const searchSuggestions = async (event: AutoCompleteCompleteEvent) => {
         try {
             const users: UserData[] = await searchUsers(event.query);
@@ -47,8 +29,11 @@ const SearchBar: React.FC = () => {
         }
     };
 
-    const performSearch = () => {
-        let query = "";
+    /**
+     * Performs the search action based on the current input value.
+     */
+    const performSearch = (): void => {
+        let query: string = "";
 
         if (value && typeof value === 'object' && 'name' in value) {
             navigate(`/${value.userId}`)
@@ -65,6 +50,11 @@ const SearchBar: React.FC = () => {
         if (e.key === 'Enter') performSearch();
     };
 
+    /**
+     * Renders a single user item in the autocomplete suggestions.
+     *
+     * @param user - The user data to render.
+     */
     const itemTemplate = (user: UserData) => {
         return (
             <Link to={`/${user.userId}`} className="flex items-center gap-2 w-full p-2 text-inherit no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
@@ -78,7 +68,6 @@ const SearchBar: React.FC = () => {
     };
 
     return (
-        <div className="flex items-center gap-3 w-full max-w-lg">
             <div className="flex-1 bg-white dark:bg-gray-900 rounded-full relative group shadow-sm transition-colors border border-transparent dark:border-gray-700">
                 <AutoComplete
                     value={value}
@@ -102,25 +91,6 @@ const SearchBar: React.FC = () => {
                     <i className="pi pi-search text-lg" />
                 </button>
             </div>
-
-            {/* Toggle Dark Mode Custom */}
-            <button
-                onClick={toggleDarkMode}
-                className="relative flex items-center w-14 h-7 rounded-full p-1 cursor-pointer transition-all duration-300 hover:scale-105 shrink-0 border border-transparent dark:border-gray-600"
-                style={{
-                    background: darkMode
-                        ? 'linear-gradient(90deg, #1d3557 0%, #457b9d 100%)'
-                        : 'linear-gradient(90deg, #e63946 0%, #fca311 100%)'
-                }}
-                aria-label="Toggle dark mode"
-            >
-                <div
-                    className={`w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${darkMode ? 'translate-x-7' : 'translate-x-0'}`}
-                >
-                    <i className={`pi ${darkMode ? 'pi-moon' : 'pi-sun'} text-xs ${darkMode ? 'text-[#1d3557]' : 'text-[#e63946]'}`}></i>
-                </div>
-            </button>
-        </div>
     );
 };
 
