@@ -1,73 +1,68 @@
-# React + TypeScript + Vite
+# 🚀 FeurNews
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**FeurNews** est une application web moderne de type réseau social ou plateforme d'actualités interactive. Le projet est construit avec une architecture **Fullstack** moderne, mettant l'accent sur la performance, le typage rigoureux et l'expérience utilisateur en temps réel.
 
-Currently, two official plugins are available:
+## 🛠 Stack Technique
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+  - **Frontend :** [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/).
+  - **Style :** [Tailwind CSS 4](https://tailwindcss.com/) & [PrimeReact](https://primereact.org/) pour les composants UI.
+  - **Temps Réel :** Communication bidirectionnelle via **WebSockets** avec [SockJS](https://github.com/sockjs/sockjs-client) et le protocole [STOMP](https://www.google.com/search?q=https://stomp-js.github.io/stomp-js/).
+  - **Gestion d'État & Routage :** React Router 7 et Hooks React (useState, useEffect).
+  - **DevOps :** Conteneurisation avec **Docker** (image multi-stage avec Nginx).
 
-## React Compiler
+## ✨ Fonctionnalités Principales
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+  - **Authentification complète :** Inscription et connexion sécurisées avec gestion de tokens JWT.
+  - **Fil d'actualité (Feed) :** Consultation de posts et de détails de publications.
+  - **Messagerie Instantanée :** Système de chat en temps réel avec notifications Toast interactives pour les nouveaux messages.
+  - **Profils Utilisateurs :** Pages profils personnalisées, système de "Following" et gestion du profil propre.
+  - **Recherche :** Barre de recherche globale et suggestions d'utilisateurs.
+  - **Interface Adaptative :** -   Mode Sombre / Clair via un `ThemeSwitcher`.
+      - Navigation optimisée pour Mobile (`MobileNavbar`) et Desktop (`Navbar` latérale).
+  - **Administration :** Dashboard dédié protégé par des routes privées (`AdminRoute`).
 
-## Expanding the ESLint configuration
+## 📦 Installation et Lancement
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Pré-requis
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+  - Node.js (version 20+ recommandée)
+  - npm
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Développement local
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1.  Cloner le repository.
+2.  Installer les dépendances :
+    ```bash
+    npm install
+    ```
+3.  Lancer le serveur de développement :
+    ```bash
+    npm run dev
+    ```
+
+### Production avec Docker
+
+Le projet inclut un `Dockerfile` optimisé pour la production :
+
+```bash
+docker build -t feurnews .
+docker run -p 80:80 feurnews
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🏗 Structure du Projet
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+  - `/src/components` : Composants UI réutilisables (Navbar, SearchBar, Post, etc.).
+  - `/src/pages` : Vues principales de l'application (Auth, Admin, Profile, Conversation).
+  - `/src/services` : Logique d'appels API et services (Auth, Users, Posts).
+  - `/src/types` : Définitions TypeScript pour garantir la sécurité du typage.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+-----
+
+### 💡 Note pour le recruteur
+
+Ce projet démontre ma capacité à :
+
+1.  Gérer une application React complexe avec **TypeScript**.
+2.  Implémenter des fonctionnalités **temps réel** (WebSockets).
+3.  Utiliser des bibliothèques de composants professionnelles (**PrimeReact**).
+4.  Déployer une application via **Docker**.
